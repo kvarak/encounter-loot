@@ -1,3 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-potion_healing,Potion of healing,potions of healing,consumable,potion,uncommon,50,0.5,false,false,"any","healing;usable","2d4+2 healing"
-rations_day,Rations (1 day),days of rations,consumable,food,standard,0.5,2,false,false,"any","food",""

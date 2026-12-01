@@ -5,53 +5,13 @@ rolls = "1d2"
 
 [[entries]]
 id = "copper"
-weight = 30
+weight = 25
 type = "coins"
 amount = "3d10 cp"
 
 [[entries]]
-id = "rope"
-weight = 10
-type = "item"
-item_id = "rope_hemp"
-quantity = 1
-
-[[entries]]
-id = "tinderbox"
-weight = 10
-type = "item"
-item_id = "tinderbox"
-quantity = 1
-
-[[entries]]
-id = "rations"
-weight = 10
-type = "item"
-item_id = "rations_day"
-quantity = "1d2"
-
-[[entries]]
-id = "dagger"
-weight = 10
-type = "item"
-item_id = "dagger"
-quantity = 1
-
-[[entries]]
-id = "trinket"
-weight = 10
-type = "item"
-item_id = "trinket"
-quantity = 1
-
-[[entries]]
-id = "nothing"
-weight = 20
-type = "none"
-
-[[entries]]
 id = "gear"
-weight = 25
+weight = 20
 type = "random_item"
 category = "gear"
 max_value_gp = 5
@@ -62,3 +22,29 @@ weight = 10
 type = "random_item"
 category = "clothing"
 max_value_gp = 2
+
+[[entries]]
+id = "food"
+weight = 10
+type = "random_item"
+category = "food"
+max_value_gp = 1
+
+[[entries]]
+id = "weapon"
+weight = 10
+type = "random_item"
+category = "weapon"
+max_value_gp = 5
+
+[[entries]]
+id = "ammunition"
+weight = 10
+type = "random_item"
+category = "ammunition"
+max_value_gp = 1
+
+[[entries]]
+id = "nothing"
+weight = 15
+type = "none"

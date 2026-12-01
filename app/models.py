@@ -6,6 +6,12 @@ if TYPE_CHECKING:
 
 Quantity = int | str
 
+# Varlyn usage dice, smallest first, with average uses before running out (Usage Dice table).
+USAGE_DICE = ("d4", "d6", "d8", "d10", "d12", "d20")
+AVERAGE_USES = {"d4": 2, "d6": 5, "d8": 9, "d10": 14, "d12": 20, "d20": 30}
+# Flask cost as a multiple of the base item price, by flask usage die (Varlyn Flasks table).
+FLASK_COST = {"d4": 1.5, "d6": 3, "d8": 6, "d10": 10, "d12": 15}
+
 
 @dataclass
 class Creature:
@@ -43,6 +49,8 @@ class Item:
     plural: str = ""
     weight_lb: float = 0.0
     notes: str = ""
+    usage_die: str = ""  # max usage die for stacks and kits, e.g. "d12"
+    flask: bool = False  # can be bought in a flask
 
 
 @dataclass
@@ -50,18 +58,20 @@ class AmmunitionTemplate:
     item_id: str
     quantity: Quantity
     chance: float
+    usage_die: list[str] | None = None  # for usage-die ammunition; random from the list
 
 
 @dataclass
 class EquipmentTemplate:
     id: str
-    weapon: list[str] = field(default_factory=list)  # more than one = pick one
+    weapon: list[str] = field(default_factory=list)  # preferred weapon; more than one = pick one
+    backup_weapon: list[str] = field(default_factory=list)  # the other kind (melee/ranged), weaker
     armor: str | None = None
     shield: str | None = None
     ammunition: AmmunitionTemplate | None = None
 
     def item_ids(self) -> list[str]:
-        ids = [*self.weapon, self.armor, self.shield, self.ammunition and self.ammunition.item_id]
+        ids = [*self.weapon, *self.backup_weapon, self.armor, self.shield, self.ammunition and self.ammunition.item_id]
         return [i for i in ids if i]
 
 
@@ -78,6 +88,8 @@ class LootTableEntry:
     category: str | None = None  # random_item filter
     tag: str | None = None  # random_item filter
     max_value_gp: float | None = None  # random_item filter
+    flask: bool = False  # item / random_item: generate a flask (random_item: only flask items)
+    usage_die: list[str] | None = None  # item / random_item: usage die for stacks, kits and flasks
     count: Quantity | None = None  # gems
     value_each_gp: float | None = None  # gems
 
@@ -137,7 +149,9 @@ class GeneratedEntry:
     tags: list[str]
     item_id: str | None = None
     quantity: int = 1
-    slot: str | None = None  # weapon, armor, shield, ammunition or coins
+    slot: str | None = None  # weapon, backup_weapon, armor, shield, ammunition or coins
+    usage_die: str | None = None  # current usage die of a stack, kit or flask
+    notes: str = ""  # item notes (damage, AC, effect); shown in Markdown only on request
     coins: dict[str, int] = field(default_factory=dict)  # denomination -> amount, coin entries only
     pinned: bool = False
 
@@ -197,7 +211,8 @@ class Catalog:
             if entry.type == "magic_item":
                 return item.category == "magic_item" and item.rarity == entry.rarity
             return (
-                (entry.category is None or item.category == entry.category)
+                (not entry.flask or item.flask)
+                and (entry.category is None or item.category == entry.category)
                 and (entry.tag is None or entry.tag in item.tags)
                 and (entry.max_value_gp is None or item.value_gp <= entry.max_value_gp)
             )

@@ -5,28 +5,23 @@ rolls = 1
 
 [[entries]]
 id = "copper"
-weight = 40
+weight = 35
 type = "coins"
 amount = "1d10 cp"
 
 [[entries]]
 id = "junk"
-weight = 15
+weight = 10
 type = "item"
 item_id = "shiny_junk"
 quantity = 1
 
 [[entries]]
 id = "trinket"
-weight = 15
+weight = 10
 type = "item"
 item_id = "trinket"
 quantity = 1
-
-[[entries]]
-id = "nothing"
-weight = 30
-type = "none"
 
 [[entries]]
 id = "cheap_gear"
@@ -34,3 +29,15 @@ weight = 15
 type = "random_item"
 category = "gear"
 max_value_gp = 0.1
+
+[[entries]]
+id = "scraps"
+weight = 10
+type = "random_item"
+category = "food"
+max_value_gp = 0.1
+
+[[entries]]
+id = "nothing"
+weight = 20
+type = "none"

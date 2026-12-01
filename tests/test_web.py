@@ -405,3 +405,23 @@ def test_buttons_have_accessible_names_and_pinned_state(client, result):
     assert 'aria-label="Reroll unpinned for Bandit Captain"' in html
     # Pinned state is shown by shape (filled star), border class and aria-pressed, not colour alone.
     assert 'title="Unpin"' in html and ">★</button>" in html
+
+
+def test_markdown_notes_parameter(client, result):
+    rid = result["id"]
+
+    plain = client.get(f"/api/results/{rid}/markdown").text
+    noted = client.get(f"/api/results/{rid}/markdown?notes=true").text
+    downloaded = client.get(f"/api/results/{rid}/markdown/download?format=compact&notes=true").text
+
+    assert ": *" not in plain
+    assert "Longsword: *1d8 slashing*" in noted
+    assert "Longsword: *1d8 slashing*" in downloaded and downloaded.startswith("**")
+    assert client.get(f"/api/results/{rid}/markdown?notes=maybe").status_code == 422
+
+
+def test_result_has_show_notes_and_no_download_button(client):
+    html = client.post("/api/encounters/bandit_roadblock/roll", headers=HX).text
+
+    assert 'name="notes"' in html and "Show notes" in html
+    assert "download" not in html.lower()

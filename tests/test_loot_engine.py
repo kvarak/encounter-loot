@@ -83,10 +83,11 @@ def test_bandit_equipment_follows_template(seed):
 
     for n in range(1, 5):
         equipment = {e.slot: e for e in result.entries_for(f"bandits#{n}") if e.source == "equipment"}
-        assert equipment["weapon"].item_id in {"scimitar", "shortbow"}
+        assert equipment["weapon"].item_id == "scimitar"
+        assert equipment["backup_weapon"].item_id == "shortbow"
         assert equipment["armor"].item_id == "leather_armor"
         if "ammunition" in equipment:
-            assert equipment["weapon"].item_id == "shortbow"
+            assert equipment["backup_weapon"].item_id == "shortbow"
             assert equipment["ammunition"].text.endswith("arrows") or equipment["ammunition"].text == "Arrow"
         assert len([e for e in equipment.values() if e.slot == "purse"]) <= 1
 
@@ -94,7 +95,7 @@ def test_bandit_equipment_follows_template(seed):
 def test_captain_equipment_and_cache_has_no_equipment():
     result = engine().roll_encounter("bandit_roadblock")
 
-    assert texts(result, "bandit_captain#1", "equipment")[:3] == ["Longsword", "Leather armor", "Shield"]
+    assert texts(result, "bandit_captain#1", "equipment")[:4] == ["Longsword", "Javelin", "Leather armor", "Shield"]
     assert {e.source for e in result.entries_for("toll_chest")} <= {"cache"}
 
 
@@ -360,9 +361,9 @@ def test_reroll_keeps_natural_order_and_owner_order(data_dir):
 
     captain = result.entries_for("bandit_captain#1")
     # Pinned armor stays in the armor position, after the fresh weapon; pinned loot stays among the loot.
-    assert [e.slot for e in captain[:4]] == ["weapon", "armor", "shield", "coins"]
-    assert captain[1] is armor
-    assert captain[4] is loot_entry and all(e.source == "loot" for e in captain[4:])
+    assert [e.slot for e in captain[:5]] == ["weapon", "backup_weapon", "armor", "shield", "coins"]
+    assert captain[2] is armor
+    assert captain[5] is loot_entry and all(e.source == "loot" for e in captain[5:])
     assert [e.owner_id for e in result.entries] == sorted((e.owner_id for e in result.entries), key=OWNER_IDS.index)
 
 
@@ -507,7 +508,7 @@ def test_incompatible_equipment_is_generated_with_a_warning(data_dir):
 
     result = loot.roll_encounter("bandit_roadblock")
 
-    assert texts(result, "bandit_captain#1", "equipment")[:3] == ["Longsword", "Leather armor", "Shield"]
+    assert texts(result, "bandit_captain#1", "equipment")[:4] == ["Longsword", "Javelin", "Leather armor", "Shield"]
     warnings = result.warnings["bandit_captain#1"]
     assert "Wolf (beast) is not in usable_by for Longsword" in warnings
     assert "bandits#1" not in result.warnings
@@ -567,3 +568,116 @@ def test_random_item_can_filter_by_tag_only(data_dir):
 
     loot = [e for e in result.entries if e.source == "loot" and e.owner_id.startswith("bandits#")]
     assert loot and all("ranged" in catalog.items[e.item_id].tags for e in loot)
+
+
+# --- usage dice and flasks ---
+
+from app.models import AVERAGE_USES, FLASK_COST  # noqa: E402
+
+
+def test_usage_die_stack_is_one_entry_with_a_die_and_scaled_value(data_dir):
+    write_table(data_dir, "stacks", 1, ['weight = 1\ntype = "item"\nitem_id = "arrows"\nquantity = 5'])
+    use_table_for_bandits(data_dir, "stacks")
+    catalog = load_catalog(data_dir)
+
+    dice = set()
+    for seed in range(40):
+        for e in engine(catalog, seed).roll_encounter("bandit_roadblock").entries_for("bandits#1"):
+            if e.item_id == "arrows" and e.source == "loot":
+                assert e.text == f"Arrows (usage die {e.usage_die})" and e.quantity == 1
+                assert e.value_gp == round(AVERAGE_USES[e.usage_die] / AVERAGE_USES["d12"], 2)
+                dice.add(e.usage_die)
+    assert dice == {"d4", "d6", "d8", "d10", "d12"}
+
+
+def test_requested_usage_die_is_used(data_dir):
+    write_table(data_dir, "stacks", 1, ['weight = 1\ntype = "item"\nitem_id = "blowgun_needles"\nusage_die = ["d20"]'])
+    use_table_for_bandits(data_dir, "stacks")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    needles = [e for e in result.entries_for("bandits#1") if e.item_id == "blowgun_needles"]
+    assert [(e.text, e.value_gp) for e in needles] == [("Blowgun needles (usage die d20)", 1.0)]
+
+
+def test_template_ammunition_uses_usage_die(data_dir):
+    replace(data_dir / "equipment_templates.toml", 'ammunition = { item_id = "arrow", quantity = "1d20", chance = 0.5 }',
+            'ammunition = { item_id = "arrows", usage_die = ["d6", "d8"], chance = 1.0 }')
+    catalog = load_catalog(data_dir)
+
+    for seed in range(20):
+        for e in engine(catalog, seed).roll_encounter("bandit_roadblock").entries:
+            if e.slot == "ammunition":
+                assert e.item_id == "arrows" and e.usage_die in ("d6", "d8")
+                assert e.text == f"Arrows (usage die {e.usage_die})"
+
+
+def test_flask_entry(data_dir):
+    write_table(data_dir, "flasks", 1, ['weight = 1\ntype = "item"\nitem_id = "flask_tonic"\nflask = true'])
+    use_table_for_bandits(data_dir, "flasks")
+    catalog = load_catalog(data_dir)
+
+    seen = set()
+    for seed in range(30):
+        for e in engine(catalog, seed).roll_encounter("bandit_roadblock").entries_for("bandits#1"):
+            if e.item_id == "flask_tonic":
+                assert e.text == f"Flask of flask tonic (usage die {e.usage_die})"
+                assert e.value_gp == 30 * FLASK_COST[e.usage_die]
+                seen.add(e.usage_die)
+    assert seen == set(FLASK_COST)
+
+
+def test_random_item_flask_only_picks_flask_items(data_dir):
+    write_table(data_dir, "flasks", 4, ['weight = 1\ntype = "random_item"\ncategory = "herbal"\nflask = true'])
+    use_table_for_bandits(data_dir, "flasks")
+    catalog = load_catalog(data_dir)
+
+    loot = [e for e in engine(catalog).roll_encounter("bandit_roadblock").entries if e.source == "loot" and e.owner_id.startswith("bandits#")]
+    assert loot and all(e.item_id == "flask_tonic" and e.text.startswith("Flask of") for e in loot)
+
+
+def test_flask_item_without_flask_option_is_a_single_vial(data_dir):
+    write_table(data_dir, "vials", 1, ['weight = 1\ntype = "item"\nitem_id = "flask_tonic"\nquantity = 2'])
+    use_table_for_bandits(data_dir, "vials")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    vials = [e for e in result.entries_for("bandits#1") if e.item_id == "flask_tonic"]
+    assert [(e.text, e.value_gp, e.usage_die) for e in vials] == [("2 x Flask tonic", 60.0, None)]
+
+
+def test_every_armed_creature_gets_preferred_and_backup_weapon():
+    from app.validation import average_damage, is_ranged
+
+    catalog = load_catalog(DATA)
+    result = engine(catalog).roll_encounter("bandit_roadblock")
+
+    for owner in result.owners:
+        if owner.kind != "creature":
+            continue
+        weapons = {e.slot: catalog.items[e.item_id] for e in result.entries_for(owner.id) if e.slot in ("weapon", "backup_weapon")}
+        assert set(weapons) == {"weapon", "backup_weapon"}
+        assert is_ranged(weapons["weapon"]) != is_ranged(weapons["backup_weapon"])
+        assert average_damage(weapons["weapon"]) > average_damage(weapons["backup_weapon"])
+
+
+def test_ammunition_comes_with_a_ranged_backup_weapon(data_dir):
+    replace(data_dir / "equipment_templates.toml", 'quantity = "1d20", chance = 0.5', 'quantity = "1d20", chance = 1.0')
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    for n in range(1, 5):
+        slots = [e.slot for e in result.entries_for(f"bandits#{n}") if e.slot]
+        assert slots[:4] == ["weapon", "backup_weapon", "armor", "ammunition"]
+
+
+def test_pinned_backup_weapon_is_kept_and_not_doubled():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    backup = next(e for e in result.entries_for("bandit_captain#1") if e.slot == "backup_weapon")
+    loot.toggle_pin(result, backup.id)
+
+    loot.reroll_owner(result, "bandit_captain#1")
+
+    captain = result.entries_for("bandit_captain#1")
+    assert [e for e in captain if e.slot == "backup_weapon"] == [backup]
+    assert [e.slot for e in captain[:2]] == ["weapon", "backup_weapon"]

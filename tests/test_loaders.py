@@ -50,7 +50,7 @@ def test_real_data_is_parsed_into_typed_models():
     assert (captain.armor_class, captain.hit_points, captain.dexterity) == (15, 65, 16)
 
     template = catalog.equipment_templates["bandit_basic"]
-    assert template.weapon == ["scimitar", "shortbow"]
+    assert (template.weapon, template.backup_weapon) == (["scimitar"], ["shortbow"])
     assert (template.armor, template.shield) == ("leather_armor", None)
     assert template.ammunition.item_id == "arrow"
     assert catalog.equipment_templates["bandit_captain"].weapon == ["longsword"]
@@ -260,7 +260,10 @@ def test_magic_item_rarity_without_items_is_a_warning(data_dir):
         ("chance = 0.5", "chance = 2", "ammunition 'chance' must be between 0 and 1"),
         ('quantity = "1d20"', 'quantity = "loads"', "Invalid dice expression"),
         ('armor = "leather_armor"', "armor = []", "'armor' has the wrong type"),
-        ('weapon = ["scimitar", "shortbow"]', 'weapon = ["scimitar", 3]', "'weapon' must be an item id"),
+        ('weapon = "scimitar"', 'weapon = ["scimitar", 3]', "'weapon' must be an item id"),
+        ('backup_weapon = "shortbow"\n', "", "needs both 'weapon' (preferred) and 'backup_weapon'"),
+        ('backup_weapon = "shortbow"', 'backup_weapon = "dagger"', "'backup_weapon' must be ranged to complement the melee weapon: dagger"),
+        ('weapon = "scimitar"', 'weapon = ["scimitar", "longbow"]', "'weapon' mixes melee and ranged weapons"),
     ],
 )
 def test_bad_equipment_template_is_dropped(data_dir, old, new, fragment):
@@ -383,3 +386,54 @@ def test_random_item_with_no_matches_is_a_warning(data_dir):
 
     assert catalog.errors == []
     assert_issue(catalog, "no items match items with category 'gear' and tag 'nope'", level="warning")
+
+
+def test_usage_die_and_flask_columns_are_parsed():
+    catalog = load_catalog(DATA)
+
+    assert (catalog.items["arrows"].usage_die, catalog.items["arrows"].flask) == ("d12", False)
+    assert (catalog.items["flask_tonic"].usage_die, catalog.items["flask_tonic"].flask) == ("", True)
+    assert catalog.items["dagger"].usage_die == "" and catalog.items["dagger"].flask is False
+
+
+@pytest.mark.parametrize(
+    ("entry", "fragment"),
+    [
+        ('weight = 1\ntype = "item"\nitem_id = "smelling_salts"\nflask = true', "item 'smelling_salts' cannot come in a flask"),
+        ('weight = 1\ntype = "item"\nitem_id = "arrows"\nusage_die = "d7"', "'usage_die' must be one of"),
+        ('weight = 1\ntype = "item"\nitem_id = "flask_tonic"\nflask = true\nusage_die = "d20"', "'usage_die' must be one of d4, d6, d8, d10, d12"),
+        ('weight = 1\ntype = "coins"\namount = "1 gp"\nflask = true', "'flask' and 'usage_die' only apply to item and random_item"),
+    ],
+)
+def test_bad_flask_or_usage_die_entry_is_an_error(data_dir, entry, fragment):
+    write(data_dir / "loot_tables/dice.toml", f'[table]\nid = "dice"\nname = "D"\n\n[[entries]]\nid = "x"\n{entry}\n')
+
+    assert_issue(load_catalog(data_dir), fragment, source="loot_tables/dice.toml")
+
+
+def test_bad_usage_die_column_is_an_error(data_dir):
+    replace(data_dir / "items/dice_and_flasks.csv", "full stack,d12,false", "full stack,d13,false")
+
+    catalog = load_catalog(data_dir)
+
+    assert_issue(catalog, "'usage_die' must be one of", source="items/dice_and_flasks.csv:2")
+
+
+def test_backup_weapon_that_is_not_weaker_is_a_warning(data_dir):
+    replace(data_dir / "equipment_templates.toml", 'backup_weapon = "shortbow"', 'backup_weapon = "longbow"')
+
+    catalog = load_catalog(data_dir)
+
+    assert catalog.errors == []
+    assert_issue(catalog, "backup weapon Longbow is not weaker than the preferred weapon (4.5 vs 4.5 average damage)",
+                 level="warning", source="equipment_templates.toml [bandit_basic]")
+    assert "bandit_basic" in catalog.equipment_templates
+
+
+def test_ranged_preferred_template_needs_melee_backup(data_dir):
+    replace(data_dir / "equipment_templates.toml", 'weapon = "scimitar"\nbackup_weapon = "shortbow"', 'weapon = "longbow"\nbackup_weapon = "dagger"')
+
+    catalog = load_catalog(data_dir)
+
+    assert catalog.issues == []
+    assert catalog.equipment_templates["bandit_basic"].weapon == ["longbow"]

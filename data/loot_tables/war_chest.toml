@@ -5,65 +5,79 @@ rolls = "2d3 + 2"
 
 [[entries]]
 id = "gold"
-weight = 30
+weight = 25
 type = "coins"
 amount = "6d10 + 20 gp"
 
 [[entries]]
 id = "platinum"
-weight = 10
+weight = 8
 type = "coins"
 amount = "2d6 pp"
 
 [[entries]]
 id = "gems"
-weight = 20
+weight = 15
 type = "gems"
 count = "2d4"
 value_each_gp = 50
 
 [[entries]]
 id = "ivory"
-weight = 8
+weight = 6
 type = "item"
 item_id = "ivory_statuette"
 quantity = 1
 
 [[entries]]
 id = "robe"
-weight = 7
+weight = 5
 type = "item"
 item_id = "silk_robe"
 quantity = 1
 
 [[entries]]
 id = "greater_healing"
-weight = 10
+weight = 8
 type = "item"
 item_id = "potion_greater_healing"
 quantity = 1
 
 [[entries]]
+id = "herbal_flask"
+weight = 6
+type = "random_item"
+category = "herbal"
+flask = true
+
+[[entries]]
+id = "alchemical_flask"
+weight = 4
+type = "random_item"
+category = "alchemical"
+flask = true
+
+[[entries]]
 id = "uncommon_magic"
-weight = 10
+weight = 8
 type = "magic_item"
 rarity = "uncommon"
 
 [[entries]]
 id = "rare_magic"
-weight = 5
+weight = 4
 type = "magic_item"
 rarity = "rare"
 
 [[entries]]
 id = "tool"
-weight = 5
+weight = 4
 type = "random_item"
 category = "tool"
 max_value_gp = 100
 
 [[entries]]
 id = "trade_goods"
-weight = 10
+weight = 7
 type = "random_item"
 category = "trade_goods"

@@ -193,3 +193,26 @@ def test_encounter_name_comes_from_encounter_when_given():
     assert full.startswith("# Bandit Roadblock - Loot Prep\n\n## Bandit 1\n")
     assert [line[3:] for line in full.splitlines() if line.startswith("## ")] == [o.label for o in result.owners]
     assert render_compact(result, encounter).startswith("**Bandit 1:** ")
+
+
+def test_notes_are_shown_only_when_requested():
+    result = spec_example()
+    for e in result.entries:
+        e.notes = {"Scimitar": "1d8 slashing", "Potion of healing": "2d4+2 healing"}.get(e.text, "")
+
+    assert render_full(result) == FULL
+    assert render_compact(result) == COMPACT
+    full = render_full(result, include_notes=True)
+    assert "- Scimitar: *1d8 slashing*\n" in full
+    assert "- Potion of healing [usable]: *2d4+2 healing*\n" in full
+    assert "- Leather armor\n" in full
+    assert "**Bandit 1:** Scimitar: *1d8 slashing*; Leather armor; 4 sp" in render_compact(result, include_notes=True)
+
+
+def test_engine_entries_carry_item_notes():
+    catalog = load_catalog(DATA)
+    result = LootEngine(catalog, random.Random(1)).roll_encounter("bandit_roadblock")
+
+    longsword = next(e for e in result.entries if e.item_id == "longsword")
+    assert longsword.notes == catalog.items["longsword"].notes == "1d8 slashing"
+    assert all(e.notes == "" for e in result.entries if e.coins)

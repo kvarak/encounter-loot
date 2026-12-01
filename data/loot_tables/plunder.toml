@@ -11,51 +11,9 @@ amount = "6d10 + 20 gp"
 
 [[entries]]
 id = "silver"
-weight = 20
+weight = 15
 type = "coins"
 amount = "6d10 sp"
-
-[[entries]]
-id = "silk"
-weight = 10
-type = "item"
-item_id = "bolt_of_silk"
-quantity = "1d3"
-
-[[entries]]
-id = "spices"
-weight = 10
-type = "item"
-item_id = "sack_of_spices"
-quantity = "1d2"
-
-[[entries]]
-id = "furs"
-weight = 5
-type = "item"
-item_id = "crate_of_furs"
-quantity = 1
-
-[[entries]]
-id = "ewer"
-weight = 10
-type = "item"
-item_id = "silver_ewer"
-quantity = 1
-
-[[entries]]
-id = "gems"
-weight = 15
-type = "gems"
-count = "1d4"
-value_each_gp = 50
-
-[[entries]]
-id = "longsword"
-weight = 5
-type = "item"
-item_id = "longsword"
-quantity = 1
 
 [[entries]]
 id = "trade_goods"
@@ -78,3 +36,37 @@ weight = 10
 type = "random_item"
 category = "tool"
 max_value_gp = 50
+
+[[entries]]
+id = "weapon"
+weight = 8
+type = "random_item"
+category = "weapon"
+
+[[entries]]
+id = "armor"
+weight = 5
+type = "random_item"
+category = "armor"
+max_value_gp = 100
+
+[[entries]]
+id = "ewer"
+weight = 5
+type = "item"
+item_id = "silver_ewer"
+quantity = 1
+
+[[entries]]
+id = "gems"
+weight = 10
+type = "gems"
+count = "1d4 + 1"
+value_each_gp = 50
+
+[[entries]]
+id = "alchemical"
+weight = 5
+type = "random_item"
+category = "alchemical"
+max_value_gp = 25

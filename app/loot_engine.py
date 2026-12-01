@@ -10,6 +10,9 @@ import uuid
 
 from app.dice import parse_amount, resolve_quantity, roll_dice, weighted_choice
 from app.models import (
+    AVERAGE_USES,
+    FLASK_COST,
+    USAGE_DICE,
     Catalog,
     CreatureGroup,
     Encounter,
@@ -26,7 +29,7 @@ from app.validation import can_use, compatibility_warnings
 
 GP_PER_COIN = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}  # also the display order
 # Natural order within an owner: equipment slots in this order, then loot (slot None).
-SLOT_ORDER = {"weapon": 0, "armor": 1, "shield": 2, "ammunition": 3, "coins": 4}
+SLOT_ORDER = {"weapon": 0, "backup_weapon": 1, "armor": 2, "shield": 3, "ammunition": 4, "coins": 5}
 
 
 def natural_order(entries: list[GeneratedEntry]) -> list[GeneratedEntry]:
@@ -44,6 +47,10 @@ def item_text(item: Item, quantity: int) -> str:
     if item.plural:
         return f"{quantity} {item.plural}"
     return f"{quantity} x {item.name}"
+
+
+def lower_first(text: str) -> str:
+    return text[:1].lower() + text[1:]
 
 
 def coins_text(coins: dict[str, int]) -> str:
@@ -237,20 +244,42 @@ class LootEngine:
         source: str,
         entry_tags: list[str] | None = None,
         slot: str | None = None,
+        flask: bool = False,
+        usage_die: list[str] | None = None,
     ) -> GeneratedEntry:
         tags = list(entry_tags) if entry_tags else list(item.tags)
+        die = None
+        if flask:
+            # A flask holds an uncertain number of doses, tracked with a usage die (Varlyn Flasks).
+            die = self._usage_die(usage_die, "d12")
+            text, value, quantity = f"Flask of {lower_first(item.name)} (usage die {die})", item.value_gp * FLASK_COST[die], 1
+        elif item.usage_die:
+            # Stacks and kits: the price buys a full usage die; a smaller die is worth fewer uses.
+            die = self._usage_die(usage_die, item.usage_die)
+            value = item.value_gp * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
+            text, quantity = f"{item.name} (usage die {die})", 1
+        else:
+            text, value = item_text(item, quantity), item.value_gp * quantity
         return self._new_entry(
             result,
             owner,
             source=source,
-            text=item_text(item, quantity),
+            text=text,
             usability=self._usability(result, owner, item, tags),
-            value_gp=round(item.value_gp * quantity, 2),
+            value_gp=round(value, 2),
             tags=tags,
             item_id=item.id,
             quantity=quantity,
             slot=slot,
+            usage_die=die,
+            notes=item.notes,
         )
+
+    def _usage_die(self, requested: list[str] | None, max_die: str) -> str:
+        """The requested die (or one of them), else a random die up to the item's maximum."""
+        if requested:
+            return self.rng.choice(requested)
+        return self.rng.choice(USAGE_DICE[: USAGE_DICE.index(max_die) + 1])
 
     def _usability(self, result: LootResult, owner: Owner, item: Item | None, tags: list[str]) -> Usability:
         if "plot_item" in tags:
@@ -271,11 +300,14 @@ class LootEngine:
         filled = {e.slot: e for e in kept if e.slot}
         entries = []
 
-        weapon_entry = filled.get("weapon")
-        if weapon_entry is None and template.weapon:
-            weapon = self.catalog.items[self.rng.choice(template.weapon)]
-            weapon_entry = self._item_entry(result, owner, weapon, 1, "equipment", slot="weapon")
-            entries.append(weapon_entry)
+        weapons = []
+        for slot, choices in (("weapon", template.weapon), ("backup_weapon", template.backup_weapon)):
+            entry = filled.get(slot)
+            if entry is None and choices:
+                entry = self._item_entry(result, owner, self.catalog.items[self.rng.choice(choices)], 1, "equipment", slot=slot)
+                entries.append(entry)
+            if entry is not None:
+                weapons.append(self.catalog.items[entry.item_id])
 
         for slot in ("armor", "shield"):
             item_id = getattr(template, slot)
@@ -283,13 +315,14 @@ class LootEngine:
                 entries.append(self._item_entry(result, owner, self.catalog.items[item_id], 1, "equipment", slot=slot))
 
         ammo = template.ammunition
-        if ammo and "ammunition" not in filled and weapon_entry is not None:
-            weapon = self.catalog.items[weapon_entry.item_id]
-            if "ammunition" in weapon.tags and self.rng.random() < ammo.chance:
-                quantity = resolve_quantity(ammo.quantity, self.rng)
+        if ammo and "ammunition" not in filled:
+            # Ammunition comes with whichever weapon fires it, preferred or backup.
+            if any("ammunition" in w.tags for w in weapons) and self.rng.random() < ammo.chance:
+                item = self.catalog.items[ammo.item_id]
+                quantity = 1 if item.usage_die else resolve_quantity(ammo.quantity, self.rng)
                 if quantity > 0:
-                    item = self.catalog.items[ammo.item_id]
-                    entries.append(self._item_entry(result, owner, item, quantity, "equipment", slot="ammunition"))
+                    entries.append(self._item_entry(
+                        result, owner, item, quantity, "equipment", slot="ammunition", usage_die=ammo.usage_die))
         return entries
 
     def _purse(
@@ -321,13 +354,15 @@ class LootEngine:
                 quantity = resolve_quantity(pick.quantity, self.rng)
                 if quantity <= 0:
                     return None
-                return self._item_entry(result, owner, self.catalog.items[pick.item_id], quantity, source, pick.tags)
+                return self._item_entry(result, owner, self.catalog.items[pick.item_id], quantity, source, pick.tags,
+                                        flask=pick.flask, usage_die=pick.usage_die)
             case "magic_item" | "random_item":
                 pool = self.catalog.item_pool(pick)
                 quantity = resolve_quantity(pick.quantity, self.rng) if pick.type == "random_item" else 1
                 if not pool or quantity <= 0:
                     return None
-                return self._item_entry(result, owner, self.rng.choice(pool), quantity, source, pick.tags)
+                return self._item_entry(result, owner, self.rng.choice(pool), quantity, source, pick.tags,
+                                        flask=pick.flask, usage_die=pick.usage_die)
             case "gems":
                 count = resolve_quantity(pick.count, self.rng)
                 if count <= 0:

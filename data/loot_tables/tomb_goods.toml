@@ -7,7 +7,7 @@ rolls = "1d4 + 2"
 id = "gold"
 weight = 20
 type = "coins"
-amount = "4d10 gp"
+amount = "3d10 gp"
 
 [[entries]]
 id = "electrum"
@@ -17,7 +17,7 @@ amount = "3d10 ep"
 
 [[entries]]
 id = "bracelet"
-weight = 10
+weight = 8
 type = "item"
 item_id = "gold_bracelet"
 quantity = 1
@@ -31,35 +31,17 @@ quantity = 1
 
 [[entries]]
 id = "crown"
-weight = 5
+weight = 4
 type = "item"
 item_id = "bronze_crown"
 quantity = 1
 
 [[entries]]
 id = "gems"
-weight = 15
+weight = 12
 type = "gems"
 count = "1d4"
 value_each_gp = 25
-
-[[entries]]
-id = "uncommon_magic"
-weight = 4
-type = "magic_item"
-rarity = "uncommon"
-
-[[entries]]
-id = "map"
-weight = 10
-type = "item"
-item_id = "treasure_map"
-quantity = 1
-
-[[entries]]
-id = "nothing"
-weight = 10
-type = "none"
 
 [[entries]]
 id = "holy"
@@ -72,3 +54,27 @@ id = "book"
 weight = 5
 type = "random_item"
 tag = "book"
+
+[[entries]]
+id = "uncommon_magic"
+weight = 4
+type = "magic_item"
+rarity = "uncommon"
+
+[[entries]]
+id = "weapon"
+weight = 5
+type = "random_item"
+category = "weapon"
+
+[[entries]]
+id = "map"
+weight = 8
+type = "item"
+item_id = "treasure_map"
+quantity = 1
+
+[[entries]]
+id = "nothing"
+weight = 10
+type = "none"

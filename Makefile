@@ -11,6 +11,7 @@ DOCKER_IMAGE = encounter-loot
 BROWSER_IMAGE = encounter-loot-browser
 CONTAINER_NAME = encounter-loot
 PORT ?= 8040
+VARLYN_REPO ?= $(CURDIR)/../dnd
 RUN = docker run --rm -v $(CURDIR):/app -w /app
 
 help:
@@ -45,7 +46,7 @@ test-browser: build-browser
 	$(RUN) --ipc=host $(BROWSER_IMAGE) pytest tests/browser
 
 import-equipment: build
-	$(RUN) $(DOCKER_IMAGE) python tools/import_equipment.py
+	$(RUN) -v $(VARLYN_REPO):/varlyn:ro $(DOCKER_IMAGE) python tools/import_equipment.py
 
 shell: build
 	$(RUN) -it $(DOCKER_IMAGE) bash

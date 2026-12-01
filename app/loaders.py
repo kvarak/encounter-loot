@@ -13,6 +13,8 @@ from typing import Any
 
 from app.dice import parse_amount, parse_dice
 from app.models import (
+    FLASK_COST,
+    USAGE_DICE,
     AmmunitionTemplate,
     Catalog,
     Creature,
@@ -25,7 +27,7 @@ from app.models import (
     Quantity,
     SceneCache,
 )
-from app.validation import ValidationIssue, compatibility_warnings
+from app.validation import ValidationIssue, average_damage, compatibility_warnings, is_ranged
 
 ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 CREATURE_INTS = ("armor_class", "hit_points", "speed", *ABILITIES)
@@ -35,7 +37,7 @@ ITEM_COLUMNS = (
     "id", "name", "category", "subtype", "rarity", "value_gp",
     "requires_attunement", "equippable", "usable_by", "tags",
 )
-ITEM_OPTIONAL = ("plural", "weight_lb", "notes")
+ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask")
 
 ENTRY_TYPES = ("coins", "item", "magic_item", "random_item", "gems", "none")
 EQUIPMENT_TEMPLATES_FILE = "equipment_templates.toml"
@@ -44,10 +46,10 @@ EQUIPMENT_TEMPLATES_FILE = "equipment_templates.toml"
 TABLE_KEYS = {"id", "name", "rolls"}
 ENTRY_KEYS = {
     "id", "weight", "type", "tags", "amount", "item_id", "quantity", "rarity", "count", "value_each_gp",
-    "category", "tag", "max_value_gp",
+    "category", "tag", "max_value_gp", "flask", "usage_die",
 }
-TEMPLATE_KEYS = {"weapon", "armor", "shield", "ammunition"}
-AMMUNITION_KEYS = {"item_id", "quantity", "chance"}
+TEMPLATE_KEYS = {"weapon", "backup_weapon", "armor", "shield", "ammunition"}
+AMMUNITION_KEYS = {"item_id", "quantity", "chance", "usage_die"}
 ENCOUNTER_KEYS = {"id", "name", "party_level", "terrain", "summary"}
 GROUP_KEYS = {
     "id", "label", "creature_id", "count", "role",
@@ -120,6 +122,16 @@ def _quantity(value: Any, field: str) -> Quantity:
         return value
     parse_dice(value)
     return value
+
+
+def _usage_dice(value: Any, field: str, allowed=USAGE_DICE) -> list[str] | None:
+    """A usage die or list of usage dice, e.g. "d8" or ["d6", "d8"]."""
+    if value is None:
+        return None
+    dice = [value] if isinstance(value, str) else value
+    if not isinstance(dice, list) or not dice or any(d not in allowed for d in dice):
+        raise ValueError(f"'{field}' must be one of {', '.join(allowed)} or a list of them, got {value!r}")
+    return dice
 
 
 def _get(data: dict, key: str, kind: type | tuple[type, ...] = str, default: Any = ...) -> Any:
@@ -262,6 +274,8 @@ class _Loader:
             plural=row.get("plural", ""),
             weight_lb=_float(row.get("weight_lb", ""), "weight_lb", default=0.0),
             notes=row.get("notes", ""),
+            usage_die=(_usage_dice(row["usage_die"], "usage_die") or [""])[0] if row.get("usage_die") else "",
+            flask=_bool(row["flask"], "flask") if row.get("flask") else False,
         )
 
     def check_usable_by(self) -> None:
@@ -303,14 +317,17 @@ class _Loader:
             raise ValueError("template must be a table")
         self.check_keys(body, TEMPLATE_KEYS, source)
 
-        weapon = body.get("weapon", [])
-        weapons = [weapon] if isinstance(weapon, str) else weapon
-        if not isinstance(weapons, list) or not all(isinstance(w, str) and w for w in weapons):
-            raise ValueError("'weapon' must be an item id or a list of item ids")
+        def weapon_list(key: str) -> list[str]:
+            value = body.get(key, [])
+            items = [value] if isinstance(value, str) else value
+            if not isinstance(items, list) or not all(isinstance(w, str) and w for w in items):
+                raise ValueError(f"'{key}' must be an item id or a list of item ids")
+            return items
 
         template = EquipmentTemplate(
             id=template_id,
-            weapon=weapons,
+            weapon=weapon_list("weapon"),
+            backup_weapon=weapon_list("backup_weapon"),
             armor=_get(body, "armor", default=None),
             shield=_get(body, "shield", default=None),
         )
@@ -323,13 +340,37 @@ class _Loader:
                 raise ValueError(f"ammunition 'chance' must be between 0 and 1, got {chance}")
             template.ammunition = AmmunitionTemplate(
                 item_id=_get(ammo, "item_id"),
-                quantity=_quantity(_get(ammo, "quantity", (int, str)), "quantity"),
+                quantity=_quantity(ammo.get("quantity", 1), "quantity"),
                 chance=float(chance),
+                usage_die=_usage_dice(ammo.get("usage_die"), "usage_die"),
             )
 
         for item_id in template.item_ids():
             self.require_item(item_id)
+        self.check_weapon_pair(template, source)
         return template
+
+    def check_weapon_pair(self, template: EquipmentTemplate, source: str) -> None:
+        """Armed templates carry a preferred weapon and a weaker backup of the other kind (melee/ranged)."""
+        if not template.weapon and not template.backup_weapon:
+            return
+        if not template.weapon or not template.backup_weapon:
+            raise ValueError("needs both 'weapon' (preferred) and 'backup_weapon' (the other kind)")
+        primary = [self.catalog.items[i] for i in template.weapon]
+        backup = [self.catalog.items[i] for i in template.backup_weapon]
+        kinds = {is_ranged(i) for i in primary}
+        if len(kinds) > 1:
+            raise ValueError("'weapon' mixes melee and ranged weapons; use one kind")
+        ranged = kinds.pop()
+        wrong = [i.id for i in backup if is_ranged(i) == ranged]
+        if wrong:
+            other = "melee" if ranged else "ranged"
+            raise ValueError(f"'backup_weapon' must be {other} to complement the {'ranged' if ranged else 'melee'} weapon: {', '.join(wrong)}")
+        weakest = min(average_damage(i) for i in primary)
+        strongest = max(backup, key=average_damage)
+        if average_damage(strongest) >= weakest:
+            self.warning(source, f"backup weapon {strongest.name} is not weaker than the preferred weapon "
+                                 f"({average_damage(strongest):g} vs {weakest:g} average damage)")
 
     # --- loot tables ---
 
@@ -386,6 +427,10 @@ class _Loader:
         if entry_type not in ENTRY_TYPES:
             raise ValueError(f"unknown entry type '{entry_type}'; use one of {', '.join(ENTRY_TYPES)}")
         entry = LootTableEntry(id=_get(raw, "id"), weight=weight, type=entry_type, tags=_str_list(raw, "tags"))
+        entry.flask = _get(raw, "flask", bool, default=False)
+        entry.usage_die = _usage_dice(raw.get("usage_die"), "usage_die", FLASK_COST if entry.flask else USAGE_DICE)
+        if (entry.flask or entry.usage_die) and entry_type not in ("item", "random_item"):
+            raise ValueError("'flask' and 'usage_die' only apply to item and random_item entries")
 
         match entry_type:
             case "coins":
@@ -395,6 +440,8 @@ class _Loader:
                 entry.item_id = _get(raw, "item_id")
                 entry.quantity = _quantity(raw.get("quantity", 1), "quantity")
                 self.require_item(entry.item_id)
+                if entry.flask and not self.catalog.items[entry.item_id].flask:
+                    raise ValueError(f"item '{entry.item_id}' cannot come in a flask")
             case "magic_item":
                 entry.rarity = _get(raw, "rarity")
             case "random_item":

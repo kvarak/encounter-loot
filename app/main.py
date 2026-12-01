@@ -114,9 +114,9 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             raise HTTPException(404, f"unknown encounter '{encounter_id}'")
         return encounter
 
-    def render(result: LootResult, fmt: Format) -> str:
+    def render(result: LootResult, fmt: Format, notes: bool = False) -> str:
         encounter = catalog.encounters.get(result.encounter_id)
-        return (render_compact if fmt == "compact" else render_full)(result, encounter)
+        return (render_compact if fmt == "compact" else render_full)(result, encounter, include_notes=notes)
 
     @app.exception_handler(UnknownIdError)
     async def unknown_id(request: Request, exc: UnknownIdError) -> JSONResponse:
@@ -215,19 +215,19 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     # --- markdown ---
 
     @app.get("/api/results/{result_id}/markdown")
-    def markdown(request: Request, result_id: str, format: Format = "full") -> Response:
-        text = render(results.require(result_id), format)
+    def markdown(request: Request, result_id: str, format: Format = "full", notes: bool = False) -> Response:
+        text = render(results.require(result_id), format, notes)
         if is_htmx(request):
             return HTMLResponse(escape(text))
         return PlainTextResponse(text, media_type="text/markdown; charset=utf-8")
 
     @app.get("/api/results/{result_id}/markdown/download")
-    def download(result_id: str, format: Format = "full") -> Response:
+    def download(result_id: str, format: Format = "full", notes: bool = False) -> Response:
         result = results.require(result_id)
         suffix = "-compact" if format == "compact" else ""
         filename = f"{result.encounter_id}-loot{suffix}.md"
         return Response(
-            render(result, format),
+            render(result, format, notes),
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )

@@ -17,14 +17,14 @@ amount = "5d10 sp"
 
 [[entries]]
 id = "gems"
-weight = 20
+weight = 15
 type = "gems"
 count = "1d4"
 value_each_gp = 25
 
 [[entries]]
 id = "ewer"
-weight = 10
+weight = 8
 type = "item"
 item_id = "silver_ewer"
 quantity = 1
@@ -38,14 +38,14 @@ quantity = 1
 
 [[entries]]
 id = "ledger"
-weight = 10
+weight = 7
 type = "item"
 item_id = "ledger"
 quantity = 1
 
 [[entries]]
 id = "potion"
-weight = 10
+weight = 5
 type = "item"
 item_id = "potion_healing"
 quantity = 1

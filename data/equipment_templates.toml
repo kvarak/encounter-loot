@@ -1,52 +1,73 @@
-# Equipment by role. weapon: item id or list (pick one); armor, shield and ammunition are optional.
-# Ammunition is only added when the chosen weapon has the "ammunition" tag.
+# Equipment by role. Every armed template has a preferred weapon and a weaker backup weapon of the other
+# kind (melee or ranged); either can be an item id or a list to pick one from. armor, shield and
+# ammunition are optional. Ammunition is added when one of the chosen weapons fires it; stacks use a
+# usage die (Varlyn Usage Dice) and usage_die picks one of the listed dice, e.g. a half-used quiver.
 
 [equipment_templates.light_melee]
-weapon = ["dagger", "club", "spear"]
+weapon = "spear"
+backup_weapon = ["sling", "dart"]
+ammunition = { item_id = "sling_bullets", usage_die = ["d4", "d6", "d8"] }
 
 [equipment_templates.skirmisher]
-weapon = ["scimitar", "shortbow"]
+weapon = "scimitar"
+backup_weapon = ["shortbow", "javelin"]
 armor = "leather_armor"
-ammunition = { item_id = "arrow", quantity = "2d6 + 4", chance = 1.0 }
+ammunition = { item_id = "arrows", usage_die = ["d6", "d8", "d10", "d12"] }
 
 [equipment_templates.officer]
 weapon = ["scimitar", "longsword"]
+backup_weapon = ["hand_crossbow", "javelin"]
 armor = "studded_leather"
+ammunition = { item_id = "crossbow_bolts", usage_die = ["d8", "d10", "d12"] }
 
 [equipment_templates.zealot]
-weapon = ["dagger", "sickle"]
+weapon = ["mace", "spear"]
+backup_weapon = ["dart", "sling"]
 armor = "leather_armor"
+ammunition = { item_id = "sling_bullets", usage_die = ["d4", "d6", "d8"] }
 
 [equipment_templates.caster]
-weapon = ["dagger", "quarterstaff"]
+weapon = "quarterstaff"
+backup_weapon = ["dart", "sling"]
+ammunition = { item_id = "sling_bullets", usage_die = ["d4", "d6"] }
 
 [equipment_templates.brute]
-weapon = ["greataxe", "greatclub", "maul"]
+weapon = ["greataxe", "greatclub", "maul", "flail"]
+backup_weapon = "javelin"
 armor = "hide_armor"
 
 [equipment_templates.soldier]
-weapon = ["spear", "longsword"]
+weapon = ["longsword", "battleaxe", "warhammer"]
+backup_weapon = ["javelin", "shortbow"]
 armor = "chain_shirt"
 shield = "shield"
+ammunition = { item_id = "arrows", usage_die = ["d8", "d10", "d12"] }
 
 [equipment_templates.heavy_soldier]
-weapon = ["longsword", "battleaxe", "warhammer"]
+weapon = ["longsword", "battleaxe", "warhammer", "morningstar"]
+backup_weapon = ["javelin", "hand_crossbow"]
 armor = "chain_mail"
 shield = "shield"
+ammunition = { item_id = "crossbow_bolts", usage_die = ["d8", "d10", "d12"] }
 
 [equipment_templates.archer]
-weapon = "longbow"
+weapon = ["longbow", "composite_longbow"]
+backup_weapon = ["shortsword", "handaxe"]
 armor = "chain_shirt"
-ammunition = { item_id = "arrow", quantity = "2d10 + 5", chance = 1.0 }
+ammunition = { item_id = "arrows", usage_die = ["d10", "d12"] }
 
 [equipment_templates.commander]
-weapon = ["greatsword", "longsword"]
+weapon = ["greatsword", "halberd"]
+backup_weapon = ["javelin", "light_crossbow"]
 armor = "half_plate"
+ammunition = { item_id = "crossbow_bolts", usage_die = ["d8", "d10", "d12"] }
 
 [equipment_templates.undead_soldier]
-weapon = ["shortsword", "shortbow"]
-ammunition = { item_id = "arrow", quantity = "1d10", chance = 0.5 }
+weapon = "shortbow"
+backup_weapon = ["dagger", "club"]
+ammunition = { item_id = "arrows", usage_die = ["d4", "d6"] }
 
 [equipment_templates.giant_brute]
-weapon = ["greatclub", "javelin"]
+weapon = "greatclub"
+backup_weapon = "javelin"
 armor = "hide_armor"

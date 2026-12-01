@@ -1,15 +1,20 @@
-"""Import the Varlyn equipment list (the Google Sheet behind dnd.rigo.nu/RulesEquipment/equipment.html)
-into data/items/*.csv.
+"""Import Varlyn equipment into data/items/*.csv.
 
-The sheet is the source for which items exist and what they cost. It has no weapon mechanics, so damage,
-Varlyn category and properties come from WEAPONS below (taken from the Varlyn weapon rules).
+Two sources:
+- The equipment Google Sheet behind dnd.rigo.nu/RulesEquipment/equipment.html: weapons, armor, ammunition,
+  gear, tools, clothing, food and trade goods. It has no weapon mechanics, so damage, Varlyn category and
+  properties come from WEAPONS below (taken from the Varlyn weapon rules).
+- The Varlyn rules pages in the dnd repo (docs/_RulesEquipment): alchemical items, herbal remedies and
+  poisons, including flask availability and quality tiers.
 
-Run: make import-equipment (re-run whenever the sheet changes; review the diff before committing).
+Run: make import-equipment (re-run whenever a source changes; review the diff before committing).
 """
 
 import csv
 import io
+import html
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -20,9 +25,10 @@ SHEET_URL = (
     "/gviz/tq?tqx=out:json&headers=1"
 )
 OUT = Path(__file__).resolve().parent.parent / "data" / "items"
+RULES_DIR = Path(os.environ.get("VARLYN_RULES_DIR", "/varlyn/docs/_RulesEquipment"))
 HEADER = [
     "id", "name", "plural", "category", "subtype", "rarity", "value_gp", "weight_lb",
-    "requires_attunement", "equippable", "usable_by", "tags", "notes",
+    "requires_attunement", "equippable", "usable_by", "tags", "notes", "usage_die", "flask",
 ]
 GP = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}
 
@@ -123,29 +129,34 @@ ARMOR = {
     "Shield": ("shield", "Shield", "shield", "+2 AC", 6),
 }
 
-# Ammunition: sheet name -> (id, display name, plural, tags, bundle size the sheet price covers)
+# Ammunition: sheet name -> (id, display name, plural, tags, usage die).
+# Basic ammunition is a stack tracked with a usage die (Varlyn "Usage Dice"); the sheet price buys a full
+# stack. Special arrows and bullets are single pieces.
 AMMUNITION = {
-    "Arrows": ("arrow", "Arrow", "arrows", "", 20),
-    "Arrows, Blunt": ("blunt_arrow", "Blunt arrow", "blunt arrows", "", 20),
-    "Blowgun needles": ("blowgun_needle", "Blowgun needle", "blowgun needles", "", 50),
-    "Crossbow bolts": ("crossbow_bolt", "Crossbow bolt", "crossbow bolts", "", 20),
-    "Sling bullets": ("sling_bullet", "Sling bullet", "sling bullets", "", 20),
-    "Arrow, Blinding": ("blinding_arrow", "Blinding arrow", "blinding arrows", "usable", 1),
-    "Arrow, Fire": ("fire_arrow", "Fire arrow", "fire arrows", "usable", 1),
-    "Arrow, Frog-crotch": ("frog_crotch_arrow", "Frog-crotch arrow", "frog-crotch arrows", "", 1),
-    "Arrow, Signal": ("signal_arrow", "Signal arrow", "signal arrows", "", 1),
-    "Arrow, Smoking": ("smoking_arrow", "Smoking arrow", "smoking arrows", "usable", 1),
-    "Sling bullet, Acid": ("acid_bullet", "Acid bullet", "acid bullets", "usable", 1),
-    "Sling bullet, Flame": ("flame_bullet", "Flame bullet", "flame bullets", "usable", 1),
-    "Sling bullet, Priest's": ("priests_bullet", "Priest's bullet", "priest's bullets", "usable", 1),
+    "Arrows": ("arrows", "Arrows", "", "", "d12"),
+    "Arrows, Blunt": ("blunt_arrows", "Blunt arrows", "", "", "d12"),
+    "Blowgun needles": ("blowgun_needles", "Blowgun needles", "", "", "d20"),
+    "Crossbow bolts": ("crossbow_bolts", "Crossbow bolts", "", "", "d12"),
+    "Sling bullets": ("sling_bullets", "Sling bullets", "", "", "d12"),
+    "Arrow, Blinding": ("blinding_arrow", "Blinding arrow", "blinding arrows", "usable", ""),
+    "Arrow, Fire": ("fire_arrow", "Fire arrow", "fire arrows", "usable", ""),
+    "Arrow, Frog-crotch": ("frog_crotch_arrow", "Frog-crotch arrow", "frog-crotch arrows", "", ""),
+    "Arrow, Signal": ("signal_arrow", "Signal arrow", "signal arrows", "", ""),
+    "Arrow, Smoking": ("smoking_arrow", "Smoking arrow", "smoking arrows", "usable", ""),
+    "Sling bullet, Acid": ("acid_bullet", "Acid bullet", "acid bullets", "usable", ""),
+    "Sling bullet, Flame": ("flame_bullet", "Flame bullet", "flame bullets", "usable", ""),
+    "Sling bullet, Priest's": ("priests_bullet", "Priest's bullet", "priest's bullets", "usable", ""),
 }
+
+# Gear with a usage die (dnd/docs/_RulesExtra/adventuring.md).
+GEAR_USAGE_DICE = {"Healer's kit": "d10", "Gear maintenance kit": "d8"}
 
 # Existing ids used by loot tables and templates, kept stable.
 GEAR_IDS = {"Hempen rope": "rope_hemp", "Tinderbox": "tinderbox", "Torch": "torch", "Manacles": "manacles"}
 
 
 def clean(text: str) -> str:
-    replacements = {"\u2019": "'", "\u2018": "'", "\u201c": "", "\u201d": "", "\u2014": "-", "\u2013": "-"}
+    replacements = {"\u2212": "-", "\u2019": "'", "\u2018": "'", "\u201c": "", "\u201d": "", "\u2014": "-", "\u2013": "-"}
     for old, new in replacements.items():
         text = text.replace(old, new)
     return re.sub(r"\s+", " ", text).strip()
@@ -155,9 +166,37 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", clean(text).lower().replace("'", "")).strip("_")
 
 
-def short(text: str, limit: int = 80) -> str:
+NOTE_LIMIT = 350
+
+
+def short(text: str, limit: int = NOTE_LIMIT) -> str:
+    """Trim to the limit, preferably at the end of a sentence."""
     text = clean(text)
-    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0].rstrip(" ,.;") + "..."
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    sentence = cut.rfind(". ")
+    if sentence > limit // 2:
+        return cut[: sentence + 1]
+    return cut.rsplit(" ", 1)[0].rstrip(" ,.;") + "..."
+
+
+def armor_text(ac: str) -> str:
+    return ac.replace("stealth disadv.", "disadvantage on Stealth checks").replace("Str ", "requires Str ").rstrip(".")
+
+
+def humanize(tag: str) -> str:
+    return {"close_quarters": "close quarters combat", "armor_piercer": "armor piercer"}.get(tag, tag.replace("_", "-"))
+
+
+def weapon_notes(subtype: str, damage: str, tags: str) -> str:
+    """'martial_ranged', '1d8 piercing, 150/600', 'ranged;ammunition' ->
+    'Martial ranged weapon, 1d8 piercing, range 150/600. Properties: ammunition.'"""
+    kind = subtype.replace("_two_handed_reach", " two-handed reach").replace("_two_handed", " two-handed").replace("_", " ")
+    damage = re.sub(r", (\d+/\d+)", r", range \1", damage)
+    props = [humanize(t) for t in tags.split(";") if t and t != "ranged"]
+    text = f"{kind[0].upper()}{kind[1:]} weapon, {damage}."
+    return text + (f" Properties: {', '.join(props)}." if props else "")
 
 
 MEASURES = {"gallon", "mug", "hunk", "chunk", "loaf"}
@@ -176,8 +215,26 @@ def natural_name(name: str) -> str:
     return f"{qualifier[0].upper()}{qualifier[1:]} {head.lower()}"
 
 
-# Sheet descriptions that state the unit the price covers -> name suffix.
-UNITS = {"price / ounce": "1 oz", "price / lb": "1 lb", "1 lb.": "1 lb", "20 lbs.": "20 lb", "1 sq. yard": "1 sq. yard"}
+# Sheet descriptions that state the unit the price covers -> (name suffix, note phrase).
+UNITS = {
+    "price / ounce": ("1 oz", "the ounce"), "price / lb": ("1 lb", "the pound"), "1 lb.": ("1 lb", "the pound"),
+    "20 lbs.": ("20 lb", "the 20-pound sack"), "1 sq. yard": ("1 sq. yard", "the square yard"),
+}
+CATEGORY_NOTES = {"gear": "Adventuring gear", "tool": "Tool or kit", "clothing": "Clothing", "food": "Food",
+                  "spice": "Spice", "trade_goods": "Trade good"}
+
+
+def gear_notes(item_category: str, sheet_category: str, description: str, price: float, price_note: str, weight: float) -> str:
+    """The sheet description, or a short generated note when the sheet only gives a unit or nothing."""
+    cost = f"{price:g} gp" if price >= 1 else f"{price * 10:g} sp" if price >= 0.1 else f"{price * 100:g} cp"
+    if description in UNITS:
+        return f"{CATEGORY_NOTES[item_category]}, sold by {UNITS[description][1]} ({cost})."
+    if description and description != "-":
+        return "; ".join(filter(None, [short(description), price_note]))
+    parts = [f"{CATEGORY_NOTES[item_category]} ({clean(sheet_category).lower()})", f"worth {cost}"]
+    if weight:
+        parts.append(f"weighs {weight:g} lb")
+    return short(", ".join(parts) + "." + (f" {price_note.capitalize()}." if price_note else ""))
 
 
 def parse_price(text: str) -> tuple[float | None, str]:
@@ -217,7 +274,7 @@ def fetch_rows(url: str = SHEET_URL) -> list[dict]:
 
 def item_row(**fields) -> dict:
     defaults = dict(plural="", rarity="standard", requires_attunement="false", equippable="false",
-                    usable_by="any", tags="", notes="")
+                    usable_by="any", tags="", notes="", usage_die="", flask="false")
     row = {**defaults, **fields}
     row["value_gp"] = f"{row['value_gp']:g}"
     row["weight_lb"] = f"{row['weight_lb']:g}"
@@ -229,12 +286,17 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
     files: dict[str, list[dict]] = {}
     skipped: list[str] = []
     seen: set[str] = set()
+    names: set[str] = set()
 
     def add(file: str, row: dict) -> None:
         if row["id"] in seen:
             skipped.append(f"{row['name']}: duplicate id {row['id']}")
             return
+        if row["name"].lower() in names:
+            skipped.append(f"{row['name']}: duplicate name")
+            return
         seen.add(row["id"])
+        names.add(row["name"].lower())
         files.setdefault(file, []).append(row)
 
     for r in rows:
@@ -247,20 +309,22 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
             add("weapons_armor.csv", item_row(
                 id=id_, name=display, plural=plural, category="weapon", subtype=subtype, value_gp=price or 0,
                 weight_lb=parse_weight(r.get("Weight"), weight), equippable="true", usable_by="humanoid;armed",
-                tags=";".join(filter(None, ["weapon", tags])), notes=damage))
+                tags=";".join(filter(None, ["weapon", tags])), notes=weapon_notes(subtype, damage, tags)))
         elif name in ARMOR:
             id_, display, subtype, ac, weight = ARMOR[name]
             add("weapons_armor.csv", item_row(
                 id=id_, name=display, category="armor", subtype=subtype, value_gp=price or 0,
                 weight_lb=parse_weight(r.get("Weight"), weight), equippable="true", usable_by="humanoid;armed",
-                tags=f"armor;{subtype}", notes=ac))
+                tags=f"armor;{subtype}",
+                notes=f"Shield, {armor_text(ac)}." if subtype == "shield" else f"{subtype.capitalize()} armor, {armor_text(ac)}."))
         elif name in AMMUNITION:
-            id_, display, plural, tags, bundle = AMMUNITION[name]
-            note = f"bundle of {bundle} costs {clean(r['Price'])}" if bundle > 1 else short(description)
+            id_, display, plural, tags, usage_die = AMMUNITION[name]
+            note = (f"Ammunition stack, full at usage die {usage_die}. Roll the usage die after use; on a 1 or 2 it "
+                    "shrinks one step (d12, d10, d8, d6, d4, then the last piece)." if usage_die else short(description))
             add("ammunition.csv", item_row(
                 id=id_, name=display, plural=plural, category="ammunition", subtype="ammunition",
-                value_gp=round((price or 0) / bundle, 4), weight_lb=0,
-                tags=";".join(filter(None, ["ammunition", tags])), notes=note))
+                value_gp=price or 0, weight_lb=parse_weight(r.get("Weight")),
+                tags=";".join(filter(None, ["ammunition", tags])), notes=note, usage_die=usage_die))
         elif category in SKIP_CATEGORIES:
             skipped.append(f"{name}: category {category} is not loot")
         elif category in GEAR:
@@ -268,11 +332,12 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
                 skipped.append(f"{name}: no fixed price ({clean(r.get('Price', ''))})")
                 continue
             file, item_category, tags = GEAR[category]
-            notes = "; ".join(filter(None, [short(description), price_note]))
+            weight = parse_weight(r.get("Weight"))
+            notes = gear_notes(item_category, category, description, price, price_note, weight)
             add(file, item_row(
                 id=GEAR_IDS.get(name, slug(name)),
-                name=natural_name(name) + (f" ({UNITS[description]})" if description in UNITS else ""),
-                category=item_category, subtype=slug(category),
+                name=natural_name(name) + (f" ({UNITS[description][0]})" if description in UNITS else ""),
+                category=item_category, usage_die=GEAR_USAGE_DICE.get(name, ""), subtype=slug(category),
                 value_gp=price, weight_lb=parse_weight(r.get("Weight")), tags=";".join(tags), notes=notes))
         else:
             skipped.append(f"{name}: unknown category {category}")
@@ -281,6 +346,131 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
     for sheet_name in sorted((set(WEAPONS) | set(ARMOR) | set(AMMUNITION)) - present):
         skipped.append(f"{sheet_name}: expected in the sheet but missing")
     return files, skipped
+
+
+# --- Varlyn rules pages: alchemical items, herbal remedies, poisons ---
+
+TIERS = ("Lesser", "Greater", "Superior", "Supreme")
+# Stable ids for items that loot tables reference.
+RULE_IDS = {
+    "Lesser potion of healing": "potion_healing",
+    "Greater potion of healing": "potion_greater_healing",
+    "Superior potion of healing": "potion_superior_healing",
+    "Supreme potion of healing": "potion_supreme_healing",
+}
+POISON_TYPES = ("Contact", "Injury", "Ingested", "Inhaled")
+
+
+def sentence_case(name: str) -> str:
+    return name[:1].upper() + name[1:].lower()
+
+
+def strip_html(text: str) -> str:
+    return clean(html.unescape(re.sub(r"<[^>]+>", "", text)))
+
+
+def rule_sections(markdown: str) -> list[tuple[str, str]]:
+    """'-   #### Name' sections as (name, body)."""
+    parts = re.split(r"^-   #### (.+)$", markdown, flags=re.M)
+    return [(clean(parts[i]), parts[i + 1]) for i in range(1, len(parts), 2)]
+
+
+def paragraphs(body: str, count: int = 1) -> str:
+    """The first text paragraphs of a rules section (skipping price lines and tables)."""
+    found = []
+    for block in re.split(r"\n\s*\n", body):
+        text = strip_html(block)
+        if text and not text.startswith(("Price", "Can be purchased", "|", "<div", "#")):
+            found.append(text)
+            if len(found) == count:
+                break
+    return " ".join(found)
+
+
+def first_paragraph(body: str) -> str:
+    return paragraphs(body, 1)
+
+
+def classify(text: str) -> tuple[str, list[str]]:
+    low = text.lower()
+    subtype = (
+        "potion" if re.search(r"\bdrink|imbib|tonic|\btea\b|draught|potion|brew", low)
+        else "bomb" if re.search(r"\bthrow|splash|shatter", low)
+        else "salve" if re.search(r"salve|balm|\bapply|\brub", low)
+        else "item"
+    )
+    tags = []
+    if re.search(r"(regain|restore|recover|heal)s? [^.]*hit points|\bheals? ", low):
+        tags += ["healing", "usable"]
+    elif subtype == "bomb":
+        tags.append("usable")
+    return subtype, tags
+
+
+def convert_rule_items(markdown: str, category: str) -> tuple[list[dict], list[str]]:
+    rows, skipped = [], []
+    for name, body in rule_sections(markdown):
+        name = sentence_case(name)
+        flask = "purchased in a" in body and "flask" in body.lower()
+        description = paragraphs(body, 2)
+        subtype, tags = classify(f"{name} {description}")
+        base = dict(category=category, subtype=subtype, weight_lb=0.5 if subtype in ("potion", "bomb") else 0.1,
+                    tags=";".join([category, *tags]), flask=str(flask).lower())
+        header = re.search(r"^\s*\| Quality \| ([^|]+?) \|", body, re.M)
+        effect_name = header[1].lower() if header else "effect"
+        tiers = re.findall(r"^\s*\| (" + "|".join(TIERS) + r") \|(.*)\|\s*([\d,.]+\s*(?:gp|sp|cp))\s*$", body, re.M)
+        if tiers:
+            for tier, effect, cost in tiers:
+                display = f"{tier} {name.lower()}"
+                note = short(f"{tier} quality, {effect_name} {strip_html(effect.split('|')[0])}. {description}")
+                rows.append(item_row(id=RULE_IDS.get(display, slug(display)), name=display,
+                                     value_gp=parse_price(cost)[0], notes=note, **base))
+            continue
+        price = re.search(r"Price:\s*([^,<\n]+)", body)
+        value = parse_price(price[1])[0] if price else None
+        if value is None:
+            skipped.append(f"{name}: no price in the rules")
+            continue
+        rows.append(item_row(id=RULE_IDS.get(name, slug(name)), name=name, value_gp=value, notes=short(description), **base))
+    return rows, skipped
+
+
+def convert_poisons(markdown: str) -> list[dict]:
+    effects = {}
+    for heading, body in rule_sections(markdown):
+        base = re.sub(r"\s*\((?:" + "|".join(POISON_TYPES) + r")\)$", "", heading).lower()
+        effects[clean(base)] = first_paragraph(body) if "DC" in first_paragraph(body) else strip_html(body)
+    rows = []
+    pattern = r"^\s*\| ([^|]+?) \| (" + "|".join(POISON_TYPES) + r") \| ([^|]+?) \|"
+    for name, kind, cost in re.findall(pattern, markdown, re.M):
+        name = clean(name)
+        name = name[0].upper() + name[1:]
+        effect = effects.get(name.lower(), "")
+        rows.append(item_row(
+            id=slug(name), name=name, plural=f"doses of {name.lower()}", category="poison",
+            subtype=f"{kind.lower()}_poison", value_gp=parse_price(cost)[0] or 0, weight_lb=0,
+            tags="poison;usable" if kind == "Injury" else "poison",
+            notes=short(f"{kind} poison. {effect}" if effect else f"{kind} poison.")))
+    return rows
+
+
+def read_rules(path: Path) -> str:
+    return path.read_text().replace("\xa0", " ")  # the rules pages use non-breaking spaces in tables
+
+
+def convert_rules(rules_dir: Path) -> tuple[dict[str, list[dict]], list[str]]:
+    files, skipped = {}, []
+    alchemical, s1 = convert_rule_items(read_rules(rules_dir / "alchemical.md"), "alchemical")
+    herbal, s2 = convert_rule_items(read_rules(rules_dir / "herbal.md"), "herbal")
+    taken = {r["id"] for r in alchemical + herbal}
+    poisons = []
+    for row in convert_poisons(read_rules(rules_dir / "poison.md")):
+        if row["id"] in taken:
+            skipped.append(f"{row['name']}: already imported as an alchemical or herbal item")
+        else:
+            poisons.append(row)
+    files.update({"alchemical.csv": alchemical, "herbal.csv": herbal, "poisons.csv": poisons})
+    return files, s1 + s2 + skipped
 
 
 def write(files: dict[str, list[dict]]) -> None:
@@ -295,6 +485,12 @@ def write(files: dict[str, list[dict]]) -> None:
 
 def main() -> int:
     files, skipped = convert(fetch_rows())
+    if RULES_DIR.is_dir():
+        rule_files, rule_skipped = convert_rules(RULES_DIR)
+        files.update(rule_files)
+        skipped += rule_skipped
+    else:
+        print(f"{RULES_DIR} not found: alchemical, herbal and poison files left unchanged")
     write(files)
     print(f"skipped {len(skipped)}:")
     for line in skipped:

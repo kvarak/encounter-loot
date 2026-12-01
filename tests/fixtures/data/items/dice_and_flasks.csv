@@ -1,0 +1,5 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,usage_die,flask
+arrows,Arrows,,ammunition,ammunition,standard,1,1,false,false,any,ammunition,full stack,d12,false
+blowgun_needles,Blowgun needles,,ammunition,ammunition,standard,1,1,false,false,any,ammunition,full stack,d20,false
+flask_tonic,Flask tonic,,herbal,potion,standard,30,0.5,false,false,any,herbal,test item,,true
+smelling_salts,Smelling salts,,alchemical,item,standard,5,0.1,false,false,any,alchemical,,,false

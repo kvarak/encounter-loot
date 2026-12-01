@@ -74,25 +74,27 @@ def test_full_workflow(rolled: Page, base_url, tmp_path):
     expect(page.locator("#copy-feedback")).to_have_text("Copied!")
     assert page.evaluate("navigator.clipboard.readText()") == full
 
-    # Download full Markdown.
-    with page.expect_download() as download:
-        page.get_by_role("link", name="Download .md").click()
-    assert download.value.suggested_filename == "bandit_roadblock-loot.md"
-    download.value.save_as(tmp_path / "full.md")
-    assert (tmp_path / "full.md").read_text() == full
+    expect(page.get_by_role("link", name=re.compile("Download"))).to_have_count(0)
 
-    # Toggle compact, copy and download it.
+    # Toggle compact and copy it.
     page.get_by_label("Compact").check()
     compact = expect_preview_current(page, base_url, "compact")
     assert compact.startswith("**Bandit 1:** ")
     assert compact != full
     page.get_by_role("button", name="Copy Markdown").click()
     assert page.evaluate("navigator.clipboard.readText()") == compact
-    with page.expect_download() as download:
-        page.get_by_role("link", name="Download .md").click()
-    assert download.value.suggested_filename == "bandit_roadblock-loot-compact.md"
-    download.value.save_as(tmp_path / "compact.md")
-    assert (tmp_path / "compact.md").read_text() == compact
+
+    # Show notes adds item notes to the preview and the copied text.
+    page.get_by_label("Show notes").check()
+    with_notes = page.wait_for_function(
+        "() => document.querySelector('#md-text').textContent.includes(': *')").json_value()
+    assert with_notes
+    noted = expect_preview_current(page, base_url, "compact&notes=true")
+    assert "Longsword: *1d8 slashing*" in noted
+    page.get_by_role("button", name="Copy Markdown").click()
+    assert page.evaluate("navigator.clipboard.readText()") == noted
+    page.get_by_label("Show notes").uncheck()
+    assert expect_preview_current(page, base_url, "compact") == compact
 
     # Refreshing loses the draft.
     page.reload()

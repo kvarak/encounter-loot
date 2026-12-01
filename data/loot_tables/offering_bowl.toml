@@ -5,52 +5,54 @@ rolls = "1d3 + 1"
 
 [[entries]]
 id = "gold"
-weight = 25
+weight = 20
 type = "coins"
 amount = "2d6 gp"
 
 [[entries]]
 id = "silver"
-weight = 20
+weight = 15
 type = "coins"
 amount = "4d10 sp"
 
 [[entries]]
 id = "gems"
-weight = 25
+weight = 20
 type = "gems"
 count = "1d4"
 value_each_gp = 10
 
 [[entries]]
 id = "chalice"
-weight = 15
+weight = 10
 type = "item"
 item_id = "copper_chalice"
 quantity = 1
 
 [[entries]]
-id = "letter"
-weight = 10
-type = "item"
-item_id = "sealed_letter"
-quantity = 1
-
-[[entries]]
-id = "nothing"
-weight = 5
-type = "none"
-
-[[entries]]
 id = "holy"
-weight = 20
+weight = 15
 type = "random_item"
 tag = "holy"
 max_value_gp = 100
 
 [[entries]]
 id = "spice"
-weight = 10
+weight = 8
 type = "random_item"
 category = "spice"
 max_value_gp = 5
+
+[[entries]]
+id = "poison"
+weight = 7
+type = "random_item"
+category = "poison"
+max_value_gp = 30
+
+[[entries]]
+id = "letter"
+weight = 5
+type = "item"
+item_id = "sealed_letter"
+quantity = 1

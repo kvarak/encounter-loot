@@ -5,41 +5,55 @@ rolls = 2
 
 [[entries]]
 id = "gold"
-weight = 35
+weight = 30
 type = "coins"
 amount = "3d6 gp"
 
 [[entries]]
 id = "potion"
-weight = 20
+weight = 12
 type = "item"
 item_id = "potion_healing"
 quantity = 1
 tags = ["usable"]
 
 [[entries]]
+id = "herbal"
+weight = 8
+type = "random_item"
+category = "herbal"
+max_value_gp = 30
+
+[[entries]]
+id = "alchemical"
+weight = 8
+type = "random_item"
+category = "alchemical"
+max_value_gp = 25
+
+[[entries]]
 id = "signet"
-weight = 10
+weight = 6
 type = "item"
 item_id = "crested_signet_ring"
 quantity = 1
 
 [[entries]]
 id = "letter"
-weight = 10
+weight = 6
 type = "item"
 item_id = "sealed_letter"
 quantity = 1
 
 [[entries]]
 id = "common_magic"
-weight = 10
+weight = 8
 type = "magic_item"
 rarity = "common"
 
 [[entries]]
 id = "gems"
-weight = 15
+weight = 12
 type = "gems"
 count = "1d3"
 value_each_gp = 25

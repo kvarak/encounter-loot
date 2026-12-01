@@ -4,6 +4,7 @@ The compatibility rules live here so the loaders (M2) and the loot engine (M3)
 share one definition. They only ever produce warnings.
 """
 
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -26,6 +27,21 @@ PROFICIENCY_FOR = {
     ("armor", "heavy"): "heavy armor",
     ("armor", "shield"): "shields",
 }
+
+
+def is_ranged(item: Item) -> bool:
+    return "ranged" in item.tags
+
+
+def average_damage(item: Item) -> float:
+    """Average damage from the first damage in the item notes ('Martial weapon, 1d8 slashing' -> 4.5,
+    '1 piercing' -> 1); 0 if unknown."""
+    dice = re.search(r"(\d+)d(\d+)(?:\s*\+\s*(\d+))?", item.notes)
+    if dice:
+        count, sides, bonus = int(dice[1]), int(dice[2]), int(dice[3] or 0)
+        return count * (sides + 1) / 2 + bonus
+    flat = re.search(r"\b(\d+) (?:piercing|slashing|bludgeoning)", item.notes)
+    return float(flat[1]) if flat else 0.0
 
 
 def required_proficiency(item: Item) -> str | None:

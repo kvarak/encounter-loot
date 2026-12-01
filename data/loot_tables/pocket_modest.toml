@@ -5,46 +5,53 @@ rolls = 1
 
 [[entries]]
 id = "silver"
-weight = 30
+weight = 25
 type = "coins"
 amount = "3d6 sp"
 
 [[entries]]
 id = "gold"
-weight = 25
+weight = 20
 type = "coins"
 amount = "1d6 gp"
 
 [[entries]]
 id = "potion"
-weight = 15
+weight = 8
 type = "item"
 item_id = "potion_healing"
 quantity = 1
 tags = ["usable"]
 
 [[entries]]
-id = "gem"
+id = "herbal"
 weight = 10
-type = "gems"
-count = 1
-value_each_gp = 10
-
-[[entries]]
-id = "nothing"
-weight = 20
-type = "none"
+type = "random_item"
+category = "herbal"
+max_value_gp = 10
 
 [[entries]]
 id = "tool"
-weight = 10
+weight = 8
 type = "random_item"
 category = "tool"
 max_value_gp = 10
 
 [[entries]]
 id = "clothing"
-weight = 10
+weight = 7
 type = "random_item"
 category = "clothing"
 max_value_gp = 5
+
+[[entries]]
+id = "gem"
+weight = 7
+type = "gems"
+count = 1
+value_each_gp = 10
+
+[[entries]]
+id = "nothing"
+weight = 15
+type = "none"

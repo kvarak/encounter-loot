@@ -65,8 +65,8 @@ For the browser tests also run `pip install -r requirements-browser.txt && playw
 
 Every icon button has a tooltip and an accessible name (for example "Reroll unpinned for Bandit 1").
 6. **Reset draft** throws away everything, including pins, and rolls a completely fresh result. Neither button asks "are you sure?"; they act immediately.
-7. Toggle **Full** / **Compact** Markdown. The preview, **Copy Markdown** and **Download .md** all follow the toggle.
-8. **Copy Markdown** copies exactly what the preview shows. **Download .md** saves it as `<encounter>-loot.md` or `<encounter>-loot-compact.md`.
+7. Toggle **Full** / **Compact** Markdown, and tick **Show notes** to add each item's notes (damage, AC, effects, descriptions) in italics. The preview and **Copy Markdown** follow both options.
+8. **Copy Markdown** copies exactly what the preview shows. (The download route still exists in the API.)
 
 Compatibility warnings (for example a creature that is not proficient with its template weapon) are shown in orange under the creature. They never block generation and are not included in the Markdown.
 
@@ -116,25 +116,36 @@ Generic, campaign-neutral examples to copy and adapt. File names start with a nu
 | # | Encounter | Party level | Wealth | Typical loot value (median) |
 |---|---|---|---|---|
 | 1 | Wolf Pack | 1 | poor | 0 gp |
-| 2 | Kobold Warren | 1 | poor | 0 gp |
-| 3 | Goblin Ambush | 1 | poor | 8 gp |
-| 4 | Hidden Cult Shrine | 2 | modest | 90 gp |
-| 5 | Bandit Roadblock | 2 | modest | 200 gp |
-| 6 | Restless Crypt | 3 | moderate | 200 gp |
-| 7 | Orc Raiding Party | 3 | moderate | 210 gp |
-| 8 | Mercenary Camp | 4 | rich | 420 gp |
-| 9 | Hobgoblin Warband | 5 | rich | 1,500 gp |
-| 10 | Ogre Den | 6 | very rich | 6,000 gp |
+| 2 | Kobold Warren | 1 | poor | 1 gp |
+| 3 | Goblin Ambush | 1 | poor | 10 gp |
+| 4 | Hidden Cult Shrine | 2 | modest | 70 gp |
+| 5 | Bandit Roadblock | 2 | modest | 150 gp |
+| 6 | Orc Raiding Party | 3 | moderate | 210 gp |
+| 7 | Restless Crypt | 3 | moderate | 260 gp |
+| 8 | Mercenary Camp | 4 | rich | 350 gp |
+| 9 | Hobgoblin Warband | 5 | rich | 1,350 gp |
+| 10 | Ogre Den | 6 | very rich | 6,400 gp |
 
 - **Creatures (23):** 5e SRD-style humanoids, beasts, undead, an ogre and an owlbear.
 - **Equipment templates (12)** are named by role: `light_melee`, `skirmisher`, `officer`, `zealot`, `caster`, `brute`, `soldier`, `heavy_soldier`, `archer`, `commander`, `undead_soldier`, `giant_brute`.
 - **Loot tables (14)** are named by wealth and context, not by creature:
   - Pockets, poorest first: `pocket_poor`, `pocket_common`, `pocket_modest`, `pocket_wealthy`, `leader_purse`.
   - Caches, poorest first: `remains`, `junk_pile`, `supply_stash`, `offering_bowl`, `strongbox`, `plunder`, `tomb_goods`, `war_chest`, `treasure_hoard`.
-- **Items (635):**
-  - **Imported from the Varlyn equipment list** (the Google Sheet behind dnd.rigo.nu's equipment page) with `make import-equipment`: weapons, armor, ammunition, adventuring gear, tools, clothing, food and spices, trade goods and textiles. Prices come from the sheet; weapon damage, Varlyn category and properties come from the Varlyn weapon rules. Price ranges use the low end (full range in `notes`); services, hirelings, animals, vehicles, ships and items without a fixed price are skipped.
-  - **From the Varlyn rules pages:** alchemical items, herbal remedies and poisons.
-  - **Hand-written:** generic art objects (25 to 750 gp), magic items from common to very rare and four generic plot hooks (signet ring with an unknown crest, sealed letter, treasure map, ledger).
+- **Items (637)**, one file per kind. Do not hand-edit the imported files; re-run `make import-equipment` instead.
+
+  | File | Source | Contents |
+  |---|---|---|
+  | `weapons_armor.csv` | sheet + weapon rules | weapons (damage, Varlyn category, properties) and armor |
+  | `ammunition.csv` | sheet | ammunition stacks with a usage die, special arrows and bullets |
+  | `adventuring_gear.csv` | sheet | gear, camping, light, containers, books, instruments, holy and arcane items |
+  | `tools.csv`, `clothing.csv`, `food_and_spices.csv`, `trade_goods.csv` | sheet | as named |
+  | `alchemical.csv`, `herbal.csv`, `poisons.csv` | Varlyn rules pages | with flask availability and quality tiers (e.g. lesser to supreme potion of healing) |
+  | `magic_items.csv` | hand-written | common to very rare magic items |
+  | `art_objects.csv` | hand-written | art objects worth 25 to 750 gp |
+  | `plot_items.csv` | hand-written | generic plot hooks (signet ring with an unknown crest, sealed letter, treasure map, ledger) |
+  | `junk.csv` | hand-written | worthless shiny junk and trinkets |
+
+  The sheet is the Google Sheet behind dnd.rigo.nu's equipment page; the rules pages are read from the `dnd` repo next to this one (`VARLYN_REPO`). Price ranges use the low end (full range in `notes`); services, hirelings, animals, vehicles, ships and items without a fixed price are skipped and listed by the importer.
 
 ### Validation
 
@@ -173,13 +184,17 @@ bandit,Bandit,0.125,Medium,humanoid,12,11,30,11,12,12,10,10,10,"light armor; sim
 
 ### Items (`data/items/*.csv`)
 
-Required columns: `id, name, category, subtype, rarity, value_gp, requires_attunement, equippable, usable_by, tags`. Optional: `plural, weight_lb, notes`.
+Required columns: `id, name, category, subtype, rarity, value_gp, requires_attunement, equippable, usable_by, tags`. Optional: `plural, weight_lb, notes, usage_die, flask`.
 
 ```csv
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-arrow,Arrow,arrows,ammunition,ammunition,standard,0.05,0.05,false,false,"any","ammunition",""
-shortbow,Shortbow,shortbows,weapon,martial_ranged,standard,25,2,false,true,"humanoid","weapon;ranged;ammunition","1d6 piercing"
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,usage_die,flask
+arrows,Arrows,,ammunition,ammunition,standard,1,1,false,false,any,ammunition,full stack,d12,false
+antitoxin,Antitoxin,,herbal,potion,standard,30,0.5,false,false,any,herbal,advantage vs poison,,true
+shortbow,Shortbow,shortbows,weapon,simple_ranged,standard,25,2,false,true,humanoid;armed,weapon;ranged;ammunition,"1d6 piercing, 80/320",,false
 ```
+
+- **`usage_die`** (Varlyn Usage Dice): the full-size die of a stack or kit (arrows, bolts and bullets d12, blowgun needles d20, healer's kit d10, gear maintenance kit d8). `value_gp` buys a full stack. In loot it becomes one entry such as `Arrows (usage die d8)`, worth `value_gp` scaled by average uses (d20 30, d12 20, d10 14, d8 9, d6 5, d4 2). The die is random up to the full size unless the loot entry or template sets `usage_die`.
+- **`flask`**: `true` if the item can be bought in a flask (Varlyn Flasks). A loot entry with `flask = true` turns it into `Flask of antitoxin (usage die d8)`, worth the base price times 1.5 (d4), 3 (d6), 6 (d8), 10 (d10) or 15 (d12). Without `flask = true` it is a single vial.
 
 - `name` is shown exactly as written; capitalization is never changed.
 - `plural` is used when the quantity is above 1 (`12 arrows`). Without it the app shows `12 x Arrow`.
@@ -193,14 +208,16 @@ shortbow,Shortbow,shortbows,weapon,martial_ranged,standard,25,2,false,true,"huma
 
 ```toml
 [equipment_templates.skirmisher]
-weapon = ["scimitar", "shortbow"]   # item id, or a list to pick one at random
+weapon = "scimitar"                 # preferred weapon: item id, or a list to pick one at random
+backup_weapon = ["shortbow", "javelin"]   # weaker weapon of the other kind (melee/ranged)
 armor = "leather_armor"             # optional
 shield = "shield"                   # optional
-ammunition = { item_id = "arrow", quantity = "1d20", chance = 0.5 }   # optional
+ammunition = { item_id = "arrows", usage_die = ["d6", "d8", "d10", "d12"], chance = 1.0 }   # optional
 ```
 
 - All fields are optional; other fields are a warning.
-- Ammunition is only added when the chosen weapon has the `ammunition` tag, with probability `chance` (0 to 1, default 1).
+- **Armed templates carry two weapons:** a preferred `weapon` and a `backup_weapon` of the other kind. A melee fighter gets a weaker ranged backup (scimitar + shortbow), an archer a weaker melee backup (longbow + shortsword). Missing one of the pair, or a backup of the same kind, is an error; a backup that is not weaker (average damage from the item notes, e.g. `1d8` = 4.5) is a warning. In loot the preferred weapon is listed first.
+- Ammunition is only added when one of the chosen weapons has the `ammunition` tag, with probability `chance` (0 to 1, default 1). For usage-die ammunition, `usage_die` picks one of the listed dice (e.g. `["d4", "d6"]` for a nearly empty quiver); for other ammunition use `quantity`.
 - Compatibility between the template items and each creature group that uses the template is checked at load time and shown as warnings. The items are generated anyway; you decide.
 
 ### Loot tables (`data/loot_tables/*.toml`)
@@ -254,7 +271,8 @@ type = "none"
 
 - `rolls` is resolved first, then that many **independent** weighted picks are made. `weight` is a positive integer; an entry's chance is its weight divided by the total.
 - A `none` pick uses up that pick but does not cancel the remaining picks.
-- `random_item` makes the large item catalog usable without listing ids: e.g. `category = "tool"`, `tag = "holy"`, `category = "clothing"` with `max_value_gp = 5`. Item categories: weapon, armor, ammunition, gear, tool, clothing, food, spice, trade_goods, treasure, magic_item, alchemical, herbal, poison, consumable. Useful tags include light, container, book, instrument, holy, arcane_focus, food, healing, usable.
+- `random_item` makes the large item catalog usable without listing ids: e.g. `category = "tool"`, `tag = "holy"`, `category = "clothing"` with `max_value_gp = 5`. Item categories: weapon, armor, ammunition, gear, tool, clothing, food, spice, trade_goods, treasure, magic_item, alchemical, herbal, poison. Useful tags include light, container, book, instrument, holy, arcane_focus, food, healing, usable, valuable, plot_item, junk.
+- `item` and `random_item` entries accept `flask = true` (a flask instead of a vial; `random_item` then only picks flask items) and `usage_die = "d8"` or a list (the die for stacks, kits and flasks).
 - **Plot items are deduplicated per owner:** if a creature or cache already has a plot item, another pick of the same item is skipped (on the first roll and on rerolls). Different creatures can each carry the same plot item.
 
 ### Encounters (`data/encounters/*.toml`)
@@ -307,8 +325,8 @@ All routes return JSON by default. When called by HTMX (`HX-Request: true`) the 
 | `POST` | `/api/results/{result_id}/owners/{owner_id}/pin` | `state=on\|off` (required) | 200 owner | 404, 422 |
 | `POST` | `/api/results/{result_id}/entries/{entry_id}/pin` | | 200 owner (pin toggled) | 404 |
 | `DELETE` | `/api/results/{result_id}/entries/{entry_id}` | | 200 owner | 404 |
-| `GET` | `/api/results/{result_id}/markdown` | `format=full\|compact` (default `full`) | 200 `text/markdown` | 404, 422 |
-| `GET` | `/api/results/{result_id}/markdown/download` | `format=full\|compact` (default `full`) | 200 attachment | 404, 422 |
+| `GET` | `/api/results/{result_id}/markdown` | `format=full\|compact` (default `full`), `notes=true\|false` (default `false`) | 200 `text/markdown` | 404, 422 |
+| `GET` | `/api/results/{result_id}/markdown/download` | `format=full\|compact`, `notes=true\|false` | 200 attachment | 404, 422 |
 
 Owner ids contain `#`, which must be URL-encoded as `%23` (`captain%231`). Errors are `{"detail": "..."}`; unexpected server errors return 500 `{"detail": "Internal server error"}` without internals. All responses carry `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`.
 

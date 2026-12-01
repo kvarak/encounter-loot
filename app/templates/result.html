@@ -10,12 +10,14 @@
 
   <section class="markdown" data-result-id="{{ result.id }}">
     <div class="md-toolbar">
-      <div id="md-format" class="segmented" role="radiogroup" aria-label="Markdown format">
-        <label><input type="radio" name="format" value="full" checked> Full</label>
-        <label><input type="radio" name="format" value="compact"> Compact</label>
+      <div id="md-format" class="md-options">
+        <div class="segmented" role="radiogroup" aria-label="Markdown format">
+          <label><input type="radio" name="format" value="full" checked> Full</label>
+          <label><input type="radio" name="format" value="compact"> Compact</label>
+        </div>
+        <label class="check"><input type="checkbox" name="notes" value="true"> Show notes</label>
       </div>
       <button type="button" id="copy-md">Copy Markdown</button>
-      <a id="download-md" class="button" href="{{ base }}/markdown/download?format=full" download>Download .md</a>
       <span id="copy-feedback" aria-live="polite"></span>
     </div>
     <pre id="md-text" hx-get="{{ base }}/markdown" hx-include="#md-format"

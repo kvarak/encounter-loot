@@ -1,16 +1,8 @@
-// Small helpers around HTMX: encounter picker, Markdown copy/download and errors.
+// Small helpers around HTMX: encounter picker, Markdown copy and errors.
 
 document.addEventListener("change", (event) => {
   if (event.target.matches("select[data-autosubmit]")) {
     event.target.form.submit();
-  }
-  if (event.target.matches("#md-format input[name=format]")) {
-    const link = document.getElementById("download-md");
-    if (link) {
-      const url = new URL(link.href);
-      url.searchParams.set("format", event.target.value);
-      link.href = url.toString();
-    }
   }
 });
 

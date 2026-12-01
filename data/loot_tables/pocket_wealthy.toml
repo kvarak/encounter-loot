@@ -5,28 +5,48 @@ rolls = 2
 
 [[entries]]
 id = "gold"
-weight = 40
+weight = 35
 type = "coins"
 amount = "2d6 gp"
 
 [[entries]]
 id = "potion"
-weight = 20
+weight = 12
 type = "item"
 item_id = "potion_healing"
 quantity = 1
 tags = ["usable"]
 
 [[entries]]
+id = "alchemical"
+weight = 10
+type = "random_item"
+category = "alchemical"
+max_value_gp = 25
+
+[[entries]]
 id = "gems"
-weight = 15
+weight = 10
 type = "gems"
 count = "1d2"
 value_each_gp = 25
 
 [[entries]]
+id = "clothing"
+weight = 8
+type = "random_item"
+category = "clothing"
+max_value_gp = 50
+
+[[entries]]
+id = "spice"
+weight = 8
+type = "random_item"
+category = "spice"
+
+[[entries]]
 id = "common_magic"
-weight = 10
+weight = 7
 type = "magic_item"
 rarity = "common"
 
@@ -39,18 +59,5 @@ quantity = 1
 
 [[entries]]
 id = "nothing"
-weight = 10
+weight = 5
 type = "none"
-
-[[entries]]
-id = "clothing"
-weight = 10
-type = "random_item"
-category = "clothing"
-max_value_gp = 50
-
-[[entries]]
-id = "spice"
-weight = 10
-type = "random_item"
-category = "spice"

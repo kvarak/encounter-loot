@@ -1,59 +1,59 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-ale_gallon,Gallon of ale,,food,food,standard,0.2,0,false,false,any,food,
-ale_mug,Mug of ale,,food,food,standard,0.04,0,false,false,any,food,
-animal_feed_per_day,Animal feed (per day),,food,food,standard,0.05,10,false,false,any,food,"Horses, donkeys, mules, and ponies can graze to sustain themselves, but..."
-animal_feed_per_day_bird,Bird animal feed (per day),,food,food,standard,0.05,0.5,false,false,any,food,This mixture of seed and dead insects is suitable food for small birds such as...
-animal_feed_per_day_carnivore,Carnivore animal feed (per day),,food,food,standard,0.05,5,false,false,any,food,"Consisting of various kinds of raw meat that have been jerked, smoked, or..."
-barley,Barley (1 lb),,food,food,standard,1,1,false,false,any,food,price / lb
-bread_loaf,Loaf of bread,,food,food,standard,0.02,0,false,false,any,food,
-cheese,Cheese (1 lb),,food,food,standard,0.02,1,false,false,any,food,price / lb
-cheese_hunk,Hunk of cheese,,food,food,standard,0.1,0,false,false,any,food,
-chick_peas,Chick peas (1 lb),,food,food,standard,3,1,false,false,any,food,price / lb
-chicken,Chicken (1 lb),,food,food,standard,0.02,1,false,false,any,food,price / lb
-flour,Flour (1 lb),,food,food,standard,0.02,1,false,false,any,food,price / lb
-garlic,Garlic (1 lb),,food,food,standard,0.5,1,false,false,any,food,price / lb
-horseradish,Horseradish (1 lb),,food,food,standard,0.01,1,false,false,any,food,price / lb
-lentils,Lentils (1 lb),,food,food,standard,2,1,false,false,any,food,price / lb
-meat_chunk,Chunk of meat,,food,food,standard,0.3,0,false,false,any,food,
-nuts,Nuts (1 lb),,food,food,standard,0.03,1,false,false,any,food,price / lb
-oats,Oats (1 lb),,food,food,standard,0.7,1,false,false,any,food,price / lb
-potatoes,Potatoes (1 lb),,food,food,standard,0.02,1,false,false,any,food,price / lb
-rice,Rice (1 lb),,food,food,standard,5,1,false,false,any,food,price / lb
-rye,Rye (1 lb),,food,food,standard,0.7,1,false,false,any,food,price / lb
-turnips,Turnips (1 lb),,food,food,standard,0.02,1,false,false,any,food,price / lb
-wheat,Wheat (1 lb),,food,food,standard,0.01,1,false,false,any,food,price / lb
-wine_common,Common wine,,food,food,standard,0.2,0,false,false,any,food,pitcher
-wine_fine,Fine wine,,food,food,standard,10,0,false,false,any,food,bottle
-allspice,Allspice (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-anise,Anise (1 oz),,spice,spice,standard,0.03,0,false,false,any,food,price / ounce
-basil,Basil (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-beans,Beans (1 oz),,spice,spice,standard,0.02,0,false,false,any,food,price / ounce
-cardamom,Cardamom (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-chilies,Chilies (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-chocolate,Chocolate (1 oz),,spice,spice,standard,10,0,false,false,any,food,price / ounce
-cinnamon,Cinnamon (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-citrus,Citrus (1 oz),,spice,spice,standard,0.03,0,false,false,any,food,price / ounce
-cloves,Cloves (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-coffee_beans,Coffee beans (1 oz),,spice,spice,standard,0.05,0,false,false,any,food,price / ounce
-coriander,Coriander (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,price / ounce
-cumin,Cumin (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-dill,Dill (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-fennel,Fennel (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-ginger,Ginger (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-honey,Honey (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,price / ounce
-liquorice_root,Liquorice root (1 oz),,spice,spice,standard,0.4,0,false,false,any,food,price / ounce
-maple_syrup,Maple syrup (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-marzipan,Marzipan (1 oz),,spice,spice,standard,20,0,false,false,any,food,price / ounce
-mint,Mint (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,price / ounce
-mustard_seed,Mustard seed (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,price / ounce
-nutmeg,Nutmeg (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-oregano,Oregano (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,price / ounce
-pepper,Pepper (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
-poppy_seeds,Poppy seeds (1 oz),,spice,spice,standard,8,0,false,false,any,food,price / ounce
-rosemary,Rosemary (1 oz),,spice,spice,standard,1,0,false,false,any,food,price / ounce
-saffron,Saffron (1 oz),,spice,spice,standard,15,0,false,false,any,food,price / ounce
-salt,Salt (1 oz),,spice,spice,standard,5,0,false,false,any,food,price / ounce
-sugar,Sugar (1 oz),,spice,spice,standard,0.05,0,false,false,any,food,price / ounce
-thyme,Thyme (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,price / ounce
-tobacco,Tobacco (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,price / ounce
-vanilla,Vanilla (1 oz),,spice,spice,standard,2,0,false,false,any,food,price / ounce
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,usage_die,flask
+ale_gallon,Gallon of ale,,food,food,standard,0.2,0,false,false,any,food,"Food (food), worth 2 sp.",,false
+ale_mug,Mug of ale,,food,food,standard,0.04,0,false,false,any,food,"Food (food), worth 4 cp.",,false
+animal_feed_per_day,Animal feed (per day),,food,food,standard,0.05,10,false,false,any,food,"Horses, donkeys, mules, and ponies can graze to sustain themselves, but providing feed for them is better. If you have a riding dog, you have to feed it meat.",,false
+animal_feed_per_day_bird,Bird animal feed (per day),,food,food,standard,0.05,0.5,false,false,any,food,"This mixture of seed and dead insects is suitable food for small birds such as ravens, crows, and chickens. Birds of prey such as falcons, hawks, and owls can also sustain themselves on bird feed, though they typically require at least two servings per day.",,false
+animal_feed_per_day_carnivore,Carnivore animal feed (per day),,food,food,standard,0.05,5,false,false,any,food,"Consisting of various kinds of raw meat that have been jerked, smoked, or salted for preservation, a day's worth of carnivore feed is adequate food for any Small or Medium meat-eating animal such as a tiger, bear, or dog. Larger carnivores might require up to 2 to 4 days' worth of carnivore feed per day.",,false
+barley,Barley (1 lb),,food,food,standard,1,1,false,false,any,food,"Food, sold by the pound (1 gp).",,false
+bread_loaf,Loaf of bread,,food,food,standard,0.02,0,false,false,any,food,"Food (food), worth 2 cp.",,false
+cheese,Cheese (1 lb),,food,food,standard,0.02,1,false,false,any,food,"Food, sold by the pound (2 cp).",,false
+cheese_hunk,Hunk of cheese,,food,food,standard,0.1,0,false,false,any,food,"Food (food), worth 1 sp.",,false
+chick_peas,Chick peas (1 lb),,food,food,standard,3,1,false,false,any,food,"Food, sold by the pound (3 gp).",,false
+chicken,Chicken (1 lb),,food,food,standard,0.02,1,false,false,any,food,"Food, sold by the pound (2 cp).",,false
+flour,Flour (1 lb),,food,food,standard,0.02,1,false,false,any,food,"Food, sold by the pound (2 cp).",,false
+garlic,Garlic (1 lb),,food,food,standard,0.5,1,false,false,any,food,"Food, sold by the pound (5 sp).",,false
+horseradish,Horseradish (1 lb),,food,food,standard,0.01,1,false,false,any,food,"Food, sold by the pound (1 cp).",,false
+lentils,Lentils (1 lb),,food,food,standard,2,1,false,false,any,food,"Food, sold by the pound (2 gp).",,false
+meat_chunk,Chunk of meat,,food,food,standard,0.3,0,false,false,any,food,"Food (food), worth 3 sp.",,false
+nuts,Nuts (1 lb),,food,food,standard,0.03,1,false,false,any,food,"Food, sold by the pound (3 cp).",,false
+oats,Oats (1 lb),,food,food,standard,0.7,1,false,false,any,food,"Food, sold by the pound (7 sp).",,false
+potatoes,Potatoes (1 lb),,food,food,standard,0.02,1,false,false,any,food,"Food, sold by the pound (2 cp).",,false
+rice,Rice (1 lb),,food,food,standard,5,1,false,false,any,food,"Food, sold by the pound (5 gp).",,false
+rye,Rye (1 lb),,food,food,standard,0.7,1,false,false,any,food,"Food, sold by the pound (7 sp).",,false
+turnips,Turnips (1 lb),,food,food,standard,0.02,1,false,false,any,food,"Food, sold by the pound (2 cp).",,false
+wheat,Wheat (1 lb),,food,food,standard,0.01,1,false,false,any,food,"Food, sold by the pound (1 cp).",,false
+wine_common,Common wine,,food,food,standard,0.2,0,false,false,any,food,pitcher,,false
+wine_fine,Fine wine,,food,food,standard,10,0,false,false,any,food,bottle,,false
+allspice,Allspice (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+anise,Anise (1 oz),,spice,spice,standard,0.03,0,false,false,any,food,"Spice, sold by the ounce (3 cp).",,false
+basil,Basil (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+beans,Beans (1 oz),,spice,spice,standard,0.02,0,false,false,any,food,"Spice, sold by the ounce (2 cp).",,false
+cardamom,Cardamom (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+chilies,Chilies (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+chocolate,Chocolate (1 oz),,spice,spice,standard,10,0,false,false,any,food,"Spice, sold by the ounce (10 gp).",,false
+cinnamon,Cinnamon (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+citrus,Citrus (1 oz),,spice,spice,standard,0.03,0,false,false,any,food,"Spice, sold by the ounce (3 cp).",,false
+cloves,Cloves (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+coffee_beans,Coffee beans (1 oz),,spice,spice,standard,0.05,0,false,false,any,food,"Spice, sold by the ounce (5 cp).",,false
+coriander,Coriander (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,"Spice, sold by the ounce (1 sp).",,false
+cumin,Cumin (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+dill,Dill (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+fennel,Fennel (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+ginger,Ginger (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+honey,Honey (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,"Spice, sold by the ounce (1 sp).",,false
+liquorice_root,Liquorice root (1 oz),,spice,spice,standard,0.4,0,false,false,any,food,"Spice, sold by the ounce (4 sp).",,false
+maple_syrup,Maple syrup (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+marzipan,Marzipan (1 oz),,spice,spice,standard,20,0,false,false,any,food,"Spice, sold by the ounce (20 gp).",,false
+mint,Mint (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,"Spice, sold by the ounce (5 sp).",,false
+mustard_seed,Mustard seed (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,"Spice, sold by the ounce (5 sp).",,false
+nutmeg,Nutmeg (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+oregano,Oregano (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,"Spice, sold by the ounce (5 sp).",,false
+pepper,Pepper (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
+poppy_seeds,Poppy seeds (1 oz),,spice,spice,standard,8,0,false,false,any,food,"Spice, sold by the ounce (8 gp).",,false
+rosemary,Rosemary (1 oz),,spice,spice,standard,1,0,false,false,any,food,"Spice, sold by the ounce (1 gp).",,false
+saffron,Saffron (1 oz),,spice,spice,standard,15,0,false,false,any,food,"Spice, sold by the ounce (15 gp).",,false
+salt,Salt (1 oz),,spice,spice,standard,5,0,false,false,any,food,"Spice, sold by the ounce (5 gp).",,false
+sugar,Sugar (1 oz),,spice,spice,standard,0.05,0,false,false,any,food,"Spice, sold by the ounce (5 cp).",,false
+thyme,Thyme (1 oz),,spice,spice,standard,0.1,0,false,false,any,food,"Spice, sold by the ounce (1 sp).",,false
+tobacco,Tobacco (1 oz),,spice,spice,standard,0.5,0,false,false,any,food,"Spice, sold by the ounce (5 sp).",,false
+vanilla,Vanilla (1 oz),,spice,spice,standard,2,0,false,false,any,food,"Spice, sold by the ounce (2 gp).",,false
