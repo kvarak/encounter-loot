@@ -1,0 +1,27 @@
+[encounter]
+id = "cult_shrine"
+name = "Hidden Cult Shrine"
+party_level = 2
+terrain = "ruins"
+summary = "Cultists gather at a hidden altar under a fanatic's direction. Modest."
+
+[[creature_groups]]
+id = "fanatic"
+creature_id = "cult_fanatic"
+count = 1
+role = "leader"
+equipment_template = "zealot"
+loot_table = "leader_purse"
+
+[[creature_groups]]
+id = "cultists"
+creature_id = "cultist"
+count = 4
+role = "mooks"
+equipment_template = "zealot"
+loot_table = "pocket_common"
+
+[[scene_caches]]
+id = "altar"
+label = "Offerings on the altar"
+loot_table = "offering_bowl"

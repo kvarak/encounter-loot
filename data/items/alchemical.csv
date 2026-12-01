@@ -1,0 +1,32 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+acid,Acid,doses of acid,alchemical,bomb,standard,10,0.5,false,false,any,alchemical;usable,"As an action, you can splash the contents of this vial onto a creature within 5..."
+air_crystals,Air crystals,air crystals,alchemical,item,standard,5,0.1,false,false,any,alchemical,"These unpleasant-tasting, alchemically grown crystals release breathable air..."
+air_sponge,Air sponge,doses of air sponge,alchemical,potion,standard,50,0.5,false,false,any,alchemical,"It looks like a white sponge, about twice the size of a man's fist, but instead..."
+alchemical_solvent,Alchemical solvent,doses of alchemical solvent,alchemical,item,standard,10,0.1,false,false,any,alchemical,This bubbling purple gel eats through adhesives
+alchemical_torch,Alchemical Torch,doses of alchemical torch,alchemical,item,standard,1,0.1,false,false,any,alchemical,"Cost 25 gp The rough, sticky tar at the end of this torch traps air, keeping it... (price est.)"
+alchemists_fire,Alchemist's fire,doses of alchemist's fire,alchemical,bomb,standard,10,0.5,false,false,any,alchemical;usable,"This sticky, adhesive fluid ignites when exposed to air"
+alkali_salt,Alkali salt,doses of alkali salt,alchemical,item,standard,10,0.1,false,false,any,alchemical,"These tiny granules can be dissolved in water, creating a slimy material used..."
+allnight,Allnight,doses of allnight,alchemical,potion,standard,5,0.5,false,false,any,alchemical,This treated wafer dissolves into a chalky paste when placed under the tongue...
+dragons_breath,Dragon's Breath,doses of dragon's breath,alchemical,potion,standard,20,0.5,false,false,any,alchemical;healing;usable,A golden liquid with a strong smell of spices and feels like drinking molten...
+cooling_gel,Cooling gel,doses of cooling gel,alchemical,item,standard,5,0.1,false,false,any,alchemical;healing;usable,This cold blue gel provides a +1 bonus for one hour on saves against fire and...
+darkflare,Darkflare,doses of darkflare,alchemical,item,standard,10,0.1,false,false,any,alchemical,"Created by drow-hunters, this alchemical flare explodes in black sparks 1 round..."
+deodorizing_agent,Deodorizing agent,doses of deodorizing agent,alchemical,item,standard,5,0.1,false,false,any,alchemical,"Coating a creature in a vial of this milky, odorless substance takes 1 minute..."
+distilled_courage,Distilled Courage,doses of distilled courage,alchemical,item,standard,10,0.1,false,false,any,alchemical,When you use this alcohol as a material component to cast the *false life*...
+facemold_paste,Facemold Paste,doses of facemold paste,alchemical,item,standard,1,0.1,false,false,any,alchemical,Cost 25 gp This thick clay can be produced in any color and is easily moldable... (price est.)
+firebane,Firebane,doses of firebane,alchemical,item,standard,25,0.1,false,false,any,alchemical,This thick grease provides resistance to fire for one half hour if smeared over...
+flash_powder,Flash powder,doses of flash powder,alchemical,bomb,standard,10,0.5,false,false,any,alchemical;usable,This coarse gray powder ignites and burns almost instantly if exposed to flame...
+ghost_essence,Ghost Essence,doses of ghost essence,alchemical,potion,standard,100,0.5,false,false,any,alchemical,The imbiber leaves his physical body and becomes a visible but incorporeal...
+ghostbane_oil,Ghostbane Oil,doses of ghostbane oil,alchemical,item,standard,30,0.1,false,false,any,alchemical,"When applied to a weapon, allows it to inflict full damage upon incorporeal..."
+glass_gargle,Glass gargle,doses of glass gargle,alchemical,item,standard,5,0.1,false,false,any,alchemical,"Glass gargle is a gritty, cloudy liquid that, when gargled, roughens the voice..."
+liquid_ice,Liquid ice,doses of liquid ice,alchemical,bomb,standard,20,0.5,false,false,any,alchemical;usable,"Also known as Alchemist's ice, this sealed jar of crystalline blue fluid..."
+noxious_aromatic,Noxious aromatic,doses of noxious aromatic,alchemical,bomb,standard,10,0.5,false,false,any,alchemical;usable,This glass container of foul-smelling oil shatters easily upon impact
+powdered_chalk,Powdered chalk,doses of powdered chalk,alchemical,bomb,standard,0.01,0.5,false,false,any,alchemical;usable,"Powdered chalk, flour, and similar materials are popular with adventurers for..."
+smelling_salt,Smelling salt,doses of smelling salt,alchemical,bomb,standard,5,0.5,false,false,any,alchemical;usable,These sharply scented gray crystals cause people inhaling them to regain...
+smoke_pellet,Smoke pellet,doses of smoke pellet,alchemical,item,standard,10,0.1,false,false,any,alchemical,This small clay sphere contains two alchemical substances separated by a thin...
+smokestick,Smokestick,doses of smokestick,alchemical,item,standard,10,0.1,false,false,any,alchemical,"This alchemically treated wooden stick instantly creates thick, opaque smoke..."
+spellpower_potion,Spellpower Potion,doses of spellpower potion,alchemical,potion,standard,1,0.5,false,false,any,alchemical,Can be purchased in a flask (price est.)
+tindertwig,Tindertwig,doses of tindertwig,alchemical,item,standard,0.1,0.1,false,false,any,alchemical,"The alchemical substance on the end of this small, wooden stick ignites when..."
+troll_oil,Troll oil,doses of troll oil,alchemical,potion,standard,25,0.5,false,false,any,alchemical,This disgusting crimson liquid is viscous and tastes foul
+trollweed,Trollweed,doses of trollweed,alchemical,potion,standard,10,0.5,false,false,any,alchemical,"This is a magical psychoactive plant, harvested from the skin of trolls"
+unguent_of_revivification,Unguent of revivification,doses of unguent of revivification,alchemical,item,standard,10,0.1,false,false,any,alchemical,The preservation of dead flesh is important in undead-friendly cultures
+vapors_of_sleep,Vapors of sleep,doses of vapors of sleep,alchemical,bomb,standard,5,0.5,false,false,any,alchemical;usable,"When applied to a cloth and held over the nose and mouth, it forces the target..."

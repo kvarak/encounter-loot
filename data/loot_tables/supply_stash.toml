@@ -1,0 +1,71 @@
+[table]
+id = "supply_stash"
+name = "Supply stash"
+rolls = "1d3 + 1"
+
+[[entries]]
+id = "rations"
+weight = 25
+type = "item"
+item_id = "rations_day"
+quantity = "2d4"
+
+[[entries]]
+id = "torches"
+weight = 15
+type = "item"
+item_id = "torch"
+quantity = "1d6"
+
+[[entries]]
+id = "rope"
+weight = 10
+type = "item"
+item_id = "rope_hemp"
+quantity = 1
+
+[[entries]]
+id = "arrows"
+weight = 15
+type = "item"
+item_id = "arrow"
+quantity = "2d10"
+
+[[entries]]
+id = "silver"
+weight = 20
+type = "coins"
+amount = "4d10 sp"
+
+[[entries]]
+id = "potion"
+weight = 5
+type = "item"
+item_id = "potion_healing"
+quantity = 1
+
+[[entries]]
+id = "nothing"
+weight = 10
+type = "none"
+
+[[entries]]
+id = "gear"
+weight = 20
+type = "random_item"
+category = "gear"
+max_value_gp = 10
+
+[[entries]]
+id = "food"
+weight = 15
+type = "random_item"
+category = "food"
+quantity = "1d4"
+
+[[entries]]
+id = "tool"
+weight = 10
+type = "random_item"
+category = "tool"
+max_value_gp = 20

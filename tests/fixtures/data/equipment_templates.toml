@@ -1,0 +1,16 @@
+# Fields: weapon (item id, or list = pick one), armor, shield, ammunition.
+# Ammunition is only added when the chosen weapon has the "ammunition" tag.
+
+[equipment_templates.bandit_basic]
+weapon = ["scimitar", "shortbow"]
+armor = "leather_armor"
+ammunition = { item_id = "arrow", quantity = "1d20", chance = 0.5 }
+
+[equipment_templates.bandit_captain]
+weapon = "longsword"
+armor = "leather_armor"
+shield = "shield"
+
+[equipment_templates.kobold_basic]
+weapon = ["dagger", "sling"]
+ammunition = { item_id = "sling_bullet", quantity = "2d6", chance = 1.0 }

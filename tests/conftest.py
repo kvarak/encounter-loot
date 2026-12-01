@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+# Tests use their own small, stable data set; the shipped data/ can change freely.
+DATA = Path(__file__).resolve().parent / "fixtures" / "data"
+SHIPPED_DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 @pytest.fixture
@@ -12,6 +14,10 @@ def data_dir(tmp_path):
     target = tmp_path / "data"
     shutil.copytree(DATA, target)
     return target
+
+
+# Edits the sling's usable_by to a tag no creature has (used by warning tests).
+SLING_UNKNOWN_TAG = ('sling,Sling,slings,weapon,simple_ranged,standard,0.1,0,false,true,humanoid;armed,', 'sling,Sling,slings,weapon,simple_ranged,standard,0.1,0,false,true,humanoid;giant,')
 
 
 def replace(path: Path, old: str, new: str) -> None:

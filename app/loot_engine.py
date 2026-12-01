@@ -24,9 +24,9 @@ from app.models import (
 )
 from app.validation import can_use, compatibility_warnings
 
-GP_PER_COIN = {"cp": 0.01, "sp": 0.1, "ep": 0.5, "gp": 1.0, "pp": 10.0}
+GP_PER_COIN = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}  # also the display order
 # Natural order within an owner: equipment slots in this order, then loot (slot None).
-SLOT_ORDER = {"weapon": 0, "armor": 1, "shield": 2, "ammunition": 3, "purse": 4}
+SLOT_ORDER = {"weapon": 0, "armor": 1, "shield": 2, "ammunition": 3, "coins": 4}
 
 
 def natural_order(entries: list[GeneratedEntry]) -> list[GeneratedEntry]:
@@ -44,6 +44,10 @@ def item_text(item: Item, quantity: int) -> str:
     if item.plural:
         return f"{quantity} {item.plural}"
     return f"{quantity} x {item.name}"
+
+
+def coins_text(coins: dict[str, int]) -> str:
+    return ", ".join(f"{coins[d]} {d}" for d in GP_PER_COIN if coins.get(d))
 
 
 def gems_text(count: int, value_each_gp: float) -> str:
@@ -182,16 +186,42 @@ class LootEngine:
             table = self.catalog.loot_tables[self._cache(result, owner).loot_table]
             for entry in self._roll_table(result, owner, table, source="cache"):
                 add(entry)
-            return fresh
-
-        group = self._group(result, owner)
-        for entry in self._equipment(result, owner, group, kept):
-            add(entry)
-        add(self._purse(result, owner, group, kept))
-        if group.loot_table:
-            for entry in self._roll_table(result, owner, self.catalog.loot_tables[group.loot_table], source="loot"):
+        else:
+            group = self._group(result, owner)
+            for entry in self._equipment(result, owner, group, kept):
                 add(entry)
-        return fresh
+            add(self._purse(result, owner, group, kept))
+            if group.loot_table:
+                for entry in self._roll_table(result, owner, self.catalog.loot_tables[group.loot_table], source="loot"):
+                    add(entry)
+        return natural_order(self._merge_coins(result, owner, fresh, kept))
+
+    def _merge_coins(
+        self, result: LootResult, owner: Owner, fresh: list[GeneratedEntry], kept: list[GeneratedEntry]
+    ) -> list[GeneratedEntry]:
+        """All coins for one owner become a single entry, e.g. "9 gp, 3 sp".
+
+        A pinned coin entry is kept as it is, so fresh coins are dropped instead of piling up on rerolls.
+        """
+        coin_entries = [e for e in fresh if e.coins]
+        others = [e for e in fresh if not e.coins]
+        if not coin_entries or any(e.coins for e in kept):
+            return others
+        total: dict[str, int] = {}
+        for entry in coin_entries:
+            for denomination, amount in entry.coins.items():
+                total[denomination] = total.get(denomination, 0) + amount
+        sources = {e.source for e in coin_entries}
+        source = sources.pop() if len(sources) == 1 else "loot"
+        return [*others, self._coin_entry(result, owner, total, source)]
+
+    def _coin_entry(self, result: LootResult, owner: Owner, coins: dict[str, int], source: str) -> GeneratedEntry:
+        return self._new_entry(
+            result, owner, source=source, text=coins_text(coins),
+            usability=self._usability(result, owner, None, []),
+            value_gp=round(sum(n * GP_PER_COIN[d] for d, n in coins.items()), 2),
+            tags=["coins"], slot="coins", coins=dict(coins),
+        )
 
     def _new_entry(self, result: LootResult, owner: Owner, **fields) -> GeneratedEntry:
         entry = GeneratedEntry(id=f"e{result.next_entry_number}", owner_id=owner.id, owner_label=owner.label, **fields)
@@ -265,16 +295,13 @@ class LootEngine:
     def _purse(
         self, result: LootResult, owner: Owner, group: CreatureGroup, kept: list[GeneratedEntry]
     ) -> GeneratedEntry | None:
-        """At most one incidental coin entry from equipment_budget_gp."""
-        if not group.equipment_budget_gp or any(e.slot == "purse" for e in kept):
+        """Incidental gold from equipment_budget_gp; merged with the owner's other coins."""
+        if not group.equipment_budget_gp or any(e.coins for e in kept):
             return None
         gp = resolve_quantity(group.equipment_budget_gp, self.rng)
         if gp <= 0:
             return None
-        return self._new_entry(
-            result, owner, source="equipment", text=f"{gp} gp", usability="carried",
-            value_gp=float(gp), tags=["coins"], slot="purse",
-        )
+        return self._coin_entry(result, owner, {"gp": gp}, "equipment")
 
     def _roll_table(self, result: LootResult, owner: Owner, table: LootTable, source: str) -> list[GeneratedEntry]:
         # Each pick is independent; a "none" result uses up its pick.
@@ -289,21 +316,18 @@ class LootEngine:
                 amount = roll_dice(dice, self.rng)
                 if amount <= 0:
                     return None
-                return self._new_entry(
-                    result, owner, source=source, text=f"{amount} {denomination}",
-                    usability=self._usability(result, owner, None, pick.tags),
-                    value_gp=round(amount * GP_PER_COIN[denomination], 2), tags=["coins", *pick.tags],
-                )
+                return self._coin_entry(result, owner, {denomination: amount}, source)
             case "item":
                 quantity = resolve_quantity(pick.quantity, self.rng)
                 if quantity <= 0:
                     return None
                 return self._item_entry(result, owner, self.catalog.items[pick.item_id], quantity, source, pick.tags)
-            case "magic_item":
-                pool = self._magic_pool(pick.rarity)
-                if not pool:
+            case "magic_item" | "random_item":
+                pool = self.catalog.item_pool(pick)
+                quantity = resolve_quantity(pick.quantity, self.rng) if pick.type == "random_item" else 1
+                if not pool or quantity <= 0:
                     return None
-                return self._item_entry(result, owner, self.rng.choice(pool), 1, source, pick.tags)
+                return self._item_entry(result, owner, self.rng.choice(pool), quantity, source, pick.tags)
             case "gems":
                 count = resolve_quantity(pick.count, self.rng)
                 if count <= 0:
@@ -315,9 +339,6 @@ class LootEngine:
                 )
         return None
 
-    def _magic_pool(self, rarity: str | None) -> list[Item]:
-        items = (i for i in self.catalog.items.values() if i.category == "magic_item" and i.rarity == rarity)
-        return sorted(items, key=lambda i: i.id)
 
     # --- warnings ---
 

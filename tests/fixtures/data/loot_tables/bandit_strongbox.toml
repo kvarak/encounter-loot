@@ -26,7 +26,7 @@ value_each_gp = 10
 id = "letter"
 weight = 15
 type = "item"
-item_id = "stag_lord_letter"
+item_id = "sealed_letter"
 quantity = 1
 tags = ["plot_item"]
 

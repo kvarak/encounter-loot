@@ -37,12 +37,15 @@ ITEM_COLUMNS = (
 )
 ITEM_OPTIONAL = ("plural", "weight_lb", "notes")
 
-ENTRY_TYPES = ("coins", "item", "magic_item", "gems", "none")
+ENTRY_TYPES = ("coins", "item", "magic_item", "random_item", "gems", "none")
 EQUIPMENT_TEMPLATES_FILE = "equipment_templates.toml"
 
 # Known TOML keys per record; anything else is a warning, not an error.
 TABLE_KEYS = {"id", "name", "rolls"}
-ENTRY_KEYS = {"id", "weight", "type", "tags", "amount", "item_id", "quantity", "rarity", "count", "value_each_gp"}
+ENTRY_KEYS = {
+    "id", "weight", "type", "tags", "amount", "item_id", "quantity", "rarity", "count", "value_each_gp",
+    "category", "tag", "max_value_gp",
+}
 TEMPLATE_KEYS = {"weapon", "armor", "shield", "ammunition"}
 AMMUNITION_KEYS = {"item_id", "quantity", "chance"}
 ENCOUNTER_KEYS = {"id", "name", "party_level", "terrain", "summary"}
@@ -57,6 +60,15 @@ DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def data_dir_from_env() -> Path:
     return Path(os.environ.get("DATA_DIR") or DEFAULT_DATA_DIR)
+
+
+def describe_pool(entry: LootTableEntry) -> str:
+    if entry.type == "magic_item":
+        return f"magic items with rarity '{entry.rarity}'"
+    filters = [f"{k} '{v}'" for k, v in (("category", entry.category), ("tag", entry.tag)) if v]
+    if entry.max_value_gp is not None:
+        filters.append(f"value <= {entry.max_value_gp:g} gp")
+    return "items with " + " and ".join(filters)
 
 
 def load_catalog(data_dir: Path | str | None = None) -> Catalog:
@@ -354,10 +366,8 @@ class _Loader:
             if any(e.id == entry.id for e in table.entries):
                 self.error(entry_source, f"duplicate entry id '{entry.id}'")
                 continue
-            if entry.type == "magic_item" and not any(
-                i.category == "magic_item" and i.rarity == entry.rarity for i in self.catalog.items.values()
-            ):
-                self.warning(entry_source, f"no magic items with rarity '{entry.rarity}'; entry will roll nothing")
+            if entry.type in ("magic_item", "random_item") and not self.catalog.item_pool(entry):
+                self.warning(entry_source, f"no items match {describe_pool(entry)}; entry will roll nothing")
             table.entries.append(entry)
 
         if not table.entries:
@@ -387,6 +397,16 @@ class _Loader:
                 self.require_item(entry.item_id)
             case "magic_item":
                 entry.rarity = _get(raw, "rarity")
+            case "random_item":
+                entry.category = _get(raw, "category", default=None)
+                entry.tag = _get(raw, "tag", default=None)
+                if entry.category is None and entry.tag is None:
+                    raise ValueError("random_item needs 'category' and/or 'tag'")
+                max_value = _get(raw, "max_value_gp", (int, float), default=None)
+                if max_value is not None and max_value <= 0:
+                    raise ValueError("'max_value_gp' must be positive")
+                entry.max_value_gp = None if max_value is None else float(max_value)
+                entry.quantity = _quantity(raw.get("quantity", 1), "quantity")
             case "gems":
                 entry.count = _quantity(_get(raw, "count", (int, str)), "count")
                 entry.value_each_gp = float(_get(raw, "value_each_gp", (int, float)))

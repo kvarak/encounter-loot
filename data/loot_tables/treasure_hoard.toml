@@ -1,0 +1,87 @@
+[table]
+id = "treasure_hoard"
+name = "Treasure hoard"
+rolls = "3d4"
+
+[[entries]]
+id = "gold"
+weight = 25
+type = "coins"
+amount = "10d10 + 50 gp"
+
+[[entries]]
+id = "platinum"
+weight = 15
+type = "coins"
+amount = "4d6 pp"
+
+[[entries]]
+id = "gems"
+weight = 15
+type = "gems"
+count = "2d6"
+value_each_gp = 100
+
+[[entries]]
+id = "idol"
+weight = 5
+type = "item"
+item_id = "gold_idol"
+quantity = 1
+
+[[entries]]
+id = "chalice"
+weight = 5
+type = "item"
+item_id = "moonstone_chalice"
+quantity = 1
+
+[[entries]]
+id = "crown"
+weight = 5
+type = "item"
+item_id = "bronze_crown"
+quantity = 1
+
+[[entries]]
+id = "greater_healing"
+weight = 7
+type = "item"
+item_id = "potion_greater_healing"
+quantity = 1
+
+[[entries]]
+id = "uncommon_magic"
+weight = 10
+type = "magic_item"
+rarity = "uncommon"
+
+[[entries]]
+id = "rare_magic"
+weight = 10
+type = "magic_item"
+rarity = "rare"
+
+[[entries]]
+id = "very_rare_magic"
+weight = 3
+type = "magic_item"
+rarity = "very_rare"
+
+[[entries]]
+id = "book"
+weight = 5
+type = "random_item"
+tag = "book"
+
+[[entries]]
+id = "trade_goods"
+weight = 5
+type = "random_item"
+category = "trade_goods"
+
+[[entries]]
+id = "instrument"
+weight = 5
+type = "random_item"
+tag = "instrument"

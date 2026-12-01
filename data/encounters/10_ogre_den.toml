@@ -1,0 +1,39 @@
+[encounter]
+id = "ogre_den"
+name = "Ogre Den"
+party_level = 6
+terrain = "mountains"
+summary = "Ogres and their pet owlbear guard a hoard taken from a renegade mage. Very rich."
+
+[[creature_groups]]
+id = "mage"
+label = "Captive Mage"
+creature_id = "mage"
+count = 1
+role = "boss"
+equipment_template = "caster"
+loot_table = "pocket_wealthy"
+
+[[creature_groups]]
+id = "ogres"
+creature_id = "ogre"
+count = 2
+role = "brutes"
+equipment_template = "giant_brute"
+loot_table = "pocket_poor"
+
+[[creature_groups]]
+id = "owlbear"
+creature_id = "owlbear"
+count = 1
+role = "monster"
+
+[[scene_caches]]
+id = "hoard"
+label = "Treasure hoard"
+loot_table = "treasure_hoard"
+
+[[scene_caches]]
+id = "bones"
+label = "Bone pile"
+loot_table = "remains"

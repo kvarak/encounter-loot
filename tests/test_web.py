@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.conftest import DATA, replace
+from tests.conftest import DATA, SLING_UNKNOWN_TAG, replace
 
 HX = {"HX-Request": "true"}
 CAPTAIN = quote("bandit_captain#1", safe="")
@@ -38,7 +38,9 @@ def test_health(client):
 
 
 def test_list_and_get_encounters(client):
-    assert client.get("/api/encounters").json() == [{"id": "bandit_roadblock", "name": "Bandit Roadblock"}]
+    listed = client.get("/api/encounters").json()
+    assert {"id": "bandit_roadblock", "name": "Bandit Roadblock"} in listed
+    assert len(listed) == len(client.app.state.catalog.encounters)
 
     encounter = client.get("/api/encounters/bandit_roadblock").json()
     assert encounter["party_level"] == 3
@@ -309,7 +311,7 @@ def test_static_files_are_served(client):
 
 
 def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
-    replace(data_dir / "items/weapons_armor.csv", '"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged')
+    replace(data_dir / "items/weapons_armor.csv", *SLING_UNKNOWN_TAG)
     (data_dir / "loot_tables/broken.toml").write_text("[table\n")
     client = TestClient(create_app(data_dir))
 
@@ -325,7 +327,7 @@ def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
 
 
 def test_warnings_only_do_not_block_rolling(data_dir):
-    replace(data_dir / "items/weapons_armor.csv", '"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged')
+    replace(data_dir / "items/weapons_armor.csv", *SLING_UNKNOWN_TAG)
     client = TestClient(create_app(data_dir))
 
     assert "Data errors" not in client.get("/").text
@@ -338,7 +340,7 @@ def test_data_dir_env_is_respected(data_dir, monkeypatch):
 
     client = TestClient(create_app())
 
-    assert client.get("/api/encounters").json() == [{"id": "bandit_roadblock", "name": "From DATA_DIR"}]
+    assert {"id": "bandit_roadblock", "name": "From DATA_DIR"} in client.get("/api/encounters").json()
 
 
 # --- M6 polish ---

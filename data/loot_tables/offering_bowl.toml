@@ -1,0 +1,56 @@
+[table]
+id = "offering_bowl"
+name = "Offerings on an altar"
+rolls = "1d3 + 1"
+
+[[entries]]
+id = "gold"
+weight = 25
+type = "coins"
+amount = "2d6 gp"
+
+[[entries]]
+id = "silver"
+weight = 20
+type = "coins"
+amount = "4d10 sp"
+
+[[entries]]
+id = "gems"
+weight = 25
+type = "gems"
+count = "1d4"
+value_each_gp = 10
+
+[[entries]]
+id = "chalice"
+weight = 15
+type = "item"
+item_id = "copper_chalice"
+quantity = 1
+
+[[entries]]
+id = "letter"
+weight = 10
+type = "item"
+item_id = "sealed_letter"
+quantity = 1
+
+[[entries]]
+id = "nothing"
+weight = 5
+type = "none"
+
+[[entries]]
+id = "holy"
+weight = 20
+type = "random_item"
+tag = "holy"
+max_value_gp = 100
+
+[[entries]]
+id = "spice"
+weight = 10
+type = "random_item"
+category = "spice"
+max_value_gp = 5

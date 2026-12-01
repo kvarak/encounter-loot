@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from app.loaders import load_catalog
-from tests.conftest import DATA, replace
+from tests.conftest import DATA, SLING_UNKNOWN_TAG, replace
 
 
 def write(path: Path, text: str) -> None:
@@ -29,7 +29,7 @@ def test_real_data_loads_without_issues():
 
     assert catalog.issues == []
     assert {"bandit", "bandit_captain"} <= catalog.creatures.keys()
-    assert {"bandit_pocket", "bandit_leader", "bandit_strongbox"} == catalog.loot_tables.keys()
+    assert {"bandit_pocket", "bandit_leader", "bandit_strongbox"} <= catalog.loot_tables.keys()
     assert "bandit_basic" in catalog.equipment_templates
 
 
@@ -41,7 +41,7 @@ def test_real_data_is_parsed_into_typed_models():
     assert potion.requires_attunement is False
     assert potion.usable_by == ["any"]
     assert potion.plural == "potions of healing"
-    assert catalog.items["shortbow"].tags == ["weapon", "ranged", "ammunition"]
+    assert catalog.items["shortbow"].tags == ["weapon", "ranged", "ammunition", "two_handed"]
     assert catalog.items["scimitar"].name == "Scimitar"
     assert catalog.items["cloak_protection"].requires_attunement is True
     assert catalog.items["shield"].equippable is True
@@ -114,7 +114,7 @@ def test_duplicate_creature_id_is_an_error(data_dir):
 
     catalog = load_catalog(data_dir)
 
-    assert_issue(catalog, "duplicate id 'wolf'", source="creatures/monsters.csv:4")
+    assert_issue(catalog, "duplicate id 'wolf' (first defined in creatures/monsters.csv:2)", source="creatures/monsters.csv:")
 
 
 def test_bad_creature_integer_is_an_error(data_dir):
@@ -163,7 +163,7 @@ def test_usable_by_any_is_a_wildcard():
 
 
 def test_unknown_usable_by_tag_is_a_warning(data_dir):
-    replace(data_dir / "items/weapons_armor.csv", '"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged')
+    replace(data_dir / "items/weapons_armor.csv", *SLING_UNKNOWN_TAG)
 
     catalog = load_catalog(data_dir)
 
@@ -249,7 +249,7 @@ def test_magic_item_rarity_without_items_is_a_warning(data_dir):
     catalog = load_catalog(data_dir)
 
     assert catalog.errors == []
-    assert_issue(catalog, "no magic items with rarity 'legendary'", level="warning")
+    assert_issue(catalog, "no items match magic items with rarity 'legendary'", level="warning")
     assert any(e.rarity == "legendary" for e in catalog.loot_tables["bandit_leader"].entries)
 
 
@@ -359,3 +359,27 @@ def test_template_item_requiring_attunement_is_a_warning(data_dir):
 
     assert catalog.errors == []
     assert_issue(catalog, "Cloak of protection requires attunement", level="warning")
+
+
+@pytest.mark.parametrize(
+    ("entry", "fragment"),
+    [
+        ('weight = 1\ntype = "random_item"', "random_item needs 'category' and/or 'tag'"),
+        ('weight = 1\ntype = "random_item"\ncategory = "gear"\nmax_value_gp = 0', "'max_value_gp' must be positive"),
+        ('weight = 1\ntype = "random_item"\ncategory = "gear"\nquantity = "lots"', "Invalid dice expression"),
+    ],
+)
+def test_bad_random_item_entry_is_an_error(data_dir, entry, fragment):
+    write(data_dir / "loot_tables/random.toml", f'[table]\nid = "random"\nname = "R"\n\n[[entries]]\nid = "x"\n{entry}\n')
+
+    assert_issue(load_catalog(data_dir), fragment, source="loot_tables/random.toml")
+
+
+def test_random_item_with_no_matches_is_a_warning(data_dir):
+    write(data_dir / "loot_tables/random.toml",
+          '[table]\nid = "random"\nname = "R"\n\n[[entries]]\nid = "x"\nweight = 1\ntype = "random_item"\ncategory = "gear"\ntag = "nope"\n')
+
+    catalog = load_catalog(data_dir)
+
+    assert catalog.errors == []
+    assert_issue(catalog, "no items match items with category 'gear' and tag 'nope'", level="warning")

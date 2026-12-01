@@ -1,3 +1,20 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-silver_signet_ring,Silver signet ring,,treasure,jewelry,standard,25,0.1,false,false,"any","plot_item","Bears an unfamiliar crest"
-stag_lord_letter,Letter from the Stag Lord,,treasure,document,standard,0,0,false,false,"any","plot_item","Contains a coded warning"
+shiny_junk,Pile of worthless shiny junk,piles of worthless shiny junk,treasure,junk,standard,0,5,false,false,any,junk,"Glass, mica, bent nails"
+trinket,Trinket,trinkets,treasure,junk,standard,0.1,0,false,false,any,junk,"A button, bead or carved die"
+bolt_of_silk,Bolt of silk,bolts of silk,treasure,trade_goods,standard,10,10,false,false,any,trade_goods,
+sack_of_spices,Sack of spices,sacks of spices,treasure,trade_goods,standard,15,5,false,false,any,trade_goods,
+crate_of_furs,Crate of furs,crates of furs,treasure,trade_goods,standard,5,40,false,false,any,trade_goods,
+silver_ewer,Silver ewer,silver ewers,treasure,art,standard,25,2,false,false,any,valuable,
+bone_statuette,Carved bone statuette,carved bone statuettes,treasure,art,standard,25,1,false,false,any,valuable,
+gold_bracelet,Small gold bracelet,small gold bracelets,treasure,art,standard,25,0,false,false,any,valuable,
+copper_chalice,Copper chalice with silver filigree,copper chalices with silver filigree,treasure,art,standard,25,1,false,false,any,valuable,
+bloodstone_ring,Gold ring set with bloodstones,gold rings set with bloodstones,treasure,art,standard,250,0,false,false,any,valuable,
+ivory_statuette,Carved ivory statuette,carved ivory statuettes,treasure,art,standard,250,1,false,false,any,valuable,
+silk_robe,Silk robe with gold embroidery,silk robes with gold embroidery,treasure,art,standard,250,4,false,false,any,valuable,
+bronze_crown,Bronze crown,bronze crowns,treasure,art,standard,250,3,false,false,any,valuable,
+moonstone_chalice,Silver chalice set with moonstones,silver chalices set with moonstones,treasure,art,standard,750,1,false,false,any,valuable,
+gold_idol,Small gold idol,small gold idols,treasure,art,standard,750,2,false,false,any,valuable,
+crested_signet_ring,Signet ring with an unknown crest,,treasure,jewelry,standard,25,0,false,false,any,plot_item,Who does the crest belong to?
+sealed_letter,Sealed letter,,treasure,document,standard,0,0,false,false,any,plot_item,"Orders, a ransom note or a warning"
+treasure_map,Treasure map,,treasure,document,standard,0,0,false,false,any,plot_item,Leads somewhere worth visiting
+ledger,Ledger of debts and payments,,treasure,document,standard,0,1,false,false,any,plot_item,"Names, sums and a few surprises"

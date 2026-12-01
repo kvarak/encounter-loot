@@ -1,0 +1,65 @@
+[table]
+id = "strongbox"
+name = "Locked strongbox"
+rolls = "1d3 + 2"
+
+[[entries]]
+id = "gold"
+weight = 30
+type = "coins"
+amount = "4d10 gp"
+
+[[entries]]
+id = "silver"
+weight = 15
+type = "coins"
+amount = "5d10 sp"
+
+[[entries]]
+id = "gems"
+weight = 20
+type = "gems"
+count = "1d4"
+value_each_gp = 25
+
+[[entries]]
+id = "ewer"
+weight = 10
+type = "item"
+item_id = "silver_ewer"
+quantity = 1
+
+[[entries]]
+id = "statuette"
+weight = 5
+type = "item"
+item_id = "bone_statuette"
+quantity = 1
+
+[[entries]]
+id = "ledger"
+weight = 10
+type = "item"
+item_id = "ledger"
+quantity = 1
+
+[[entries]]
+id = "potion"
+weight = 10
+type = "item"
+item_id = "potion_healing"
+quantity = 1
+
+[[entries]]
+id = "trade_goods"
+weight = 10
+type = "random_item"
+category = "trade_goods"
+max_value_gp = 20
+
+[[entries]]
+id = "tool"
+weight = 5
+type = "random_item"
+category = "tool"
+max_value_gp = 50

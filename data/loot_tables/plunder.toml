@@ -1,0 +1,80 @@
+[table]
+id = "plunder"
+name = "Raiders' plunder"
+rolls = "1d4 + 3"
+
+[[entries]]
+id = "gold"
+weight = 25
+type = "coins"
+amount = "6d10 + 20 gp"
+
+[[entries]]
+id = "silver"
+weight = 20
+type = "coins"
+amount = "6d10 sp"
+
+[[entries]]
+id = "silk"
+weight = 10
+type = "item"
+item_id = "bolt_of_silk"
+quantity = "1d3"
+
+[[entries]]
+id = "spices"
+weight = 10
+type = "item"
+item_id = "sack_of_spices"
+quantity = "1d2"
+
+[[entries]]
+id = "furs"
+weight = 5
+type = "item"
+item_id = "crate_of_furs"
+quantity = 1
+
+[[entries]]
+id = "ewer"
+weight = 10
+type = "item"
+item_id = "silver_ewer"
+quantity = 1
+
+[[entries]]
+id = "gems"
+weight = 15
+type = "gems"
+count = "1d4"
+value_each_gp = 50
+
+[[entries]]
+id = "longsword"
+weight = 5
+type = "item"
+item_id = "longsword"
+quantity = 1
+
+[[entries]]
+id = "trade_goods"
+weight = 15
+type = "random_item"
+category = "trade_goods"
+max_value_gp = 50
+quantity = "1d3"
+
+[[entries]]
+id = "clothing"
+weight = 10
+type = "random_item"
+category = "clothing"
+max_value_gp = 30
+
+[[entries]]
+id = "tool"
+weight = 10
+type = "random_item"
+category = "tool"
+max_value_gp = 50

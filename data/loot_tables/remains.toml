@@ -1,0 +1,64 @@
+[table]
+id = "remains"
+name = "Remains of an unlucky traveler"
+rolls = "1d2"
+
+[[entries]]
+id = "copper"
+weight = 30
+type = "coins"
+amount = "3d10 cp"
+
+[[entries]]
+id = "rope"
+weight = 10
+type = "item"
+item_id = "rope_hemp"
+quantity = 1
+
+[[entries]]
+id = "tinderbox"
+weight = 10
+type = "item"
+item_id = "tinderbox"
+quantity = 1
+
+[[entries]]
+id = "rations"
+weight = 10
+type = "item"
+item_id = "rations_day"
+quantity = "1d2"
+
+[[entries]]
+id = "dagger"
+weight = 10
+type = "item"
+item_id = "dagger"
+quantity = 1
+
+[[entries]]
+id = "trinket"
+weight = 10
+type = "item"
+item_id = "trinket"
+quantity = 1
+
+[[entries]]
+id = "nothing"
+weight = 20
+type = "none"
+
+[[entries]]
+id = "gear"
+weight = 25
+type = "random_item"
+category = "gear"
+max_value_gp = 5
+
+[[entries]]
+id = "clothing"
+weight = 10
+type = "random_item"
+category = "clothing"
+max_value_gp = 2

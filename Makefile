@@ -5,7 +5,7 @@
 # (restart `make serve` after editing data files; data loads at startup).
 # Rebuild (make build) only when requirements change.
 
-.PHONY: help build build-browser serve test test-unit test-browser shell clean
+.PHONY: help build build-browser serve test test-unit test-browser import-equipment shell clean
 
 DOCKER_IMAGE = encounter-loot
 BROWSER_IMAGE = encounter-loot-browser
@@ -20,6 +20,7 @@ help:
 	@echo "  make test          - Run all tests (unit/API + browser)"
 	@echo "  make test-unit     - Run unit and API tests only (fast)"
 	@echo "  make test-browser  - Run Playwright browser tests only"
+	@echo "  make import-equipment - Re-import items from the Varlyn equipment sheet"
 	@echo "  make build         - Build the app Docker image"
 	@echo "  make shell         - Open a shell in the app container"
 	@echo "  make clean         - Stop the container and remove the images"
@@ -42,6 +43,9 @@ test-unit: build
 
 test-browser: build-browser
 	$(RUN) --ipc=host $(BROWSER_IMAGE) pytest tests/browser
+
+import-equipment: build
+	$(RUN) $(DOCKER_IMAGE) python tools/import_equipment.py
 
 shell: build
 	$(RUN) -it $(DOCKER_IMAGE) bash

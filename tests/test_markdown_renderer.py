@@ -38,7 +38,7 @@ def spec_example() -> LootResult:
         entry("bandit_captain#1", "Silver signet ring", "plot_item"),
         entry("toll_chest", "38 gp", "cache"),
         entry("toll_chest", "2 gems worth 10 gp each", "cache"),
-        entry("toll_chest", "Letter from the Stag Lord", "plot_item"),
+        entry("toll_chest", "Sealed letter", "plot_item"),
     ]
     return LootResult("r1", "bandit_roadblock", "Bandit Roadblock", owners=owners, entries=entries)
 
@@ -67,7 +67,7 @@ FULL = """\
 ## Locked strongbox beside the road
 - 38 gp
 - 2 gems worth 10 gp each
-- Letter from the Stag Lord [plot item]
+- Sealed letter [plot item]
 """
 
 COMPACT = """\
@@ -77,7 +77,7 @@ COMPACT = """\
 
 **Bandit Captain:** Longsword, Shield, Potion of healing [usable], 23 gp, Silver signet ring [plot item]
 
-**Locked strongbox beside the road:** 38 gp, 2 gems worth 10 gp each, Letter from the Stag Lord [plot item]
+**Locked strongbox beside the road:** 38 gp, 2 gems worth 10 gp each, Sealed letter [plot item]
 """
 
 
@@ -137,7 +137,7 @@ def test_empty_owner_renders_nothing_of_note():
 
 def test_entry_text_is_used_exactly():
     owners = [Owner("a#1", "A", "creature", "a")]
-    texts = ["letter from the Stag Lord", "UPPER case", "3 x Odd-thing (big)"]
+    texts = ["letter from the Duke", "UPPER case", "3 x Odd-thing (big)"]
     result = LootResult("r", "x", "X", owners=owners, entries=[entry("a#1", t) for t in texts])
 
     assert render_full(result).endswith("".join(f"- {t}\n" for t in texts))

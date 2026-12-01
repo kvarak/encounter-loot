@@ -1,0 +1,43 @@
+[encounter]
+id = "hobgoblin_warband"
+name = "Hobgoblin Warband"
+party_level = 5
+terrain = "hills"
+summary = "A disciplined hobgoblin warband guards its war chest. Rich."
+
+[[creature_groups]]
+id = "captain"
+creature_id = "hobgoblin_captain"
+count = 1
+role = "boss"
+equipment_template = "commander"
+loot_table = "leader_purse"
+
+[[creature_groups]]
+id = "soldiers"
+creature_id = "hobgoblin"
+count = 4
+role = "mooks"
+equipment_template = "heavy_soldier"
+loot_table = "pocket_modest"
+
+[[creature_groups]]
+id = "archers"
+label = "Hobgoblin Archer"
+creature_id = "hobgoblin"
+count = 2
+role = "mooks"
+equipment_template = "archer"
+loot_table = "pocket_modest"
+
+[[scene_caches]]
+id = "war_chest"
+label = "War chest"
+loot_table = "war_chest"
+lock_dc = 18
+notes = "Iron-bound, DC 18 to pick"
+
+[[scene_caches]]
+id = "plunder"
+label = "Captured plunder"
+loot_table = "plunder"

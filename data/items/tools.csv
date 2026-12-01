@@ -1,0 +1,94 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+abacus,Abacus,,tool,tools,standard,2,2,false,false,any,,This device helps you perform mathematical calculations.
+alchemists_supplies,Alchemist's supplies,,tool,tools,standard,50,8,false,false,any,,"A collection of crucibles and glass vials, mortar and pestle, an..."
+animal_call_kit,Animal call kit,,tool,tools,standard,0.1,0,false,false,any,,These reed or bamboo whistles mimic the calls of various wild animals. Each...
+anvil,Anvil,,tool,tools,standard,5,0,false,false,any,,While anvil sizes vary depending on the type of smithing for which they are...
+astrolabe,Astrolabe,,tool,tools,standard,1000,6,false,false,any,,This device consists of a flat disc upon which two other discs are mounted. The...
+barbers_hairdressers_tools,Barber's / Hairdresser's Tools,,tool,tools,standard,3,0,false,false,any,,
+beekeepers_tools,Beekeeper's Tools,,tool,tools,standard,10,0,false,false,any,,
+bellows,Bellows,,tool,tools,standard,1,3,false,false,any,,Bellows are useful for starting fires.
+block_and_tackle,Block and tackle,,tool,tools,standard,1,5,false,false,any,,A set of pulleys with a cable threaded through them and a hook to attach to...
+bookbinders_tools,Bookbinder's Tools,,tool,tools,standard,5,0,false,false,any,,
+bowyers_tools,Bowyer's Tools,,tool,tools,standard,5,0,false,false,any,,
+brewers_supplies,Brewer's supplies,,tool,tools,standard,20,9,false,false,any,,"Measuring bowls, scales, hops bags made of muslin, spices, hoses, a funnel, and..."
+bridge_portable,Portable bridge,,tool,tools,standard,200,60,false,false,any,,"When staked down with eight pitons (four on each side of the gap), this rope..."
+calligraphers_supplies,Calligrapher's supplies,,tool,tools,standard,10,5,false,false,any,,"A set of fine pens, colorful inks, and fancy sheets of parchment. Also included..."
+carpenters_tools,Carpenter's tools,,tool,tools,standard,8,6,false,false,any,,"Mallets, nails, measuring cords, cutting templates or triangles, smoothing..."
+cartographers_tools,Cartographer's tools,,tool,tools,standard,15,6,false,false,any,,Cartographer's tools consist of a satchel containing templates of maps and...
+chandlers_tools,Chandler's Tools,,tool,tools,standard,3,0,false,false,any,,
+cobblers_tools,Cobbler's tools,,tool,tools,standard,5,5,false,false,any,,"These tools come in a box, and include a mallet and nails, sturdy sewing..."
+confectioners_supplies,Confectioner's Supplies,,tool,tools,standard,12,0,false,false,any,,
+cooks_utensils,Cook's utensils,,tool,tools,standard,1,8,false,false,any,,"Pans, knives, bottles of assorted seasonings, a journal of recipes, and tools..."
+cooking_kit,Cooking kit,,tool,tools,standard,3,16,false,false,any,,"This kit contains an iron pot, an iron skillet, a ladle, a skewer, a wooden..."
+coopers_tools,Cooper's Tools,,tool,tools,standard,10,0,false,false,any,,
+courtesans_kit,Courtesan's kit,,tool,tools,standard,10,5,false,false,any,,This kit contains items to assist a courtesan in soothing the body and mind...
+crowbar,Crowbar,,tool,tools,standard,2,5,false,false,any,,Using a crowbar grants advantage to Strength checks where the crowbar's...
+disguise_kit,Disguise kit,,tool,tools,standard,25,3,false,false,any,,"This pouch of cosmetics, hair dye, and small props lets you create disguises..."
+drill,Drill,,tool,tools,standard,0.5,1,false,false,any,,
+dyers_tools,Dyer's Tools,,tool,tools,standard,5,0,false,false,any,,
+ear_trumpet,Ear trumpet,,tool,tools,standard,5,2,false,false,any,,
+earplugs,Earplugs,,tool,tools,standard,0.03,0,false,false,any,,"Made of waxed cotton or cork, earplugs give you advantage on saves against..."
+engravers_tools,Engraver's Tools,,tool,tools,standard,2,0,false,false,any,,
+entertainers_kit,Entertainer's kit,,tool,tools,standard,0.5,3,false,false,any,,"This kit includes juggling balls, colored handkerchiefs, playing cards..."
+fletchers_tools,Fletcher's Tools,,tool,tools,standard,2,0,false,false,any,,
+flint_and_steel,Flint and steel,,tool,tools,standard,1,0,false,false,any,,
+forgery_kit,Forgery kit,,tool,tools,standard,15,5,false,false,any,,"This small box contains a variety of papers and parchments, pens and inks..."
+fortune_tellers_kit,Fortune teller's kit,,tool,tools,standard,6,4,false,false,any,,"This kit comes in a box. It includes a crystal ball, fortune telling cards, and..."
+furriers_tools,Furrier's Tools,,tool,tools,standard,5,0,false,false,any,,
+gaming_set_dice_set,Dice set gaming set,,tool,tools,standard,0.1,0,false,false,any,,"Gaming sets encompasses a wide range of game pieces, including dice and decks..."
+gaming_set_dragonchess_set,Dragonchess set gaming set,,tool,tools,standard,1,0.5,false,false,any,,"Gaming sets encompasses a wide range of game pieces, including dice and decks..."
+gaming_set_playing_card_set,Gaming set (playing card set),,tool,tools,standard,0.5,0,false,false,any,,"Gaming sets encompasses a wide range of game pieces, including dice and decks..."
+gardeners_tools,Gardener's Tools,,tool,tools,standard,2,0,false,false,any,,
+gear_maintenance_kit,Gear maintenance kit,,tool,tools,standard,3,1,false,false,any,,"This kit contains a whetstone, metal polish, conditioning oil for leather, two..."
+glass_cutter,Glass cutter,,tool,tools,standard,5,0,false,false,any,,This small metal rod has a tiny sharp wheel on one end and a bulb on the other...
+glassblowers_tools,Glassblower's tools,,tool,tools,standard,30,5,false,false,any,,"This kit contains crimps and clamps, a pouring block, shears, and a blowpipe..."
+glove_metal,Metal glove,,tool,tools,standard,120,10,false,false,any,,This thick iron gauntlet is more an encasing than a piece of armor. It has only...
+grappling_hook,Grappling hook,,tool,tools,standard,1,4,false,false,any,,
+grooming_kit,Grooming kit,,tool,tools,standard,1,2,false,false,any,,"This pouch of toiletries includes a comb, scissors, a nail file, a sponge, a..."
+hammer,Hammer,,tool,tools,standard,1,3,false,false,any,,
+hammer_sledge,Sledge hammer,,tool,tools,standard,2,10,false,false,any,,
+healers_kit,Healer's kit,,tool,tools,standard,5,3,false,false,any,,"This kit is a leather pouch containing bandages, salves, and splints. The kit..."
+herbalism_kit,Herbalism kit,,tool,tools,standard,5,3,false,false,any,,"This kit contains a variety of instruments such as clippers, mortar and pestle..."
+hourglass,Hourglass,,tool,tools,standard,20,1,false,false,any,,The standard hourglass takes 1 hour to empty the sand from the upper chamber...
+jewelers_tools,Jeweler's tools,,tool,tools,standard,25,2,false,false,any,,"This kit contains chisels, brushes, polish, and other tools used to prepare or..."
+knitters_supplies,Knitter's Supplies,,tool,tools,standard,1,0,false,false,any,,
+ladder,Ladder,,tool,tools,standard,0.1,25,false,false,any,,A 10 ft long ladder.
+leatherworkers_tools,Leatherworker's tools,,tool,tools,standard,5,5,false,false,any,,"This kit contains cutting and edging tools, grommet setters and punches, a..."
+leeching_kit,Leeching kit,,tool,tools,standard,5,5,false,false,any,,This sturdy ceramic jar has a heavy lid with a few tiny holes to let air in. It...
+magnet,Magnet,,tool,tools,standard,10,1,false,false,any,,This small magnet can be used to attract loose metal items or stick to ferrous...
+magnifying_glass,Magnifying glass,,tool,tools,standard,100,0,false,false,any,,This lens allows a closer look at small objects. It is also useful as a...
+masons_tools,Mason's tools,,tool,tools,standard,10,8,false,false,any,,This satchel contains the tools used to craft masonry. In addition to the...
+miners_tools,Miner's Tools,,tool,tools,standard,5,0,false,false,any,,
+navigators_tools,Navigator's tools,,tool,tools,standard,25,2,false,false,any,,This set of instruments is used for navigation at sea. Proficiency with...
+net_makers_tools,Net Maker's Tools,,tool,tools,standard,3,0,false,false,any,,
+painters_supplies,Painter's supplies,,tool,tools,standard,10,5,false,false,any,,"Small pots of paints in various colors, alchemical mixtures for paint thinning..."
+pick_miners,Miner's pick,,tool,tools,standard,2,10,false,false,any,,
+poisoners_kit,Poisoner's kit,,tool,tools,standard,50,2,false,false,any,,"A poisoner's kit includes the vials, chemicals, and other equipment necessary..."
+pole,Pole,,tool,tools,standard,0.05,7,false,false,any,,A 10 ft pole commonly used to probe for hidden or obscured things in nearby...
+potters_tools,Potter's tools,,tool,tools,standard,10,3,false,false,any,,"These tools are used to craft and repair pottery. They include molds, knives..."
+ram_portable,Portable ram,,tool,tools,standard,4,35,false,false,any,,"You can use a portable ram to break down doors. When doing so, you gain a +4..."
+rope_makers_tools,Rope Maker's Tools,,tool,tools,standard,3,0,false,false,any,,
+saddlers_tools,Saddler's Tools,,tool,tools,standard,8,0,false,false,any,,
+sailmakers_tools,Sailmaker's Tools,,tool,tools,standard,5,0,false,false,any,,
+saw,Saw,,tool,tools,standard,0.04,2,false,false,any,,
+scale_merchants,Merchant's scale,,tool,tools,standard,5,3,false,false,any,,"A scale includes a small balance, pans, and a suitable assortm ent of weights..."
+scribes_tools,Scribe's Tools,,tool,tools,standard,20,0,false,false,any,,
+sculptors_tools,Sculptor's tools,,tool,tools,standard,15,7,false,false,any,,"This satchel contains chisels, mallets, files, and finishing polishes for..."
+sewing_needle,Sewing needle,,tool,tools,standard,0.5,0,false,false,any,,
+sextant,Sextant,,tool,tools,standard,500,2,false,false,any,,
+shipwrights_tools,Shipwright's Tools,,tool,tools,standard,30,0,false,false,any,,
+shovel,Shovel,,tool,tools,standard,2,5,false,false,any,,
+smiths_tools,Smith's tools,,tool,tools,standard,20,8,false,false,any,,"Hammers and tongs of various kinds used to shape metal, as well as the crimps..."
+stretcher,Stretcher,,tool,tools,standard,1,10,false,false,any,,A stretcher allows two people to share the burden of carrying one heavy object...
+symptom_kit,Symptom kit,,tool,tools,standard,25,5,false,false,any,,This small wooden box has many tiny compartments filled with items useful if...
+tattoo_artists_tools,Tattoo Artist's Tools,,tool,tools,standard,15,2,false,false,any,,This set of tools includes a variety of needles and inks as well as ointments...
+thieves_tools_extenders,Thieves' tools extenders,,tool,tools,standard,35,3,false,false,any,,These long-reaching extenders can be attached to or detached from thieves'...
+thieves_tools,Thieves' tools,,tool,tools,standard,25,1,false,false,any,,"This set of tools includes a small file, a set of lock picks, a small mirror..."
+tinkers_tools,Tinker's tools,,tool,tools,standard,50,10,false,false,any,,Various tools used for crafting or repairing intricate machines. These look...
+tongs,Tongs,,tool,tools,standard,3,4,false,false,any,,These are 1-foot-long metal tongs used to pick up objects without touching them...
+umbrella_parasol,Umbrella/parasol,,tool,tools,standard,2,3,false,false,any,,
+undertakers_supplies,Undertaker's Supplies,,tool,tools,standard,5,0,false,false,any,,
+vintners_supplies,Vintner's Supplies,,tool,tools,standard,20,0,false,false,any,,
+weavers_tools,Weaver's tools,,tool,tools,standard,1,5,false,false,any,,"A small, collapsible loom and shuttle used for weaving, plus various dyes and..."
+wheelwrights_tools,Wheelwright's Tools,,tool,tools,standard,10,0,false,false,any,,
+woodcarvers_tools,Woodcarver's tools,,tool,tools,standard,1,5,false,false,any,,"A set of chisels, files, carving knives, small lathes, and other instruments..."

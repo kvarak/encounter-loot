@@ -1,0 +1,67 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+club,Club,clubs,weapon,simple_light,standard,0.1,2,false,true,humanoid;armed,weapon;light;slam,1d4 bludgeoning (price est.)
+dagger,Dagger,daggers,weapon,simple_light,standard,2,1,false,true,humanoid;armed,weapon;light;finesse;thrown;conceal;close_quarters,1d4 piercing (price est.)
+sickle,Sickle,sickles,weapon,simple_light,standard,1,2,false,true,humanoid;armed,weapon;light,1d4 slashing (price est.)
+handaxe,Handaxe,handaxes,weapon,simple,standard,5,2,false,true,humanoid;armed,weapon;thrown,1d6 slashing (price est.)
+mace,Mace,maces,weapon,simple,standard,5,4,false,true,humanoid;armed,weapon,1d6 bludgeoning (price est.)
+spear,Spear,spears,weapon,simple,standard,1,3,false,true,humanoid;armed,weapon;thrown;versatile;shove,1d6 piercing (price est.)
+greatclub,Greatclub,greatclubs,weapon,simple_two_handed,standard,0.2,10,false,true,humanoid;armed,weapon;two_handed;slam,1d8 bludgeoning (price est.)
+quarterstaff,Quarterstaff,quarterstaffs,weapon,simple_two_handed,standard,0.2,4,false,true,humanoid;armed,weapon;two_handed;shove,1d8 bludgeoning (price est.)
+rapier,Rapier,rapiers,weapon,martial_light,standard,25,2,false,true,humanoid;armed,weapon;light;finesse,1d6 piercing (price est.)
+shortsword,Shortsword,shortswords,weapon,martial_light,standard,10,2,false,true,humanoid;armed,weapon;light;finesse;close_quarters,1d6 piercing (price est.)
+trident,Trident,tridents,weapon,martial_light,standard,5,4,false,true,humanoid;armed,weapon;light;thrown;versatile;shove,1d6 piercing (price est.)
+battleaxe,Battleaxe,battleaxes,weapon,martial,standard,10,4,false,true,humanoid;armed,weapon;versatile,1d8 slashing (price est.)
+flail,Flail,flails,weapon,martial,standard,10,2,false,true,humanoid;armed,weapon;chained,1d8 bludgeoning (price est.)
+morningstar,Morningstar,morningstars,weapon,martial,standard,15,4,false,true,humanoid;armed,weapon;slam,1d8 piercing (price est.)
+longsword,Longsword,longswords,weapon,martial,standard,15,3,false,true,humanoid;armed,weapon;versatile,1d8 slashing (price est.)
+scimitar,Scimitar,scimitars,weapon,martial,standard,25,3,false,true,humanoid;armed,weapon,1d8 slashing (price est.)
+war_pick,War pick,war picks,weapon,martial,standard,5,2,false,true,humanoid;armed,weapon;armor_piercer,1d8 piercing (price est.)
+warhammer,Warhammer,warhammers,weapon,martial,standard,15,2,false,true,humanoid;armed,weapon;versatile,1d8 bludgeoning (price est.)
+glaive,Glaive,glaives,weapon,martial_two_handed_reach,standard,20,6,false,true,humanoid;armed,weapon;two_handed;reach;shove,1d10 slashing (price est.)
+halberd,Halberd,halberds,weapon,martial_two_handed_reach,standard,20,6,false,true,humanoid;armed,weapon;two_handed;reach;shove,1d10 slashing (price est.)
+pike,Pike,pikes,weapon,martial_two_handed_reach,standard,5,18,false,true,humanoid;armed,weapon;two_handed;reach;shove,1d10 piercing (price est.)
+greataxe,Greataxe,greataxes,weapon,martial_two_handed,standard,30,7,false,true,humanoid;armed,weapon;two_handed,2d6 slashing (price est.)
+greatsword,Greatsword,greatswords,weapon,martial_two_handed,standard,50,6,false,true,humanoid;armed,weapon;two_handed,2d6 slashing (price est.)
+maul,Maul,mauls,weapon,martial_two_handed,standard,10,10,false,true,humanoid;armed,weapon;two_handed;slam,2d6 bludgeoning (price est.)
+duom,Duom,duoms,weapon,martial_special,standard,12,6,false,true,humanoid;armed,weapon;reach;two_handed;special,1d10 piercing
+lance,Lance,lances,weapon,martial_special,standard,10,6,false,true,humanoid;armed,weapon;reach;special,1d12 piercing
+spiked_chain,Spiked chain,spiked chains,weapon,martial_special,standard,20,10,false,true,humanoid;armed,weapon;chained;reach;two_handed;special,2d4 piercing
+whip,Whip,whips,weapon,martial_special,standard,2,3,false,true,humanoid;armed,weapon;chained;finesse;reach,1d4 slashing
+knife,Knife,knives,weapon,simple_light,standard,2,1,false,true,humanoid;armed,weapon;light;finesse;thrown;conceal;close_quarters,1d4 piercing or slashing
+hook,Hook,hooks,weapon,simple_light,standard,5,1,false,true,humanoid;armed,weapon;light;finesse;close_quarters,1d4 piercing
+blade_boot,Blade boot,blade boots,weapon,martial_light,standard,15,1,false,true,humanoid;armed,weapon;light;finesse;conceal;close_quarters,1d4 piercing
+main_gauche,Main gauche,main gauches,weapon,martial_light,standard,15,1,false,true,humanoid;armed,weapon;light;finesse;parry;close_quarters,1d4 piercing
+punching_dagger,Punching dagger,punching daggers,weapon,martial_light,standard,2,1,false,true,humanoid;armed,weapon;light;finesse;close_quarters,1d4 piercing
+tamo_daggers,Tamo daggers,sets of tamo daggers,weapon,martial_light,standard,20,1,false,true,humanoid;armed,weapon;light;finesse;thrown;conceal;close_quarters,1d4 piercing or bludgeoning
+tiger_claws,Tiger claws,pairs of tiger claws,weapon,martial_light,standard,15,1,false,true,humanoid;armed,weapon;light;finesse;close_quarters,1d4 piercing or slashing
+light_crossbow,Light crossbow,light crossbows,weapon,simple_ranged,standard,25,5,false,true,humanoid;armed,weapon;ranged;ammunition;loading;two_handed,"1d8 piercing, 80/320"
+heavy_crossbow,Heavy crossbow,heavy crossbows,weapon,simple_ranged,standard,50,18,false,true,humanoid;armed,weapon;ranged;ammunition;heavy;loading;two_handed,"1d10 piercing, 100/400"
+dart,Dart,darts,weapon,simple_ranged,standard,0.05,0.25,false,true,humanoid;armed,weapon;ranged;thrown;conceal;finesse,"1d4 piercing, 20/60"
+javelin,Javelin,javelins,weapon,simple_ranged,standard,0.5,2,false,true,humanoid;armed,weapon;ranged;thrown,"1d6 piercing, 30/120"
+shortbow,Shortbow,shortbows,weapon,simple_ranged,standard,25,2,false,true,humanoid;armed,weapon;ranged;ammunition;two_handed,"1d6 piercing, 80/320"
+sling,Sling,slings,weapon,simple_ranged,standard,0.1,0,false,true,humanoid;armed,weapon;ranged;ammunition,"1d4 bludgeoning, 30/120"
+blowgun,Blowgun,blowguns,weapon,martial_ranged,standard,10,1,false,true,humanoid;armed,weapon;ranged;ammunition;loading,"1 piercing, 25/100"
+boomerang,Boomerang,boomerangs,weapon,martial_ranged,standard,0.5,2,false,true,humanoid;armed,weapon;ranged;finesse,"1d4 bludgeoning, 20/60"
+hand_crossbow,Hand crossbow,hand crossbows,weapon,martial_ranged,standard,75,3,false,true,humanoid;armed,weapon;ranged;ammunition;light;loading,"1d6 piercing, 30/120"
+longbow,Longbow,longbows,weapon,martial_ranged,standard,50,2,false,true,humanoid;armed,weapon;ranged;ammunition;heavy;two_handed,"1d8 piercing, 150/600"
+composite_longbow,Composite longbow,composite longbows,weapon,martial_ranged,standard,50,8,false,true,humanoid;armed,weapon;ranged;ammunition;heavy;two_handed;special,"1d10 piercing, 150/600"
+net,Net,nets,weapon,martial_ranged,standard,1,3,false,true,humanoid;armed,weapon;ranged;special,"restrains, 5/15"
+staff_sling,Staff sling,staff slings,weapon,martial_ranged,standard,0.1,0,false,true,humanoid;armed,weapon;ranged;ammunition;two_handed,"1d6 bludgeoning, 60/200"
+padded_armor,Padded armor,,armor,light,standard,5,8,false,true,humanoid;armed,armor;light,"AC 11 + Dex, stealth disadv."
+leather_armor,Leather armor,,armor,light,standard,10,10,false,true,humanoid;armed,armor;light,AC 11 + Dex
+studded_leather,Studded leather armor,,armor,light,standard,45,13,false,true,humanoid;armed,armor;light,AC 12 + Dex
+hide_armor,Hide armor,,armor,medium,standard,10,12,false,true,humanoid;armed,armor;medium,AC 12 + Dex (max 2)
+chain_shirt,Chain shirt,,armor,medium,standard,50,20,false,true,humanoid;armed,armor;medium,AC 13 + Dex (max 2)
+scale_mail,Scale mail,,armor,medium,standard,50,45,false,true,humanoid;armed,armor;medium,"AC 14 + Dex (max 2), stealth disadv."
+breastplate,Breastplate,,armor,medium,standard,400,20,false,true,humanoid;armed,armor;medium,AC 14 + Dex (max 2)
+half_plate,Half plate,,armor,medium,standard,750,40,false,true,humanoid;armed,armor;medium,"AC 15 + Dex (max 2), stealth disadv."
+ring_mail,Ring mail,,armor,heavy,standard,30,40,false,true,humanoid;armed,armor;heavy,"AC 14, stealth disadv."
+banded_mail,Banded mail,,armor,heavy,standard,55,45,false,true,humanoid;armed,armor;heavy,"AC 15, stealth disadv."
+chain_mail,Chain mail,,armor,heavy,standard,75,55,false,true,humanoid;armed,armor;heavy,"AC 16, Str 13, stealth disadv."
+splint_armor,Splint armor,,armor,heavy,standard,200,60,false,true,humanoid;armed,armor;heavy,"AC 17, Str 15, stealth disadv."
+plate_armor,Plate armor,,armor,heavy,standard,1500,65,false,true,humanoid;armed,armor;heavy,"AC 18, Str 15, stealth disadv."
+buckler,Buckler,,armor,shield,standard,5,2,false,true,humanoid;armed,armor;shield,+1 AC
+strapped_buckler,Strapped buckler,,armor,shield,standard,5,3,false,true,humanoid;armed,armor;shield,+1 AC
+shield,Shield,,armor,shield,standard,10,6,false,true,humanoid;armed,armor;shield,+2 AC
+pavise,Pavise,,armor,shield,standard,20,9,false,true,humanoid;armed,armor;shield,"+2 AC, archer shield"
+tower_shield,Tower shield,,armor,shield,standard,45,30,false,true,humanoid;armed,armor;shield,"+2 AC, Str 15, stealth disadv."

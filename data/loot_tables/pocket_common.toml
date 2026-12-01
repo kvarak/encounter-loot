@@ -1,0 +1,49 @@
+[table]
+id = "pocket_common"
+name = "Pocket loot, common"
+rolls = 1
+
+[[entries]]
+id = "silver"
+weight = 40
+type = "coins"
+amount = "2d6 sp"
+
+[[entries]]
+id = "copper"
+weight = 15
+type = "coins"
+amount = "2d10 cp"
+
+[[entries]]
+id = "rations"
+weight = 15
+type = "item"
+item_id = "rations_day"
+quantity = "1d3"
+
+[[entries]]
+id = "torch"
+weight = 10
+type = "item"
+item_id = "torch"
+quantity = 1
+
+[[entries]]
+id = "nothing"
+weight = 20
+type = "none"
+
+[[entries]]
+id = "food"
+weight = 10
+type = "random_item"
+category = "food"
+max_value_gp = 1
+
+[[entries]]
+id = "cheap_gear"
+weight = 10
+type = "random_item"
+category = "gear"
+max_value_gp = 1

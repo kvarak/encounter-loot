@@ -1,6 +1,20 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-potion_climbing,Potion of climbing,potions of climbing,magic_item,potion,common,50,0.5,false,false,"any","usable",""
-candle_deep,Candle of the deep,candles of the deep,magic_item,wondrous,common,50,0.5,false,false,"any","",""
-cloak_protection,Cloak of protection,,magic_item,wondrous,uncommon,500,1,true,true,"humanoid","usable","+1 AC and saving throws"
-boots_elvenkind,Boots of elvenkind,,magic_item,wondrous,uncommon,500,1,false,true,"humanoid","usable",""
-wand_magic_missiles,Wand of magic missiles,,magic_item,wand,uncommon,500,1,false,false,"any","usable","7 charges"
+potion_climbing,Potion of climbing,potions of climbing,magic_item,potion,common,50,0.5,false,false,any,usable,Climb speed for 1 hour
+candle_deep,Candle of the deep,candles of the deep,magic_item,wondrous,common,50,0.5,false,false,any,,Burns underwater
+mystery_key,Mystery key,mystery keys,magic_item,wondrous,common,50,0,false,false,any,,5% chance to open any lock
+cloak_billowing,Cloak of billowing,,magic_item,wondrous,common,50,1,false,false,any,,
+potion_greater_healing,Potion of greater healing,potions of greater healing,magic_item,potion,uncommon,150,0.5,false,false,any,healing;usable,4d4+4 healing
+cloak_protection,Cloak of protection,,magic_item,wondrous,uncommon,500,1,true,true,humanoid;armed,usable,+1 AC and saving throws
+boots_elvenkind,Boots of elvenkind,,magic_item,wondrous,uncommon,500,1,false,true,humanoid;armed,usable,
+wand_magic_missiles,Wand of magic missiles,,magic_item,wand,uncommon,500,1,false,false,any,usable,7 charges
+bag_of_holding,Bag of holding,,magic_item,wondrous,uncommon,500,15,false,false,any,,
+dust_of_appearance,Dust of appearance,pinches of dust of appearance,magic_item,wondrous,uncommon,300,0,false,false,any,usable,Reveals invisible creatures
+plus_one_dagger,+1 dagger,+1 daggers,magic_item,weapon,uncommon,400,1,false,true,humanoid;armed,weapon;light;finesse;usable,1d4+1 piercing
+plus_one_longsword,+1 longsword,,magic_item,weapon,uncommon,500,3,false,true,humanoid;armed,weapon;versatile;usable,1d8+1 slashing
+plus_one_shield,+1 shield,,magic_item,armor,uncommon,500,6,false,true,humanoid;armed,armor;shield;usable,+3 AC
+potion_superior_healing,Potion of superior healing,potions of superior healing,magic_item,potion,rare,450,0.5,false,false,any,healing;usable,8d4+8 healing
+ring_protection,Ring of protection,,magic_item,ring,rare,3500,0,true,true,any,usable,+1 AC and saving throws
+flame_tongue_longsword,Flame tongue longsword,,magic_item,weapon,rare,5000,3,true,true,humanoid;armed,weapon;versatile;usable,+2d6 fire when ignited
+cloak_displacement,Cloak of displacement,,magic_item,wondrous,rare,6000,1,true,true,humanoid;armed,usable,Attacks have disadvantage
+potion_invisibility,Potion of invisibility,potions of invisibility,magic_item,potion,very_rare,5000,0.5,false,false,any,usable,Invisible for 1 hour
+ring_regeneration,Ring of regeneration,,magic_item,ring,very_rare,12000,0,true,true,any,,

@@ -1,0 +1,27 @@
+[encounter]
+id = "orc_raiders"
+name = "Orc Raiding Party"
+party_level = 3
+terrain = "hills"
+summary = "Orc raiders rest after looting a caravan. Moderate."
+
+[[creature_groups]]
+id = "chief"
+creature_id = "orc_war_chief"
+count = 1
+role = "leader"
+equipment_template = "commander"
+loot_table = "pocket_wealthy"
+
+[[creature_groups]]
+id = "orcs"
+creature_id = "orc"
+count = 5
+role = "mooks"
+equipment_template = "brute"
+loot_table = "pocket_common"
+
+[[scene_caches]]
+id = "plunder"
+label = "Sacks of plunder"
+loot_table = "plunder"

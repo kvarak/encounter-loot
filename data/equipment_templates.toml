@@ -1,16 +1,52 @@
-# Fields: weapon (item id, or list = pick one), armor, shield, ammunition.
+# Equipment by role. weapon: item id or list (pick one); armor, shield and ammunition are optional.
 # Ammunition is only added when the chosen weapon has the "ammunition" tag.
 
-[equipment_templates.bandit_basic]
+[equipment_templates.light_melee]
+weapon = ["dagger", "club", "spear"]
+
+[equipment_templates.skirmisher]
 weapon = ["scimitar", "shortbow"]
 armor = "leather_armor"
-ammunition = { item_id = "arrow", quantity = "1d20", chance = 0.5 }
+ammunition = { item_id = "arrow", quantity = "2d6 + 4", chance = 1.0 }
 
-[equipment_templates.bandit_captain]
-weapon = "longsword"
+[equipment_templates.officer]
+weapon = ["scimitar", "longsword"]
+armor = "studded_leather"
+
+[equipment_templates.zealot]
+weapon = ["dagger", "sickle"]
 armor = "leather_armor"
+
+[equipment_templates.caster]
+weapon = ["dagger", "quarterstaff"]
+
+[equipment_templates.brute]
+weapon = ["greataxe", "greatclub", "maul"]
+armor = "hide_armor"
+
+[equipment_templates.soldier]
+weapon = ["spear", "longsword"]
+armor = "chain_shirt"
 shield = "shield"
 
-[equipment_templates.kobold_basic]
-weapon = ["dagger", "sling"]
-ammunition = { item_id = "sling_bullet", quantity = "2d6", chance = 1.0 }
+[equipment_templates.heavy_soldier]
+weapon = ["longsword", "battleaxe", "warhammer"]
+armor = "chain_mail"
+shield = "shield"
+
+[equipment_templates.archer]
+weapon = "longbow"
+armor = "chain_shirt"
+ammunition = { item_id = "arrow", quantity = "2d10 + 5", chance = 1.0 }
+
+[equipment_templates.commander]
+weapon = ["greatsword", "longsword"]
+armor = "half_plate"
+
+[equipment_templates.undead_soldier]
+weapon = ["shortsword", "shortbow"]
+ammunition = { item_id = "arrow", quantity = "1d10", chance = 0.5 }
+
+[equipment_templates.giant_brute]
+weapon = ["greatclub", "javelin"]
+armor = "hide_armor"

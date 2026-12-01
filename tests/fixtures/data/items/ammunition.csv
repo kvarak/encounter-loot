@@ -1,0 +1,14 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+arrow,Arrow,arrows,ammunition,ammunition,standard,0.05,0.05,false,false,any,ammunition,bundle of 20 costs 1 gp
+blowgun_needle,Blowgun needle,blowgun needles,ammunition,ammunition,standard,0.02,0.02,false,false,any,ammunition,bundle of 50 costs 1 gp
+crossbow_bolt,Crossbow bolt,crossbow bolts,ammunition,ammunition,standard,0.05,0.075,false,false,any,ammunition,bundle of 20 costs 1 gp
+sling_bullet,Sling bullet,sling bullets,ammunition,ammunition,standard,0.002,0.075,false,false,any,ammunition,bundle of 20 costs 4 cp
+blinding_arrow,Blinding arrow,blinding arrows,ammunition,ammunition,standard,3,0,false,false,any,ammunition;usable,special arrow
+blunt_arrow,Blunt arrow,blunt arrows,ammunition,ammunition,standard,0.05,0.05,false,false,any,ammunition,nonlethal
+fire_arrow,Fire arrow,fire arrows,ammunition,ammunition,standard,0.5,0.05,false,false,any,ammunition;usable,sets target alight
+frog_crotch_arrow,Frog-crotch arrow,frog-crotch arrows,ammunition,ammunition,standard,0.5,0,false,false,any,ammunition,cuts ropes
+signal_arrow,Signal arrow,signal arrows,ammunition,ammunition,standard,0.1,0,false,false,any,ammunition,whistles in flight
+smoking_arrow,Smoking arrow,smoking arrows,ammunition,ammunition,standard,2,0,false,false,any,ammunition;usable,creates smoke
+acid_bullet,Acid bullet,acid bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,acid damage
+flame_bullet,Flame bullet,flame bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,fire damage
+priests_bullet,Priest's bullet,priest's bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,radiant vs undead

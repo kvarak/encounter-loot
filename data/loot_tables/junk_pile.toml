@@ -1,0 +1,57 @@
+[table]
+id = "junk_pile"
+name = "Pile of scavenged junk"
+rolls = "1d3"
+
+[[entries]]
+id = "junk"
+weight = 30
+type = "item"
+item_id = "shiny_junk"
+quantity = 1
+
+[[entries]]
+id = "trinkets"
+weight = 25
+type = "item"
+item_id = "trinket"
+quantity = "1d4"
+
+[[entries]]
+id = "copper"
+weight = 20
+type = "coins"
+amount = "4d10 cp"
+
+[[entries]]
+id = "bullets"
+weight = 10
+type = "item"
+item_id = "sling_bullet"
+quantity = "2d6"
+
+[[entries]]
+id = "gem"
+weight = 5
+type = "gems"
+count = 1
+value_each_gp = 10
+
+[[entries]]
+id = "nothing"
+weight = 10
+type = "none"
+
+[[entries]]
+id = "cheap_gear"
+weight = 20
+type = "random_item"
+category = "gear"
+max_value_gp = 1
+
+[[entries]]
+id = "broken_tool"
+weight = 10
+type = "random_item"
+category = "tool"
+max_value_gp = 2

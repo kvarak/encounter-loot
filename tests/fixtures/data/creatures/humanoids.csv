@@ -1,0 +1,4 @@
+id,name,cr,size,creature_type,armor_class,hit_points,speed,strength,dexterity,constitution,intelligence,wisdom,charisma,proficiencies,tags,notes
+bandit,Bandit,0.125,Medium,humanoid,12,11,30,11,12,12,10,10,10,light armor; simple weapons; martial weapons,humanoid;bandit,
+bandit_captain,Bandit Captain,2,Medium,humanoid,15,65,30,15,16,14,14,11,14,light armor; medium armor; shields; simple weapons; martial weapons,humanoid;bandit;leader,
+kobold,Kobold,0.125,Small,humanoid,12,5,30,7,15,9,8,7,8,simple weapons,humanoid;kobold,Sunlight sensitivity

@@ -69,12 +69,15 @@ class EquipmentTemplate:
 class LootTableEntry:
     id: str
     weight: int
-    type: Literal["coins", "item", "magic_item", "gems", "none"]
+    type: Literal["coins", "item", "magic_item", "random_item", "gems", "none"]
     tags: list[str] = field(default_factory=list)
     amount: str | None = None  # coins, e.g. "1d6 sp"
     item_id: str | None = None  # item
     quantity: Quantity = 1  # item
     rarity: str | None = None  # magic_item
+    category: str | None = None  # random_item filter
+    tag: str | None = None  # random_item filter
+    max_value_gp: float | None = None  # random_item filter
     count: Quantity | None = None  # gems
     value_each_gp: float | None = None  # gems
 
@@ -134,7 +137,8 @@ class GeneratedEntry:
     tags: list[str]
     item_id: str | None = None
     quantity: int = 1
-    slot: str | None = None  # equipment slot: weapon, armor, shield, ammunition or purse
+    slot: str | None = None  # weapon, armor, shield, ammunition or coins
+    coins: dict[str, int] = field(default_factory=dict)  # denomination -> amount, coin entries only
     pinned: bool = False
 
     @property
@@ -186,6 +190,18 @@ class Catalog:
     loot_tables: dict[str, LootTable] = field(default_factory=dict)
     encounters: dict[str, Encounter] = field(default_factory=dict)
     issues: "list[ValidationIssue]" = field(default_factory=list)
+
+    def item_pool(self, entry: LootTableEntry) -> list[Item]:
+        """Items a magic_item or random_item entry can pick from, sorted by id for reproducible rolls."""
+        def matches(item: Item) -> bool:
+            if entry.type == "magic_item":
+                return item.category == "magic_item" and item.rarity == entry.rarity
+            return (
+                (entry.category is None or item.category == entry.category)
+                and (entry.tag is None or entry.tag in item.tags)
+                and (entry.max_value_gp is None or item.value_gp <= entry.max_value_gp)
+            )
+        return sorted((i for i in self.items.values() if matches(i)), key=lambda i: i.id)
 
     @property
     def errors(self) -> "list[ValidationIssue]":

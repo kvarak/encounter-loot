@@ -1,0 +1,6 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+potion_climbing,Potion of climbing,potions of climbing,magic_item,potion,common,50,0.5,false,false,any,usable,
+candle_deep,Candle of the deep,candles of the deep,magic_item,wondrous,common,50,0.5,false,false,any,,
+cloak_protection,Cloak of protection,,magic_item,wondrous,uncommon,500,1,true,true,humanoid,usable,+1 AC and saving throws
+boots_elvenkind,Boots of elvenkind,,magic_item,wondrous,uncommon,500,1,false,true,humanoid,usable,
+wand_magic_missiles,Wand of magic missiles,,magic_item,wand,uncommon,500,1,false,false,any,usable,7 charges

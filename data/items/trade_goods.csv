@@ -1,0 +1,26 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+cotton,Cotton (1 sq. yard),,trade_goods,textile,standard,8,0,false,false,any,trade_goods,1 sq. yard
+leather_thick,Thick leather (1 sq. yard),,trade_goods,textile,standard,3,0,false,false,any,trade_goods,1 sq. yard
+leather_thin,Thin leather (1 sq. yard),,trade_goods,textile,standard,0.5,0,false,false,any,trade_goods,1 sq. yard
+linen,Linen (1 sq. yard),,trade_goods,textile,standard,4,0,false,false,any,trade_goods,1 sq. yard
+pelt_beaver,Beaver pelt,,trade_goods,textile,standard,2,0,false,false,any,trade_goods,1 pelt
+pelt_ermine,Ermine pelt,,trade_goods,textile,standard,4,0,false,false,any,trade_goods,1 pelt
+pelt_fox,Fox pelt,,trade_goods,textile,standard,3,0,false,false,any,trade_goods,1 pelt
+pelt_mink,Mink pelt,,trade_goods,textile,standard,3,0,false,false,any,trade_goods,1 pelt
+pelt_seal,Seal pelt,,trade_goods,textile,standard,5,0,false,false,any,trade_goods,1 pelt
+silk,Silk (1 sq. yard),,trade_goods,textile,standard,10,0,false,false,any,trade_goods,1 sq. yard
+wool,Wool (1 sq. yard),,trade_goods,textile,standard,6,0,false,false,any,trade_goods,1 sq. yard
+adamantine,Adamantine (1 lb),,trade_goods,trade_goods,standard,500,1,false,false,any,trade_goods,1 lb.
+charcoal,Charcoal (20 lb),,trade_goods,trade_goods,standard,0.03,20,false,false,any,trade_goods,20 lbs.
+coal,Coal (20 lb),,trade_goods,trade_goods,standard,0.05,20,false,false,any,trade_goods,20 lbs.
+copper,Copper (1 lb),,trade_goods,trade_goods,standard,0.5,1,false,false,any,trade_goods,1 lb.
+darkwood,Darkwood (1 lb),,trade_goods,trade_goods,standard,10,1,false,false,any,trade_goods,1 lb.
+glass,Glass (1 lb),,trade_goods,trade_goods,standard,1,1,false,false,any,trade_goods,1 lb.
+gold,Gold (1 lb),,trade_goods,trade_goods,standard,50,1,false,false,any,trade_goods,1 lb.
+iron,Iron (1 lb),,trade_goods,trade_goods,standard,0.1,1,false,false,any,trade_goods,1 lb.
+marble,Marble (1 lb),,trade_goods,trade_goods,standard,5,1,false,false,any,trade_goods,1 lb.
+masonry_stone,Masonry stone (1 lb),,trade_goods,trade_goods,standard,0.05,1,false,false,any,trade_goods,1 lb.
+mithral,Mithral (1 lb),,trade_goods,trade_goods,standard,500,1,false,false,any,trade_goods,1 lb.
+peat,Peat (20 lb),,trade_goods,trade_goods,standard,0.03,20,false,false,any,trade_goods,20 lbs.
+platinum,Platinum (1 lb),,trade_goods,trade_goods,standard,500,1,false,false,any,trade_goods,1 lb.
+silver,Silver (1 lb),,trade_goods,trade_goods,standard,5,1,false,false,any,trade_goods,1 lb.

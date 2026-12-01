@@ -1,0 +1,31 @@
+[encounter]
+id = "restless_crypt"
+name = "Restless Crypt"
+party_level = 3
+terrain = "dungeon"
+summary = "Skeletons, zombies and a ghoul guard an old family crypt. Moderate."
+
+[[creature_groups]]
+id = "ghoul"
+creature_id = "ghoul"
+count = 1
+role = "leader"
+
+[[creature_groups]]
+id = "skeletons"
+creature_id = "skeleton"
+count = 4
+role = "mooks"
+equipment_template = "undead_soldier"
+
+[[creature_groups]]
+id = "zombies"
+creature_id = "zombie"
+count = "1d3 + 1"
+role = "mooks"
+
+[[scene_caches]]
+id = "sarcophagus"
+label = "Sealed sarcophagus"
+loot_table = "tomb_goods"
+notes = "Heavy lid, DC 15 Athletics"

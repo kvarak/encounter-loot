@@ -1,0 +1,14 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+blinding_arrow,Blinding arrow,blinding arrows,ammunition,ammunition,standard,3,0,false,false,any,ammunition;usable,"Arrow with a small clay head containing a reactive chemical. On a hit, it..."
+fire_arrow,Fire arrow,fire arrows,ammunition,ammunition,standard,0.5,0,false,false,any,ammunition;usable,"Open ""cage"" with flammable material included. Must be ignited before fired to..."
+frog_crotch_arrow,Frog-crotch arrow,frog-crotch arrows,ammunition,ammunition,standard,0.5,0,false,false,any,ammunition,"The head of this arrow forms a razor-sharp crescent, points facing forward..."
+signal_arrow,Signal arrow,signal arrows,ammunition,ammunition,standard,0.1,0,false,false,any,ammunition,This arrow is specially designed to emulate a bird's call when fired. Elven...
+smoking_arrow,Smoking arrow,smoking arrows,ammunition,ammunition,standard,2,0,false,false,any,ammunition;usable,"Arrow with a small clay head containing a reactive chemical. On a hit, it..."
+arrow,Arrow,arrows,ammunition,ammunition,standard,0.05,0,false,false,any,ammunition,bundle of 20 costs 1 gp
+blunt_arrow,Blunt arrow,blunt arrows,ammunition,ammunition,standard,0.05,0,false,false,any,ammunition,bundle of 20 costs 1 gp
+blowgun_needle,Blowgun needle,blowgun needles,ammunition,ammunition,standard,0.02,0,false,false,any,ammunition,bundle of 50 costs 1 gp
+crossbow_bolt,Crossbow bolt,crossbow bolts,ammunition,ammunition,standard,0.05,0,false,false,any,ammunition,bundle of 20 costs 1 gp
+acid_bullet,Acid bullet,acid bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,These hollow glass sling bullets are filled with acid. When they strike a...
+flame_bullet,Flame bullet,flame bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,These hollow glass sling bullets are filled with alchemist's fire. When they...
+priests_bullet,Priest's bullet,priest's bullets,ammunition,ammunition,standard,1,0,false,false,any,ammunition;usable,These hollow glass bullets are filled with holy water. When they strike a...
+sling_bullet,Sling bullet,sling bullets,ammunition,ammunition,standard,0.002,0,false,false,any,ammunition,bundle of 20 costs 4 cp
