@@ -342,3 +342,66 @@ def test_data_dir_env_is_respected(data_dir, monkeypatch):
     client = TestClient(create_app())
 
     assert client.get("/api/encounters").json() == [{"id": "bandit_roadblock", "name": "From DATA_DIR"}]
+
+
+# --- M6 polish ---
+
+
+def test_only_the_20_most_recent_results_are_kept(client):
+    ids = [client.post("/api/encounters/bandit_roadblock/roll").json()["id"] for _ in range(22)]
+
+    assert list(client.app.state.results) == ids[2:]
+    assert client.get(f"/api/results/{ids[0]}/markdown").status_code == 404
+    assert client.get(f"/api/results/{ids[2]}/markdown").status_code == 200
+
+
+def test_reset_counts_as_recent_use(client):
+    ids = [client.post("/api/encounters/bandit_roadblock/roll").json()["id"] for _ in range(20)]
+
+    client.post(f"/api/results/{ids[0]}/reset")
+    client.post("/api/encounters/bandit_roadblock/roll")
+
+    assert ids[0] in client.app.state.results
+    assert ids[1] not in client.app.state.results
+
+
+@pytest.mark.parametrize("url", ["/", "/health", "/api/encounters", "/api/encounters/nope", "/static/app.js"])
+def test_security_headers(client, url):
+    headers = client.get(url).headers
+
+    assert headers["x-content-type-options"] == "nosniff"
+    assert headers["referrer-policy"] == "same-origin"
+
+
+def test_invalid_query_parameters_return_422(client, result):
+    rid = result["id"]
+
+    for url in (
+        f"/api/results/{rid}/markdown?format=pdf",
+        f"/api/results/{rid}/markdown/download?format=pdf",
+        f"/api/results/{rid}/owners/{CAPTAIN}/pin",
+        f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=yes",
+    ):
+        method = client.post if "/pin" in url else client.get
+        assert method(url).status_code == 422, url
+
+
+def test_unexpected_errors_hide_internal_details(monkeypatch):
+    app = create_app(DATA)
+    monkeypatch.setattr(app.state.results, "get", lambda *_: (_ for _ in ()).throw(RuntimeError("secret internals")))
+    client = TestClient(app, raise_server_exceptions=False)
+
+    response = client.get("/api/results/x/markdown")
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Internal server error"}
+    assert "secret" not in response.text and "Traceback" not in response.text
+
+
+def test_buttons_have_accessible_names_and_pinned_badge(client, result):
+    rid = result["id"]
+    html = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on", headers=HX).text
+
+    assert 'aria-label="Unpin Longsword"' in html
+    assert 'aria-label="Reroll unpinned for Bandit Captain"' in html
+    assert '<span class="badge pinned-badge">pinned</span>' in html

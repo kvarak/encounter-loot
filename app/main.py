@@ -8,6 +8,7 @@ sets `HX-Trigger: result-changed` so the Markdown preview refreshes.
 import dataclasses
 import re
 import uuid
+from collections import OrderedDict
 from html import escape
 from pathlib import Path
 from typing import Literal
@@ -26,6 +27,8 @@ from app.models import LootResult, Owner
 APP_DIR = Path(__file__).resolve().parent
 Format = Literal["full", "compact"]
 CHANGED = {"HX-Trigger": "result-changed"}
+MAX_RESULTS = 20
+SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}
 
 
 def dom_id(value: str) -> str:
@@ -35,7 +38,7 @@ def dom_id(value: str) -> str:
 def create_app(data_dir: Path | str | None = None) -> FastAPI:
     catalog = load_catalog(data_dir)
     engine = LootEngine(catalog)
-    results: dict[str, LootResult] = {}
+    results: OrderedDict[str, LootResult] = OrderedDict()
 
     app = FastAPI(title="Encounter Loot Prep")
     app.state.catalog = catalog
@@ -50,6 +53,19 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         group_size=lambda result, owner: sum(o.source_id == owner.source_id for o in result.owners)
         if owner.kind == "creature" else 0,
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        return response
+
+    def store(result: LootResult) -> None:
+        """Keep only the most recent results in memory."""
+        results[result.id] = result
+        results.move_to_end(result.id)
+        while len(results) > MAX_RESULTS:
+            results.popitem(last=False)
 
     def is_htmx(request: Request) -> bool:
         return request.headers.get("HX-Request") == "true"
@@ -94,6 +110,11 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     async def unknown_id(request: Request, exc: UnknownIdError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=404)
 
+    @app.exception_handler(Exception)
+    async def unexpected(request: Request, exc: Exception) -> JSONResponse:
+        # No stack traces or internals in responses; uvicorn still logs the error.
+        return JSONResponse({"detail": "Internal server error"}, status_code=500, headers=SECURITY_HEADERS)
+
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -131,7 +152,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         if catalog.errors:
             raise HTTPException(409, "fix the data errors before rolling loot")
         result = engine.roll_encounter(encounter_id, result_id=uuid.uuid4().hex)
-        results[result.id] = result
+        store(result)
         if is_htmx(request):
             return fragment(request, "result.html", result=result)
         return JSONResponse(dataclasses.asdict(result), status_code=201, headers=CHANGED)
@@ -147,7 +168,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     @app.post("/api/results/{result_id}/reset")
     def reset(request: Request, result_id: str) -> Response:
         result = engine.reset_draft(get_result(result_id))
-        results[result.id] = result
+        store(result)
         return owners_response(request, result)
 
     @app.post("/api/results/{result_id}/groups/{group_id}/reroll")

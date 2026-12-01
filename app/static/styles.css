@@ -14,6 +14,7 @@
 * { box-sizing: border-box; }
 
 body {
+  overflow-wrap: anywhere;
   margin: 0 auto;
   max-width: 78rem;
   padding: 1rem;
@@ -37,6 +38,7 @@ button, .button {
   cursor: pointer;
 }
 button:hover, .button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary { background: #1f4f80; border-color: var(--accent); }
 
@@ -80,7 +82,7 @@ select { padding: .35rem; background: var(--panel); color: var(--text); border: 
 .tag, .badge { padding: 0 .4rem; border-radius: 3px; font-size: .8em; }
 .tag.usable { background: #1f3f5f; }
 .tag.plot { background: #5a3d1f; }
-.badge { background: var(--pinned); color: var(--pinned-border); }
+.badge { background: var(--pinned); color: var(--pinned-border); border: 1px solid var(--pinned-border); }
 
 .owner-warnings { margin: 0 0 .5rem; padding-left: 1.2rem; color: var(--warn); font-size: .9em; }
 .actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }

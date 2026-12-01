@@ -1,12 +1,14 @@
 # Encounter Loot Prep
 #
 # 100% Docker-based: the host only needs docker and make.
-# Source is bind-mounted, so code and data edits apply without a rebuild.
-# Rebuild (make build) only when requirements.txt changes.
+# Source is bind-mounted, so code and data edits apply without a rebuild
+# (restart `make serve` after editing data files; data loads at startup).
+# Rebuild (make build) only when requirements change.
 
-.PHONY: help build serve test shell clean
+.PHONY: help build build-browser serve test test-unit test-browser shell clean
 
 DOCKER_IMAGE = encounter-loot
+BROWSER_IMAGE = encounter-loot-browser
 CONTAINER_NAME = encounter-loot
 PORT ?= 8040
 RUN = docker run --rm -v $(CURDIR):/app -w /app
@@ -14,26 +16,36 @@ RUN = docker run --rm -v $(CURDIR):/app -w /app
 help:
 	@echo "Encounter Loot Prep (Docker-based)"
 	@echo ""
-	@echo "  make serve   - Run the app at http://localhost:$(PORT) with auto-reload"
-	@echo "  make test    - Run all tests"
-	@echo "  make build   - Build the Docker image"
-	@echo "  make shell   - Open a shell in the container"
-	@echo "  make clean   - Stop the container and remove the image"
+	@echo "  make serve         - Run the app at http://localhost:$(PORT) with auto-reload"
+	@echo "  make test          - Run all tests (unit/API + browser)"
+	@echo "  make test-unit     - Run unit and API tests only (fast)"
+	@echo "  make test-browser  - Run Playwright browser tests only"
+	@echo "  make build         - Build the app Docker image"
+	@echo "  make shell         - Open a shell in the app container"
+	@echo "  make clean         - Stop the container and remove the images"
 
 build:
-	docker build -t $(DOCKER_IMAGE) .
+	docker build --target app -t $(DOCKER_IMAGE) .
+
+build-browser:
+	docker build --target browser -t $(BROWSER_IMAGE) .
 
 serve: build
 	@echo "Serving at http://localhost:$(PORT)"
 	$(RUN) --init --name $(CONTAINER_NAME) -p $(PORT):8000 $(DOCKER_IMAGE) \
 		uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-test: build
-	$(RUN) $(DOCKER_IMAGE) pytest
+test: test-unit test-browser
+
+test-unit: build
+	$(RUN) $(DOCKER_IMAGE) pytest --ignore=tests/browser
+
+test-browser: build-browser
+	$(RUN) --ipc=host $(BROWSER_IMAGE) pytest tests/browser
 
 shell: build
 	$(RUN) -it $(DOCKER_IMAGE) bash
 
 clean:
 	-docker stop $(CONTAINER_NAME) 2>/dev/null
-	-docker rmi $(DOCKER_IMAGE) 2>/dev/null
+	-docker rmi $(DOCKER_IMAGE) $(BROWSER_IMAGE) 2>/dev/null

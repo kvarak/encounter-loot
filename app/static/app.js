@@ -28,13 +28,29 @@ document.addEventListener("click", async (event) => {
   feedback.timer = setTimeout(() => (feedback.textContent = ""), 2000);
 });
 
-document.addEventListener("htmx:responseError", (event) => {
-  const banner = document.getElementById("error-banner");
-  let message = `Request failed (${event.detail.xhr.status})`;
+function errorMessage(xhr) {
+  const fallback = {
+    404: "Not found. The draft may have expired or the server restarted; reload the page and roll again.",
+    409: "Rolling is disabled until the data errors are fixed.",
+    422: "Invalid request.",
+  }[xhr.status] || `Request failed (${xhr.status}).`;
   try {
-    message = JSON.parse(event.detail.xhr.responseText).detail || message;
-  } catch {}
+    const detail = JSON.parse(xhr.responseText).detail;
+    if (Array.isArray(detail)) return `Invalid request: ${detail.map((d) => d.msg).join("; ")}`;
+    if (xhr.status === 404 && /unknown result/.test(detail)) return fallback;
+    return detail || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function showError(message) {
+  const banner = document.getElementById("error-banner");
   banner.textContent = message;
   banner.hidden = false;
-  setTimeout(() => (banner.hidden = true), 5000);
-});
+  clearTimeout(banner.timer);
+  banner.timer = setTimeout(() => (banner.hidden = true), 6000);
+}
+
+document.addEventListener("htmx:responseError", (event) => showError(errorMessage(event.detail.xhr)));
+document.addEventListener("htmx:sendError", () => showError("Cannot reach the server. Is it still running?"));
