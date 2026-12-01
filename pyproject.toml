@@ -1,0 +1,10 @@
+[project]
+name = "encounter-loot"
+version = "0.1.0"
+description = "Prepare and curate loot for D&D 5e encounters as copyable Markdown"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
