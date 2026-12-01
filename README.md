@@ -58,10 +58,12 @@ For the browser tests also run `pip install -r requirements-browser.txt && playw
 
 1. **Choose an encounter** from the dropdown. Its summary, creatures and caches are shown.
 2. Click **Roll loot**. Every creature instance (Bandit 1, Bandit 2, ...) and scene cache gets equipment, coins and loot.
-3. **Pin** entries you want to keep. Pinned entries get a green border and a `pinned` badge and are listed first. **Pin all** / **Unpin all** work per creature or cache.
-4. **Reroll unpinned** replaces the unpinned entries of one creature or cache. **Reroll group** does this for every creature in that group (e.g. all bandits). **Reroll all unpinned** does it for the whole encounter (asks for confirmation). A creature or cache whose entries are all pinned is never changed by a reroll.
-5. **Delete** removes an entry immediately, even if it is pinned.
-6. **Reset draft** throws away everything, including pins, and rolls a completely fresh result (asks for confirmation).
+3. **Pin** entries you want to keep with ☆. Pinned entries show a filled ★ and a green edge. Pinning never moves an entry: lists keep their natural order (weapon, armor, shield, ammunition, coin purse, then loot), also after rerolls and in the Markdown. In each card header, ★ is **Pin all** and ☆ is **Unpin all** for that creature or cache.
+4. ↻ (**Reroll unpinned**) replaces the unpinned entries of one creature or cache. ↻ all (**Reroll group**) does this for every creature in that group (e.g. all bandits). **Reroll all unpinned** above the cards does it for the whole encounter. A creature or cache whose entries are all pinned is never changed by a reroll.
+5. ✕ (**Delete**) removes an entry immediately, even if it is pinned.
+
+Every icon button has a tooltip and an accessible name (for example "Reroll unpinned for Bandit 1").
+6. **Reset draft** throws away everything, including pins, and rolls a completely fresh result. Neither button asks "are you sure?"; they act immediately.
 7. Toggle **Full** / **Compact** Markdown. The preview, **Copy Markdown** and **Download .md** all follow the toggle.
 8. **Copy Markdown** copies exactly what the preview shows. **Download .md** saves it as `<encounter>-loot.md` or `<encounter>-loot-compact.md`.
 
@@ -364,7 +366,7 @@ The suite covers:
 - **Loot engine:** owners and order, templates, purse, `rolls` and `none`, plot-item deduplication, pins, rerolls, delete, reset and warnings, including the pinned-plot-item acceptance scenario.
 - **Markdown:** golden full and compact output, ordering, tags and the optional warnings section.
 - **API:** every route, 404/409/422, HTMX fragments, the result cap, security headers and `DATA_DIR`.
-- **Browser:** the full GM workflow (roll, pin, reroll, copy and download both formats, refresh), confirmed and dismissed **Reroll all unpinned**, **Reset draft**, delete, the error banner, a 390 px layout, keyboard focus and accessible names.
+- **Browser:** the full GM workflow (roll, pin, reroll, copy and download both formats, refresh), **Reroll all unpinned** and **Reset draft** without prompts, delete, the error banner, a 390 px layout, keyboard focus and accessible names.
 
 For manual testing run `make serve` and open http://localhost:8040.
 

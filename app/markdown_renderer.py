@@ -4,7 +4,7 @@ Pure functions with no web dependencies. Owner order comes from
 `result.owners`; entry text is used exactly as generated.
 """
 
-from app.models import Encounter, GeneratedEntry, LootResult, Owner
+from app.models import Encounter, GeneratedEntry, LootResult
 
 TAGS = {"usable": " [usable]", "plot_item": " [plot item]"}
 NOTHING = "Nothing of note"
@@ -12,11 +12,6 @@ NOTHING = "Nothing of note"
 
 def _title(result: LootResult, encounter: Encounter | None) -> str:
     return encounter.name if encounter else result.encounter_name
-
-
-def ordered_entries(result: LootResult, owner: Owner) -> list[GeneratedEntry]:
-    entries = result.entries_for(owner.id)
-    return [e for e in entries if e.pinned] + [e for e in entries if not e.pinned]
 
 
 def _line(entry: GeneratedEntry) -> str:
@@ -35,7 +30,7 @@ def _warnings_section(result: LootResult) -> list[str]:
 def render_full(result: LootResult, encounter: Encounter | None = None, include_warnings: bool = False) -> str:
     blocks = [f"# {_title(result, encounter)} - Loot Prep"]
     for owner in result.owners:
-        lines = [f"- {_line(e)}" for e in ordered_entries(result, owner)] or [f"- {NOTHING}"]
+        lines = [f"- {_line(e)}" for e in result.entries_for(owner.id)] or [f"- {NOTHING}"]
         blocks.append("\n".join([f"## {owner.label}", *lines]))
     if include_warnings and (warnings := _warnings_section(result)):
         blocks.append("\n".join(warnings))
@@ -45,7 +40,7 @@ def render_full(result: LootResult, encounter: Encounter | None = None, include_
 def render_compact(result: LootResult, encounter: Encounter | None = None, include_warnings: bool = False) -> str:
     blocks = []
     for owner in result.owners:
-        items = ", ".join(_line(e) for e in ordered_entries(result, owner)) or NOTHING
+        items = ", ".join(_line(e) for e in result.entries_for(owner.id)) or NOTHING
         blocks.append(f"**{owner.label}:** {items}")
     if include_warnings and (warnings := _warnings_section(result)):
         blocks.append("\n".join(warnings))

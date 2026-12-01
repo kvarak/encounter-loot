@@ -21,8 +21,8 @@ from fastapi.templating import Jinja2Templates
 
 from app.loaders import load_catalog
 from app.loot_engine import LootEngine, UnknownIdError
-from app.markdown_renderer import ordered_entries, render_compact, render_full
-from app.models import LootResult, Owner
+from app.markdown_renderer import render_compact, render_full
+from app.models import Encounter, LootResult, Owner
 
 APP_DIR = Path(__file__).resolve().parent
 Format = Literal["full", "compact"]
@@ -35,10 +35,49 @@ def dom_id(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "-", value)
 
 
+class DraftStore(OrderedDict[str, LootResult]):
+    """In-memory drafts, keeping only the most recently used ones."""
+
+    def __init__(self, limit: int = MAX_RESULTS):
+        super().__init__()
+        self.limit = limit
+
+    def put(self, result: LootResult) -> None:
+        self[result.id] = result
+        self.move_to_end(result.id)
+        while len(self) > self.limit:
+            self.popitem(last=False)
+
+    def require(self, result_id: str) -> LootResult:
+        result = self.get(result_id)
+        if result is None:
+            raise HTTPException(404, f"unknown result '{result_id}'")
+        return result
+
+
+def require_owner(result: LootResult, owner_id: str) -> Owner:
+    owner = result.owner(owner_id)
+    if owner is None:
+        raise HTTPException(404, f"unknown owner '{owner_id}'")
+    return owner
+
+
+def owner_json(result: LootResult, owner: Owner) -> dict:
+    return {
+        "owner": dataclasses.asdict(owner),
+        "entries": [dataclasses.asdict(e) for e in result.entries_for(owner.id)],
+        "warnings": result.warnings.get(owner.id, []),
+    }
+
+
+def is_htmx(request: Request) -> bool:
+    return request.headers.get("HX-Request") == "true"
+
+
 def create_app(data_dir: Path | str | None = None) -> FastAPI:
     catalog = load_catalog(data_dir)
     engine = LootEngine(catalog)
-    results: OrderedDict[str, LootResult] = OrderedDict()
+    results = DraftStore()
 
     app = FastAPI(title="Encounter Loot Prep")
     app.state.catalog = catalog
@@ -47,11 +86,8 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
 
     templates = Jinja2Templates(directory=APP_DIR / "templates")
     templates.env.globals.update(
-        ordered_entries=ordered_entries,
         q=lambda value: quote(value, safe=""),
         dom_id=dom_id,
-        group_size=lambda result, owner: sum(o.source_id == owner.source_id for o in result.owners)
-        if owner.kind == "creature" else 0,
     )
 
     @app.middleware("http")
@@ -60,47 +96,23 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         response.headers.update(SECURITY_HEADERS)
         return response
 
-    def store(result: LootResult) -> None:
-        """Keep only the most recent results in memory."""
-        results[result.id] = result
-        results.move_to_end(result.id)
-        while len(results) > MAX_RESULTS:
-            results.popitem(last=False)
-
-    def is_htmx(request: Request) -> bool:
-        return request.headers.get("HX-Request") == "true"
-
-    def fragment(request: Request, name: str, **context) -> HTMLResponse:
-        return templates.TemplateResponse(request, name, context, headers=CHANGED)
-
-    def get_result(result_id: str) -> LootResult:
-        result = results.get(result_id)
-        if result is None:
-            raise HTTPException(404, f"unknown result '{result_id}'")
-        return result
-
-    def get_owner(result: LootResult, owner_id: str) -> Owner:
-        owner = result.owner(owner_id)
-        if owner is None:
-            raise HTTPException(404, f"unknown owner '{owner_id}'")
-        return owner
-
-    def owner_json(result: LootResult, owner: Owner) -> dict:
-        return {
-            "owner": dataclasses.asdict(owner),
-            "entries": [dataclasses.asdict(e) for e in ordered_entries(result, owner)],
-            "warnings": result.warnings.get(owner.id, []),
-        }
+    def respond(request: Request, template: str, result: LootResult, data: dict, status: int = 200, **context):
+        """HTML fragment for HTMX, JSON otherwise; both signal that the draft changed."""
+        if is_htmx(request):
+            return templates.TemplateResponse(request, template, {"result": result, **context}, headers=CHANGED)
+        return JSONResponse(data, status_code=status, headers=CHANGED)
 
     def owner_response(request: Request, result: LootResult, owner: Owner) -> Response:
-        if is_htmx(request):
-            return fragment(request, "owner.html", result=result, owner=owner)
-        return JSONResponse(owner_json(result, owner), headers=CHANGED)
+        return respond(request, "owner.html", result, owner_json(result, owner), owner=owner)
 
     def owners_response(request: Request, result: LootResult) -> Response:
-        if is_htmx(request):
-            return fragment(request, "owners.html", result=result)
-        return JSONResponse(dataclasses.asdict(result), headers=CHANGED)
+        return respond(request, "owners.html", result, dataclasses.asdict(result))
+
+    def require_encounter(encounter_id: str) -> Encounter:
+        encounter = catalog.encounters.get(encounter_id)
+        if encounter is None:
+            raise HTTPException(404, f"unknown encounter '{encounter_id}'")
+        return encounter
 
     def render(result: LootResult, fmt: Format) -> str:
         encounter = catalog.encounters.get(result.encounter_id)
@@ -140,47 +152,41 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
 
     @app.get("/api/encounters/{encounter_id}")
     def get_encounter(encounter_id: str) -> dict:
-        encounter = catalog.encounters.get(encounter_id)
-        if encounter is None:
-            raise HTTPException(404, f"unknown encounter '{encounter_id}'")
-        return dataclasses.asdict(encounter)
+        return dataclasses.asdict(require_encounter(encounter_id))
 
     @app.post("/api/encounters/{encounter_id}/roll")
     def roll(request: Request, encounter_id: str) -> Response:
-        if encounter_id not in catalog.encounters:
-            raise HTTPException(404, f"unknown encounter '{encounter_id}'")
+        require_encounter(encounter_id)
         if catalog.errors:
             raise HTTPException(409, "fix the data errors before rolling loot")
         result = engine.roll_encounter(encounter_id, result_id=uuid.uuid4().hex)
-        store(result)
-        if is_htmx(request):
-            return fragment(request, "result.html", result=result)
-        return JSONResponse(dataclasses.asdict(result), status_code=201, headers=CHANGED)
+        results.put(result)
+        return respond(request, "result.html", result, dataclasses.asdict(result), status=201)
 
     # --- results ---
 
     @app.post("/api/results/{result_id}/reroll")
     def reroll_all(request: Request, result_id: str) -> Response:
-        result = get_result(result_id)
+        result = results.require(result_id)
         engine.reroll_all_unpinned(result)
         return owners_response(request, result)
 
     @app.post("/api/results/{result_id}/reset")
     def reset(request: Request, result_id: str) -> Response:
-        result = engine.reset_draft(get_result(result_id))
-        store(result)
+        result = engine.reset_draft(results.require(result_id))
+        results.put(result)
         return owners_response(request, result)
 
     @app.post("/api/results/{result_id}/groups/{group_id}/reroll")
     def reroll_group(request: Request, result_id: str, group_id: str) -> Response:
-        result = get_result(result_id)
+        result = results.require(result_id)
         engine.reroll_group(result, group_id)
         return owners_response(request, result)
 
     @app.post("/api/results/{result_id}/owners/{owner_id}/reroll")
     def reroll_owner(request: Request, result_id: str, owner_id: str) -> Response:
-        result = get_result(result_id)
-        owner = get_owner(result, owner_id)
+        result = results.require(result_id)
+        owner = require_owner(result, owner_id)
         engine.reroll_owner(result, owner_id)
         return owner_response(request, result, owner)
 
@@ -188,36 +194,36 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     def pin_owner(
         request: Request, result_id: str, owner_id: str, state: Literal["on", "off"] = Query()
     ) -> Response:
-        result = get_result(result_id)
-        owner = get_owner(result, owner_id)
+        result = results.require(result_id)
+        owner = require_owner(result, owner_id)
         engine.set_pins_for_owner(result, owner_id, state == "on")
         return owner_response(request, result, owner)
 
     @app.post("/api/results/{result_id}/entries/{entry_id}/pin")
     def toggle_pin(request: Request, result_id: str, entry_id: str) -> Response:
-        result = get_result(result_id)
+        result = results.require(result_id)
         entry = engine.toggle_pin(result, entry_id)
-        return owner_response(request, result, get_owner(result, entry.owner_id))
+        return owner_response(request, result, require_owner(result, entry.owner_id))
 
     @app.delete("/api/results/{result_id}/entries/{entry_id}")
     def delete_entry(request: Request, result_id: str, entry_id: str) -> Response:
-        result = get_result(result_id)
-        owner_id = next((e.owner_id for e in result.entries if e.id == entry_id), None)
-        engine.delete_entry(result, entry_id)
-        return owner_response(request, result, get_owner(result, owner_id))
+        result = results.require(result_id)
+        entry = result.entry(entry_id)
+        engine.delete_entry(result, entry_id)  # 404 via UnknownIdError if entry is None
+        return owner_response(request, result, require_owner(result, entry.owner_id))
 
     # --- markdown ---
 
     @app.get("/api/results/{result_id}/markdown")
     def markdown(request: Request, result_id: str, format: Format = "full") -> Response:
-        text = render(get_result(result_id), format)
+        text = render(results.require(result_id), format)
         if is_htmx(request):
             return HTMLResponse(escape(text))
         return PlainTextResponse(text, media_type="text/markdown; charset=utf-8")
 
     @app.get("/api/results/{result_id}/markdown/download")
     def download(result_id: str, format: Format = "full") -> Response:
-        result = get_result(result_id)
+        result = results.require(result_id)
         suffix = "-compact" if format == "compact" else ""
         filename = f"{result.encounter_id}-loot{suffix}.md"
         return Response(

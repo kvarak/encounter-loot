@@ -1,8 +1,25 @@
 {% set base = "/api/results/" ~ result.id %}
-{% set entries = ordered_entries(result, owner) %}
+{% set owner_url = base ~ "/owners/" ~ q(owner.id) %}
+{% set entries = result.entries_for(owner.id) %}
 {% set all_pinned = entries and entries|selectattr("pinned")|list|length == entries|length %}
-<section class="owner {{ owner.kind }}{% if all_pinned %} all-pinned{% endif %}" id="owner-{{ dom_id(owner.id) }}">
-  <h3>{{ owner.label }}{% if all_pinned %} <span class="badge">all pinned</span>{% endif %}</h3>
+{# Buttons inherit hx-target/hx-swap: each action replaces this owner's section only. #}
+<section class="owner {{ owner.kind }}{% if all_pinned %} all-pinned{% endif %}" id="owner-{{ dom_id(owner.id) }}"
+         hx-target="this" hx-swap="outerHTML">
+  <header class="owner-head">
+    <h3>{{ owner.label }}{% if all_pinned %} <span class="badge">all pinned</span>{% endif %}</h3>
+    <div class="actions">
+      <button class="icon" hx-post="{{ owner_url }}/reroll" title="Reroll unpinned"
+              aria-label="Reroll unpinned for {{ owner.label }}">↻</button>
+      <button class="icon" hx-post="{{ owner_url }}/pin?state=on" title="Pin all"
+              aria-label="Pin all for {{ owner.label }}">★</button>
+      <button class="icon" hx-post="{{ owner_url }}/pin?state=off" title="Unpin all"
+              aria-label="Unpin all for {{ owner.label }}">☆</button>
+      {% if result.group_size(owner) > 1 %}
+      <button class="icon group" hx-post="{{ base }}/groups/{{ q(owner.source_id) }}/reroll" hx-target="#owners"
+              hx-swap="innerHTML" title="Reroll group" aria-label="Reroll group {{ owner.source_id }}">↻ all</button>
+      {% endif %}
+    </div>
+  </header>
 
   {% if result.warnings.get(owner.id) %}
   <ul class="owner-warnings">
@@ -13,32 +30,17 @@
   <ul class="entries">
     {% for e in entries %}
     <li class="entry{% if e.pinned %} pinned{% endif %}">
-      <button class="pin" aria-pressed="{{ 'true' if e.pinned else 'false' }}"
-              aria-label="{{ 'Unpin' if e.pinned else 'Pin' }} {{ e.text }}"
-              hx-post="{{ base }}/entries/{{ q(e.id) }}/pin" hx-target="closest section" hx-swap="outerHTML">
-        {{ "Unpin" if e.pinned else "Pin" }}</button>
+      <button class="icon pin" aria-pressed="{{ 'true' if e.pinned else 'false' }}"
+              title="{{ 'Unpin' if e.pinned else 'Pin' }}" aria-label="{{ 'Unpin' if e.pinned else 'Pin' }} {{ e.text }}"
+              hx-post="{{ base }}/entries/{{ q(e.id) }}/pin">{{ "★" if e.pinned else "☆" }}</button>
       <span class="text">{{ e.text }}</span>
-      {% if e.pinned %}<span class="badge pinned-badge">pinned</span>{% endif %}
       {% if e.usability == "usable" %}<span class="tag usable">usable</span>{% endif %}
-      {% if e.usability == "plot_item" %}<span class="tag plot">plot item</span>{% endif %}
-      <button class="delete" title="Delete this entry" aria-label="Delete {{ e.text }}"
-              hx-delete="{{ base }}/entries/{{ q(e.id) }}" hx-target="closest section" hx-swap="outerHTML">Delete</button>
+      {% if e.usability == "plot_item" %}<span class="tag plot">plot</span>{% endif %}
+      <button class="icon delete" title="Delete" aria-label="Delete {{ e.text }}"
+              hx-delete="{{ base }}/entries/{{ q(e.id) }}">✕</button>
     </li>
     {% else %}
     <li class="entry empty">Nothing of note</li>
     {% endfor %}
   </ul>
-
-  <div class="actions">
-    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/reroll" hx-target="closest section" hx-swap="outerHTML"
-            aria-label="Reroll unpinned for {{ owner.label }}">Reroll unpinned</button>
-    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/pin?state=on" hx-target="closest section" hx-swap="outerHTML"
-            aria-label="Pin all for {{ owner.label }}">Pin all</button>
-    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/pin?state=off" hx-target="closest section" hx-swap="outerHTML"
-            aria-label="Unpin all for {{ owner.label }}">Unpin all</button>
-    {% if group_size(result, owner) > 1 %}
-    <button hx-post="{{ base }}/groups/{{ q(owner.source_id) }}/reroll" hx-target="#owners"
-            aria-label="Reroll group {{ owner.source_id }}">Reroll group</button>
-    {% endif %}
-  </div>
 </section>

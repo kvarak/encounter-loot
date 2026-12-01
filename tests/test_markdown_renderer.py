@@ -105,21 +105,13 @@ def test_owner_order_follows_result_owners_not_entry_order():
     assert render_compact(result) == COMPACT
 
 
-def test_pinned_entries_come_first_keeping_relative_order():
+def test_pinning_does_not_change_entry_order():
     result = spec_example()
     for e in result.entries_for("bandit_captain#1"):
         e.pinned = e.text in ("Shield", "Silver signet ring")
 
-    section = render_full(result).split("## Bandit Captain\n")[1].split("\n\n")[0]
-
-    assert section.splitlines() == [
-        "- Shield",
-        "- Silver signet ring [plot item]",
-        "- Longsword",
-        "- Potion of healing [usable]",
-        "- 23 gp",
-    ]
-    assert "**Bandit Captain:** Shield, Silver signet ring [plot item], Longsword," in render_compact(result)
+    assert render_full(result) == FULL
+    assert render_compact(result) == COMPACT
 
 
 def test_only_usable_and_plot_items_are_tagged():

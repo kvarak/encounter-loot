@@ -2,16 +2,14 @@
 {% block content %}
 <header class="page-header">
   <h1>Encounter Loot Prep</h1>
-  <p class="draft-indicator" title="Nothing is saved on the server or in the browser">
-    Unsaved working draft. Refreshing the page or restarting the app loses the current result and all pins.
-    Copy or download the Markdown to keep it.
+  <p class="draft-indicator" title="Nothing is saved on the server or in the browser. Copy or download the Markdown to keep it.">
+    Unsaved working draft: refreshing or restarting loses the current result and all pins.
   </p>
 </header>
 
 {% if catalog.errors %}
 <section class="issues errors">
-  <h2>Data errors ({{ catalog.errors|length }})</h2>
-  <p>Rolling loot is disabled until these are fixed.</p>
+  <strong>Data errors ({{ catalog.errors|length }})</strong> - rolling loot is disabled until these are fixed.
   <ul>{% for issue in catalog.errors %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
@@ -22,34 +20,39 @@
 </details>
 {% endif %}
 
-<form class="picker" method="get" action="/">
-  <label for="encounter">Encounter</label>
-  <select id="encounter" name="encounter" data-autosubmit>
-    <option value="">Choose an encounter</option>
-    {% for e in catalog.encounters.values() %}
-    <option value="{{ e.id }}" {% if selected and e.id == selected.id %}selected{% endif %}>{{ e.id }} - {{ e.name }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit">Load</button>
-</form>
+<div class="bar">
+  <form class="picker" method="get" action="/">
+    <label for="encounter">Encounter</label>
+    <select id="encounter" name="encounter" data-autosubmit>
+      <option value="">Choose an encounter</option>
+      {% for e in catalog.encounters.values() %}
+      <option value="{{ e.id }}" {% if selected and e.id == selected.id %}selected{% endif %}>{{ e.id }} - {{ e.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Load</button>
+  </form>
+
+  {% if selected %}
+  <div class="encounter">
+    <strong>{{ selected.name }}</strong>
+    <span class="meta">
+      level {{ selected.party_level }}{% if selected.terrain %}, {{ selected.terrain }}{% endif %}:
+      {% for g in selected.creature_groups %}{{ g.count }} x {{ g.label }}{{ ", " if not loop.last or selected.scene_caches }}{% endfor %}
+      {%- for c in selected.scene_caches %}{{ c.label }}{% if c.lock_dc %} (DC {{ c.lock_dc }}){% endif %}{{ ", " if not loop.last }}{% endfor %}
+    </span>
+    {% if selected.summary %}<span class="summary">{{ selected.summary }}</span>{% endif %}
+  </div>
+  {% endif %}
+</div>
 
 {% if requested and not selected %}
 <p class="banner error">Unknown encounter "{{ requested }}".</p>
 {% endif %}
 
 {% if selected %}
-<section class="encounter">
-  <h2>{{ selected.name }}</h2>
-  <p class="meta">Party level {{ selected.party_level }}{% if selected.terrain %} - {{ selected.terrain }}{% endif %}</p>
-  {% if selected.summary %}<p>{{ selected.summary }}</p>{% endif %}
-  <ul class="meta">
-    {% for g in selected.creature_groups %}<li>{{ g.count }} x {{ g.label }}</li>{% endfor %}
-    {% for c in selected.scene_caches %}<li>{{ c.label }}{% if c.lock_dc %} (lock DC {{ c.lock_dc }}){% endif %}</li>{% endfor %}
-  </ul>
-  <div id="result">
-    <button class="primary" hx-post="/api/encounters/{{ q(selected.id) }}/roll" hx-target="#result"
-            {% if catalog.errors %}disabled title="Fix the data errors first"{% endif %}>Roll loot</button>
-  </div>
-</section>
+<div id="result">
+  <button class="primary" hx-post="/api/encounters/{{ q(selected.id) }}/roll" hx-target="#result"
+          {% if catalog.errors %}disabled title="Fix the data errors first"{% endif %}>Roll loot</button>
+</div>
 {% endif %}
 {% endblock %}

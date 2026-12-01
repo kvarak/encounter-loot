@@ -5,7 +5,7 @@ import pytest
 
 from app.loaders import load_catalog
 from app.loot_engine import LootEngine, UnknownIdError
-from tests.conftest import DATA
+from tests.conftest import DATA, replace
 
 OWNER_IDS = ["bandits#1", "bandits#2", "bandits#3", "bandits#4", "bandit_captain#1", "toll_chest"]
 
@@ -13,11 +13,6 @@ OWNER_IDS = ["bandits#1", "bandits#2", "bandits#3", "bandits#4", "bandit_captain
 def engine(catalog=None, seed=1):
     return LootEngine(catalog or load_catalog(DATA), random.Random(seed))
 
-
-def replace(path, old, new):
-    text = path.read_text()
-    assert old in text, f"{old!r} not in {path}"
-    path.write_text(text.replace(old, new, 1))
 
 
 def write_table(data_dir, table_id, rolls, entries):
@@ -289,15 +284,35 @@ def test_reroll_replaces_unpinned_entries():
     assert after and not before & after
 
 
-def test_reroll_keeps_pinned_entries_first_and_owner_order():
+def test_pinning_never_reorders_entries():
     loot = engine()
     result = loot.roll_encounter("bandit_roadblock")
-    armor = next(e for e in result.entries_for("bandits#3") if e.slot == "armor")
+    before = [e.id for e in result.entries]
+
+    for entry in result.entries[::3]:
+        loot.toggle_pin(result, entry.id)
+
+    assert [e.id for e in result.entries] == before
+
+
+def test_reroll_keeps_natural_order_and_owner_order(data_dir):
+    write_table(data_dir, "ring_and_coins", 3, [SIGNET, COINS])
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'loot_table = "bandit_leader"', 'loot_table = "ring_and_coins"')
+    loot = engine(load_catalog(data_dir))
+    result = loot.roll_encounter("bandit_roadblock")
+    captain = result.entries_for("bandit_captain#1")
+    armor = next(e for e in captain if e.slot == "armor")
+    loot_entry = next(e for e in captain if e.source == "loot")
     loot.toggle_pin(result, armor.id)
+    loot.toggle_pin(result, loot_entry.id)
 
-    loot.reroll_owner(result, "bandits#3")
+    loot.reroll_owner(result, "bandit_captain#1")
 
-    assert result.entries_for("bandits#3")[0] is armor
+    captain = result.entries_for("bandit_captain#1")
+    # Pinned armor stays in the armor position, after the fresh weapon; pinned loot stays among the loot.
+    assert [e.slot for e in captain[:4]] == ["weapon", "armor", "shield", "purse"]
+    assert captain[1] is armor
+    assert captain[4] is loot_entry and all(e.source == "loot" for e in captain[4:])
     assert [e.owner_id for e in result.entries] == sorted((e.owner_id for e in result.entries), key=OWNER_IDS.index)
 
 

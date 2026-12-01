@@ -60,7 +60,7 @@ def test_full_workflow(rolled: Page, base_url, tmp_path):
     others = {o: entry_ids(page, o) for o in ("#owner-bandits-1", "#owner-bandits-4", "#owner-toll_chest")}
     pinned_text = pin_first(page, CAPTAIN)
     pinned_id = page.locator(f"{CAPTAIN} li.entry.pinned .delete").get_attribute("hx-delete")
-    expect(page.locator(f"{CAPTAIN} .pinned-badge")).to_have_count(1)
+    expect(page.locator(f"{CAPTAIN} button.pin[aria-pressed=true]")).to_have_text("★")
     page.get_by_role("button", name="Reroll unpinned for Bandit Captain").click()
     expect(page.locator(f"{CAPTAIN} li.entry").first).to_have_class(re.compile("pinned"))
     assert page.locator(f"{CAPTAIN} li.entry.pinned .delete").get_attribute("hx-delete") == pinned_id
@@ -101,43 +101,32 @@ def test_full_workflow(rolled: Page, base_url, tmp_path):
     expect(page.locator(".draft-indicator")).to_contain_text("loses the current result and all pins")
 
 
-def test_confirmed_reroll_all_keeps_pinned_entry(rolled: Page):
+def test_reroll_all_keeps_pinned_entry_without_prompt(rolled: Page):
     page = rolled
     pinned_text = pin_first(page, "#owner-bandits-2")
     before = entry_ids(page, "#owner-bandits-1")
-    messages = []
-    page.once("dialog", lambda d: (messages.append(d.message), d.accept()))
+    dialogs = []
+    page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
 
     with page.expect_response(re.compile(r"/reroll$")):
         page.get_by_role("button", name="Reroll all unpinned").click()
 
-    assert messages == ["Reroll every unpinned entry in the encounter?"]
+    assert dialogs == []
     expect(page.locator("#owner-bandits-2 li.entry.pinned .text")).to_have_text(pinned_text)
     assert not set(before) & set(entry_ids(page, "#owner-bandits-1"))
 
 
-def test_dismissed_reroll_all_changes_nothing(rolled: Page):
-    page = rolled
-    before = entry_ids(page, "#owner-bandits-1")
-    page.once("dialog", lambda d: d.dismiss())
-
-    page.get_by_role("button", name="Reroll all unpinned").click()
-    page.wait_for_timeout(300)
-
-    assert entry_ids(page, "#owner-bandits-1") == before
-
-
-def test_confirmed_reset_draft_clears_pins(rolled: Page):
+def test_reset_draft_clears_pins_without_prompt(rolled: Page):
     page = rolled
     page.get_by_role("button", name="Pin all for Bandit Captain", exact=True).click()
     expect(page.locator(f"{CAPTAIN}.all-pinned")).to_have_count(1)
-    messages = []
-    page.once("dialog", lambda d: (messages.append(d.message), d.accept()))
+    dialogs = []
+    page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
 
     with page.expect_response(re.compile(r"/reset$")):
         page.get_by_role("button", name="Reset draft").click()
 
-    assert messages == ["Reset draft? This discards all pins and rolls everything fresh."]
+    assert dialogs == []
     expect(page.locator("li.entry.pinned")).to_have_count(0)
     expect(page.locator("section.owner")).to_have_count(6)
 
@@ -191,3 +180,29 @@ def test_narrow_layout_and_focus(rolled: Page):
         "els => els.map(e => (e.getAttribute('aria-label') || e.textContent).trim())"
     )
     assert names and all(names)
+
+
+def test_reroll_group_replaces_only_that_group(rolled: Page):
+    page = rolled
+    bandits = entry_ids(page, "#owner-bandits-3")
+    captain = entry_ids(page, CAPTAIN)
+
+    with page.expect_response(re.compile(r"/groups/bandits/reroll$")):
+        page.locator("#owner-bandits-1").get_by_role("button", name="Reroll group bandits").click()
+
+    expect(page.locator("section.owner")).to_have_count(6)
+    assert not set(bandits) & set(entry_ids(page, "#owner-bandits-3"))
+    assert entry_ids(page, CAPTAIN) == captain
+
+
+def test_pinning_does_not_move_entries(rolled: Page):
+    page = rolled
+    owner = "#owner-bandit_captain-1"
+    before = page.locator(f"{owner} li.entry .text").all_inner_texts()
+
+    page.locator(f"{owner} li.entry").nth(3).locator("button.pin").click()
+    expect(page.locator(f"{owner} li.entry").nth(3)).to_have_class(re.compile("pinned"))
+    page.locator(f"{owner} li.entry").last.locator("button.pin").click()
+    expect(page.locator(f"{owner} li.entry").last).to_have_class(re.compile("pinned"))
+
+    assert page.locator(f"{owner} li.entry .text").all_inner_texts() == before

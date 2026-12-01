@@ -165,8 +165,17 @@ class LootResult:
     def owner(self, owner_id: str) -> Owner | None:
         return next((o for o in self.owners if o.id == owner_id), None)
 
+    def entry(self, entry_id: str) -> GeneratedEntry | None:
+        return next((e for e in self.entries if e.id == entry_id), None)
+
     def entries_for(self, owner_id: str) -> list[GeneratedEntry]:
         return [e for e in self.entries if e.owner_id == owner_id]
+
+    def group_size(self, owner: Owner) -> int:
+        """Number of creature instances in the owner's group (0 for caches)."""
+        if owner.kind != "creature":
+            return 0
+        return sum(o.kind == "creature" and o.source_id == owner.source_id for o in self.owners)
 
 
 @dataclass

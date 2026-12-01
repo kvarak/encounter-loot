@@ -3,18 +3,13 @@ from pathlib import Path
 import pytest
 
 from app.loaders import load_catalog
-from tests.conftest import DATA
+from tests.conftest import DATA, replace
 
 
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
 
-
-def replace(path: Path, old: str, new: str) -> None:
-    text = path.read_text()
-    assert old in text, f"{old!r} not in {path}"
-    path.write_text(text.replace(old, new, 1))
 
 
 def messages(catalog, level="error"):

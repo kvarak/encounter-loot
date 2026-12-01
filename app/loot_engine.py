@@ -17,6 +17,7 @@ from app.models import (
     Item,
     LootResult,
     LootTable,
+    LootTableEntry,
     Owner,
     SceneCache,
     Usability,
@@ -24,6 +25,13 @@ from app.models import (
 from app.validation import can_use, compatibility_warnings
 
 GP_PER_COIN = {"cp": 0.01, "sp": 0.1, "ep": 0.5, "gp": 1.0, "pp": 10.0}
+# Natural order within an owner: equipment slots in this order, then loot (slot None).
+SLOT_ORDER = {"weapon": 0, "armor": 1, "shield": 2, "ammunition": 3, "purse": 4}
+
+
+def natural_order(entries: list[GeneratedEntry]) -> list[GeneratedEntry]:
+    """Sort by slot, keeping the existing order within a slot (pinned entries never jump)."""
+    return sorted(entries, key=lambda e: SLOT_ORDER.get(e.slot, len(SLOT_ORDER)))
 
 
 class UnknownIdError(LookupError):
@@ -124,7 +132,7 @@ class LootEngine:
         return owner
 
     def _entry(self, result: LootResult, entry_id: str) -> GeneratedEntry:
-        entry = next((e for e in result.entries if e.id == entry_id), None)
+        entry = result.entry(entry_id)
         if entry is None:
             raise UnknownIdError(f"unknown entry '{entry_id}'")
         return entry
@@ -149,8 +157,7 @@ class LootEngine:
             if owner.id not in targets or (current and len(kept) == len(current)):
                 rebuilt.extend(current)
                 continue
-            rebuilt.extend(kept)
-            rebuilt.extend(self._generate(result, owner, kept))
+            rebuilt.extend(natural_order(kept + self._generate(result, owner, kept)))
         result.entries = rebuilt
         for owner in owners:
             self._refresh_warnings(result, owner)
@@ -270,44 +277,47 @@ class LootEngine:
         )
 
     def _roll_table(self, result: LootResult, owner: Owner, table: LootTable, source: str) -> list[GeneratedEntry]:
-        entries = []
         # Each pick is independent; a "none" result uses up its pick.
-        for _ in range(resolve_quantity(table.rolls, self.rng)):
-            entry = weighted_choice(table.entries, self.rng)
-            match entry.type:
-                case "coins":
-                    dice, denomination = parse_amount(entry.amount)
-                    amount = roll_dice(dice, self.rng)
-                    if amount > 0:
-                        entries.append(self._new_entry(
-                            result, owner, source=source, text=f"{amount} {denomination}",
-                            usability=self._usability(result, owner, None, entry.tags),
-                            value_gp=round(amount * GP_PER_COIN[denomination], 2), tags=["coins", *entry.tags],
-                        ))
-                case "item":
-                    quantity = resolve_quantity(entry.quantity, self.rng)
-                    if quantity > 0:
-                        item = self.catalog.items[entry.item_id]
-                        entries.append(self._item_entry(result, owner, item, quantity, source, entry.tags))
-                case "magic_item":
-                    pool = sorted(
-                        (i for i in self.catalog.items.values() if i.category == "magic_item" and i.rarity == entry.rarity),
-                        key=lambda i: i.id,
-                    )
-                    if pool:
-                        entries.append(self._item_entry(result, owner, self.rng.choice(pool), 1, source, entry.tags))
-                case "gems":
-                    count = resolve_quantity(entry.count, self.rng)
-                    if count > 0:
-                        entries.append(self._new_entry(
-                            result, owner, source=source, text=gems_text(count, entry.value_each_gp),
-                            usability=self._usability(result, owner, None, entry.tags),
-                            value_gp=round(count * entry.value_each_gp, 2), tags=["gems", *entry.tags],
-                            quantity=count,
-                        ))
-                case "none":
-                    pass
-        return entries
+        picks = (weighted_choice(table.entries, self.rng) for _ in range(resolve_quantity(table.rolls, self.rng)))
+        return [entry for pick in picks if (entry := self._pick(result, owner, pick, source))]
+
+    def _pick(self, result: LootResult, owner: Owner, pick: LootTableEntry, source: str) -> GeneratedEntry | None:
+        """One loot-table result as an entry, or None for "none", zero rolls or an empty pool."""
+        match pick.type:
+            case "coins":
+                dice, denomination = parse_amount(pick.amount)
+                amount = roll_dice(dice, self.rng)
+                if amount <= 0:
+                    return None
+                return self._new_entry(
+                    result, owner, source=source, text=f"{amount} {denomination}",
+                    usability=self._usability(result, owner, None, pick.tags),
+                    value_gp=round(amount * GP_PER_COIN[denomination], 2), tags=["coins", *pick.tags],
+                )
+            case "item":
+                quantity = resolve_quantity(pick.quantity, self.rng)
+                if quantity <= 0:
+                    return None
+                return self._item_entry(result, owner, self.catalog.items[pick.item_id], quantity, source, pick.tags)
+            case "magic_item":
+                pool = self._magic_pool(pick.rarity)
+                if not pool:
+                    return None
+                return self._item_entry(result, owner, self.rng.choice(pool), 1, source, pick.tags)
+            case "gems":
+                count = resolve_quantity(pick.count, self.rng)
+                if count <= 0:
+                    return None
+                return self._new_entry(
+                    result, owner, source=source, text=gems_text(count, pick.value_each_gp),
+                    usability=self._usability(result, owner, None, pick.tags),
+                    value_gp=round(count * pick.value_each_gp, 2), tags=["gems", *pick.tags], quantity=count,
+                )
+        return None
+
+    def _magic_pool(self, rarity: str | None) -> list[Item]:
+        items = (i for i in self.catalog.items.values() if i.category == "magic_item" and i.rarity == rarity)
+        return sorted(items, key=lambda i: i.id)
 
     # --- warnings ---
 

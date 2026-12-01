@@ -12,3 +12,10 @@ def data_dir(tmp_path):
     target = tmp_path / "data"
     shutil.copytree(DATA, target)
     return target
+
+
+def replace(path: Path, old: str, new: str) -> None:
+    """Replace the first occurrence of `old` in a data file; fail loudly if it is missing."""
+    text = path.read_text()
+    assert old in text, f"{old!r} not in {path}"
+    path.write_text(text.replace(old, new, 1))

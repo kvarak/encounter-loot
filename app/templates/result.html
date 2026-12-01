@@ -1,21 +1,19 @@
 {% set base = "/api/results/" ~ result.id %}
-<div class="toolbar">
-  <button hx-post="{{ base }}/reroll" hx-target="#owners"
-          hx-confirm="Reroll every unpinned entry in the encounter?">Reroll all unpinned</button>
-  <button hx-post="{{ base }}/reset" hx-target="#owners"
-          hx-confirm="Reset draft? This discards all pins and rolls everything fresh.">Reset draft</button>
-</div>
-
 <div class="layout">
-  <div id="owners" class="owners">{% include "owners.html" %}</div>
+  <div class="owners-panel">
+    <div class="toolbar">
+      <button hx-post="{{ base }}/reroll" hx-target="#owners">↻ Reroll all unpinned</button>
+      <button hx-post="{{ base }}/reset" hx-target="#owners">Reset draft</button>
+    </div>
+    <div id="owners" class="owners">{% include "owners.html" %}</div>
+  </div>
 
   <section class="markdown" data-result-id="{{ result.id }}">
     <div class="md-toolbar">
-      <fieldset id="md-format">
-        <legend>Markdown</legend>
+      <div id="md-format" class="segmented" role="radiogroup" aria-label="Markdown format">
         <label><input type="radio" name="format" value="full" checked> Full</label>
         <label><input type="radio" name="format" value="compact"> Compact</label>
-      </fieldset>
+      </div>
       <button type="button" id="copy-md">Copy Markdown</button>
       <a id="download-md" class="button" href="{{ base }}/markdown/download?format=full" download>Download .md</a>
       <span id="copy-feedback" aria-live="polite"></span>

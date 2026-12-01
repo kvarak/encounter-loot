@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.conftest import DATA
+from tests.conftest import DATA, replace
 
 HX = {"HX-Request": "true"}
 CAPTAIN = quote("bandit_captain#1", safe="")
@@ -134,7 +134,8 @@ def test_acceptance_pinned_plot_item_survives_reroll(client):
     client.post(f"/api/results/{rid}/entries/{ring['id']}/pin")
     captain = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll").json()["entries"]
 
-    assert captain[0]["id"] == ring["id"] and captain[0]["pinned"]
+    assert ring["id"] in {e["id"] for e in captain if e["pinned"]}
+    assert all(e["source"] == "equipment" for e in captain[:3])  # natural order: equipment before loot
     assert [e["item_id"] for e in captain].count("silver_signet_ring") == 1
     assert {o: owner_snapshot(client, rid, o) for o in others} == others
 
@@ -220,8 +221,7 @@ def test_markdown_download_headers(client, result):
 
 
 def test_markdown_excludes_warnings(data_dir):
-    path = data_dir / "encounters/bandit_roadblock.toml"
-    path.write_text(path.read_text().replace('creature_id = "bandit_captain"', 'creature_id = "wolf"'))
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'creature_id = "bandit_captain"', 'creature_id = "wolf"')
     client = TestClient(create_app(data_dir))
     rid = client.post("/api/encounters/bandit_roadblock/roll").json()["id"]
 
@@ -262,8 +262,7 @@ def test_htmx_roll_returns_result_fragment(client):
     assert html.count('class="owner ') == 6
     assert 'id="owner-bandit_captain-1"' in html
     assert f"/owners/{CAPTAIN}/reroll" in html
-    assert 'hx-confirm="Reroll every unpinned entry' in html
-    assert 'hx-confirm="Reset draft?' in html
+    assert "hx-confirm" not in html  # no "are you sure?" prompts
     assert "Reroll group" in html
 
 
@@ -290,7 +289,8 @@ def test_htmx_pinned_entries_are_marked(client, result):
 
     assert 'class="entry pinned"' in html
     assert "all pinned" in html
-    assert ">\n        Unpin</button>" in html
+    assert 'aria-pressed="true"' in html and 'aria-pressed="false"' not in html
+    assert ">★</button>" in html
 
 
 def test_htmx_markdown_is_escaped_html(client, result):
@@ -309,8 +309,7 @@ def test_static_files_are_served(client):
 
 
 def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
-    items = data_dir / "items/weapons_armor.csv"
-    items.write_text(items.read_text().replace('"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged'))
+    replace(data_dir / "items/weapons_armor.csv", '"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged')
     (data_dir / "loot_tables/broken.toml").write_text("[table\n")
     client = TestClient(create_app(data_dir))
 
@@ -320,14 +319,13 @@ def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
     warnings = page.split("Data warnings")[1].split("</details>")[0]
     assert "malformed TOML" in errors and "giant" not in errors
     assert "giant" in warnings and "malformed" not in warnings
-    assert "Rolling loot is disabled" in page
+    assert "rolling loot is disabled" in page
     assert "disabled" in page.split("Roll loot")[0].rsplit("<button", 1)[1]
     assert client.post("/api/encounters/bandit_roadblock/roll").status_code == 409
 
 
 def test_warnings_only_do_not_block_rolling(data_dir):
-    items = data_dir / "items/weapons_armor.csv"
-    items.write_text(items.read_text().replace('"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged'))
+    replace(data_dir / "items/weapons_armor.csv", '"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged')
     client = TestClient(create_app(data_dir))
 
     assert "Data errors" not in client.get("/").text
@@ -335,8 +333,7 @@ def test_warnings_only_do_not_block_rolling(data_dir):
 
 
 def test_data_dir_env_is_respected(data_dir, monkeypatch):
-    path = data_dir / "encounters/bandit_roadblock.toml"
-    path.write_text(path.read_text().replace('name = "Bandit Roadblock"', 'name = "From DATA_DIR"'))
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'name = "Bandit Roadblock"', 'name = "From DATA_DIR"')
     monkeypatch.setenv("DATA_DIR", str(data_dir))
 
     client = TestClient(create_app())
@@ -398,10 +395,11 @@ def test_unexpected_errors_hide_internal_details(monkeypatch):
     assert "secret" not in response.text and "Traceback" not in response.text
 
 
-def test_buttons_have_accessible_names_and_pinned_badge(client, result):
+def test_buttons_have_accessible_names_and_pinned_state(client, result):
     rid = result["id"]
     html = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on", headers=HX).text
 
     assert 'aria-label="Unpin Longsword"' in html
     assert 'aria-label="Reroll unpinned for Bandit Captain"' in html
-    assert '<span class="badge pinned-badge">pinned</span>' in html
+    # Pinned state is shown by shape (filled star), border class and aria-pressed, not colour alone.
+    assert 'title="Unpin"' in html and ">★</button>" in html
