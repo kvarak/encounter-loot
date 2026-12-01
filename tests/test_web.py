@@ -1,0 +1,344 @@
+import dataclasses
+from urllib.parse import quote
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from tests.conftest import DATA
+
+HX = {"HX-Request": "true"}
+CAPTAIN = quote("bandit_captain#1", safe="")
+
+
+@pytest.fixture
+def client():
+    return TestClient(create_app(DATA))
+
+
+@pytest.fixture
+def result(client):
+    response = client.post("/api/encounters/bandit_roadblock/roll")
+    assert response.status_code == 201
+    return response.json()
+
+
+def entries(client, result_id, owner_id):
+    """Current entries for one owner, read from the in-memory store without changing anything."""
+    result = client.app.state.results[result_id]
+    return [dataclasses.asdict(e) for e in result.entries_for(owner_id)]
+
+
+def owner_snapshot(client, result_id, owner_id):
+    return [(e["id"], e["text"], e["pinned"]) for e in entries(client, result_id, owner_id)]
+
+
+def test_health(client):
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_list_and_get_encounters(client):
+    assert client.get("/api/encounters").json() == [{"id": "bandit_roadblock", "name": "Bandit Roadblock"}]
+
+    encounter = client.get("/api/encounters/bandit_roadblock").json()
+    assert encounter["party_level"] == 3
+    assert [g["id"] for g in encounter["creature_groups"]] == ["bandits", "bandit_captain"]
+
+
+def test_roll_encounter(client, result):
+    assert result["encounter_id"] == "bandit_roadblock"
+    assert [o["id"] for o in result["owners"]] == [
+        "bandits#1", "bandits#2", "bandits#3", "bandits#4", "bandit_captain#1", "toll_chest",
+    ]
+    assert result["id"] in client.app.state.results
+
+
+def test_each_roll_gets_a_unique_result_id(client, result):
+    other = client.post("/api/encounters/bandit_roadblock/roll").json()
+
+    assert other["id"] != result["id"]
+
+
+@pytest.mark.parametrize(
+    ("method", "url"),
+    [
+        ("get", "/api/encounters/nope"),
+        ("post", "/api/encounters/nope/roll"),
+        ("post", "/api/results/nope/reroll"),
+        ("post", "/api/results/nope/reset"),
+        ("get", "/api/results/nope/markdown"),
+        ("get", "/api/results/nope/markdown/download"),
+        ("post", "/api/results/{rid}/owners/nope%231/reroll"),
+        ("post", "/api/results/{rid}/owners/nope/pin?state=on"),
+        ("post", "/api/results/{rid}/groups/nope/reroll"),
+        ("post", "/api/results/{rid}/entries/e9999/pin"),
+        ("delete", "/api/results/{rid}/entries/e9999"),
+    ],
+)
+def test_unknown_ids_return_404(client, result, method, url):
+    response = getattr(client, method)(url.format(rid=result["id"]))
+
+    assert response.status_code == 404
+    assert "unknown" in response.json()["detail"]
+
+
+def test_invalid_pin_state_and_format_are_rejected(client, result):
+    assert client.post(f"/api/results/{result['id']}/owners/{CAPTAIN}/pin?state=maybe").status_code == 422
+    assert client.get(f"/api/results/{result['id']}/markdown?format=html").status_code == 422
+
+
+def test_pin_entry_toggles(client, result):
+    entry = result["entries"][0]
+    url = f"/api/results/{result['id']}/entries/{entry['id']}/pin"
+
+    first = client.post(url)
+    assert first.headers["HX-Trigger"] == "result-changed"
+    assert next(e for e in first.json()["entries"] if e["id"] == entry["id"])["pinned"] is True
+    second = client.post(url).json()
+    assert next(e for e in second["entries"] if e["id"] == entry["id"])["pinned"] is False
+
+
+def test_pin_all_and_unpin_all_for_owner(client, result):
+    base = f"/api/results/{result['id']}/owners/{CAPTAIN}/pin"
+
+    pinned = client.post(f"{base}?state=on").json()
+    assert pinned["entries"] and all(e["pinned"] for e in pinned["entries"])
+    unpinned = client.post(f"{base}?state=off").json()
+    assert not any(e["pinned"] for e in unpinned["entries"])
+
+
+def test_reroll_owner_only_changes_that_owner(client, result):
+    rid = result["id"]
+    others = {o["id"]: owner_snapshot(client, rid, o["id"]) for o in result["owners"] if o["id"] != "bandit_captain#1"}
+    before = {e["id"] for e in entries(client, rid, "bandit_captain#1")}
+
+    response = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll")
+
+    assert response.status_code == 200
+    assert not before & {e["id"] for e in response.json()["entries"]}
+    assert {o: owner_snapshot(client, rid, o) for o in others} == others
+
+
+def test_acceptance_pinned_plot_item_survives_reroll(client):
+    # Roll until the captain carries the signet ring (seeded engines are tested in M3).
+    for _ in range(200):
+        result = client.post("/api/encounters/bandit_roadblock/roll").json()
+        ring = next((e for e in result["entries"] if e["owner_id"] == "bandit_captain#1" and e["item_id"] == "silver_signet_ring"), None)
+        if ring:
+            break
+    else:
+        pytest.fail("captain never rolled the signet ring")
+    rid = result["id"]
+    others = {o["id"]: owner_snapshot(client, rid, o["id"]) for o in result["owners"] if o["id"] != "bandit_captain#1"}
+
+    client.post(f"/api/results/{rid}/entries/{ring['id']}/pin")
+    captain = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll").json()["entries"]
+
+    assert captain[0]["id"] == ring["id"] and captain[0]["pinned"]
+    assert [e["item_id"] for e in captain].count("silver_signet_ring") == 1
+    assert {o: owner_snapshot(client, rid, o) for o in others} == others
+
+
+def test_reroll_group(client, result):
+    rid = result["id"]
+    captain = owner_snapshot(client, rid, "bandit_captain#1")
+    bandit_ids = {e["id"] for e in result["entries"] if e["owner_id"].startswith("bandits#")}
+
+    after = client.post(f"/api/results/{rid}/groups/bandits/reroll").json()
+
+    assert not bandit_ids & {e["id"] for e in after["entries"] if e["owner_id"].startswith("bandits#")}
+    assert owner_snapshot(client, rid, "bandit_captain#1") == captain
+
+
+def test_reroll_all_unpinned_keeps_pins_and_order(client, result):
+    rid = result["id"]
+    pinned = result["entries"][0]
+    client.post(f"/api/results/{rid}/entries/{pinned['id']}/pin")
+
+    after = client.post(f"/api/results/{rid}/reroll").json()
+
+    assert pinned["id"] in {e["id"] for e in after["entries"] if e["pinned"]}
+    assert [o["id"] for o in after["owners"]] == [o["id"] for o in result["owners"]]
+
+
+def test_fully_pinned_owner_remains_unchanged(client, result):
+    rid = result["id"]
+    client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on")
+    finished = owner_snapshot(client, rid, "bandit_captain#1")
+
+    client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll")
+    client.post(f"/api/results/{rid}/groups/bandit_captain/reroll")
+    client.post(f"/api/results/{rid}/reroll")
+
+    assert owner_snapshot(client, rid, "bandit_captain#1") == finished
+
+
+def test_reset_draft_clears_pins_and_keeps_result_id(client, result):
+    rid = result["id"]
+    client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on")
+
+    after = client.post(f"/api/results/{rid}/reset").json()
+
+    assert after["id"] == rid
+    assert not any(e["pinned"] for e in after["entries"])
+
+
+def test_delete_entry_including_pinned(client, result):
+    rid = result["id"]
+    entry = result["entries"][0]
+    client.post(f"/api/results/{rid}/entries/{entry['id']}/pin")
+
+    response = client.delete(f"/api/results/{rid}/entries/{entry['id']}")
+
+    assert response.status_code == 200
+    assert entry["id"] not in {e["id"] for e in response.json()["entries"]}
+    assert client.delete(f"/api/results/{rid}/entries/{entry['id']}").status_code == 404
+
+
+def test_full_and_compact_markdown(client, result):
+    rid = result["id"]
+    full = client.get(f"/api/results/{rid}/markdown")
+    compact = client.get(f"/api/results/{rid}/markdown?format=compact")
+
+    assert full.headers["content-type"].startswith("text/markdown")
+    assert full.text.startswith("# Bandit Roadblock - Loot Prep\n\n## Bandit 1\n- ")
+    assert compact.text.startswith("**Bandit 1:** ")
+    assert "\n\n**Bandit Captain:** " in compact.text
+    assert client.get(f"/api/results/{rid}/markdown?format=full").text == full.text
+
+
+def test_markdown_download_headers(client, result):
+    rid = result["id"]
+    full = client.get(f"/api/results/{rid}/markdown/download")
+    compact = client.get(f"/api/results/{rid}/markdown/download?format=compact")
+
+    assert full.headers["content-disposition"] == 'attachment; filename="bandit_roadblock-loot.md"'
+    assert compact.headers["content-disposition"] == 'attachment; filename="bandit_roadblock-loot-compact.md"'
+    assert full.headers["content-type"].startswith("text/markdown")
+    assert full.text == client.get(f"/api/results/{rid}/markdown").text
+    assert compact.text == client.get(f"/api/results/{rid}/markdown?format=compact").text
+
+
+def test_markdown_excludes_warnings(data_dir):
+    path = data_dir / "encounters/bandit_roadblock.toml"
+    path.write_text(path.read_text().replace('creature_id = "bandit_captain"', 'creature_id = "wolf"'))
+    client = TestClient(create_app(data_dir))
+    rid = client.post("/api/encounters/bandit_roadblock/roll").json()["id"]
+
+    page = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll", headers=HX).text
+    markdown = client.get(f"/api/results/{rid}/markdown").text
+
+    assert "not in usable_by" in page
+    assert "usable_by" not in markdown and "warning" not in markdown.lower()
+
+
+# --- HTML and HTMX fragments ---
+
+
+def test_index_lists_encounters_and_draft_warning(client):
+    page = client.get("/").text
+
+    assert '<option value="bandit_roadblock"' in page
+    assert "Unsaved working draft" in page
+    assert "/static/htmx.min.js" in page
+    assert "Roll loot" not in page
+
+
+def test_selecting_encounter_shows_metadata_and_roll_button(client):
+    page = client.get("/?encounter=bandit_roadblock").text
+
+    assert "Bandits have blocked the road" in page
+    assert "4 x Bandit" in page
+    assert 'hx-post="/api/encounters/bandit_roadblock/roll"' in page
+    assert client.get("/?encounter=nope").status_code == 404
+
+
+def test_htmx_roll_returns_result_fragment(client):
+    response = client.post("/api/encounters/bandit_roadblock/roll", headers=HX)
+    html = response.text
+
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<html" not in html
+    assert html.count('class="owner ') == 6
+    assert 'id="owner-bandit_captain-1"' in html
+    assert f"/owners/{CAPTAIN}/reroll" in html
+    assert 'hx-confirm="Reroll every unpinned entry' in html
+    assert 'hx-confirm="Reset draft?' in html
+    assert "Reroll group" in html
+
+
+def test_htmx_owner_actions_return_only_that_owner(client, result):
+    rid = result["id"]
+
+    for response in (
+        client.post(f"/api/results/{rid}/owners/{CAPTAIN}/reroll", headers=HX),
+        client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on", headers=HX),
+    ):
+        assert response.text.count('class="owner ') == 1
+        assert 'id="owner-bandit_captain-1"' in response.text
+        assert response.headers["HX-Trigger"] == "result-changed"
+
+    entry = entries(client, rid, "bandit_captain#1")[0]
+    pinned = client.post(f"/api/results/{rid}/entries/{entry['id']}/pin", headers=HX)
+    assert pinned.text.count('class="owner ') == 1
+
+
+def test_htmx_pinned_entries_are_marked(client, result):
+    rid = result["id"]
+
+    html = client.post(f"/api/results/{rid}/owners/{CAPTAIN}/pin?state=on", headers=HX).text
+
+    assert 'class="entry pinned"' in html
+    assert "all pinned" in html
+    assert ">\n        Unpin</button>" in html
+
+
+def test_htmx_markdown_is_escaped_html(client, result):
+    response = client.get(f"/api/results/{result['id']}/markdown", headers=HX)
+
+    assert response.headers["content-type"].startswith("text/html")
+    assert response.text.startswith("# Bandit Roadblock - Loot Prep")
+
+
+def test_static_files_are_served(client):
+    assert client.get("/static/htmx.min.js").status_code == 200
+    assert "navigator.clipboard.writeText" in client.get("/static/app.js").text
+
+
+# --- validation and DATA_DIR ---
+
+
+def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
+    items = data_dir / "items/weapons_armor.csv"
+    items.write_text(items.read_text().replace('"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged'))
+    (data_dir / "loot_tables/broken.toml").write_text("[table\n")
+    client = TestClient(create_app(data_dir))
+
+    page = client.get("/?encounter=bandit_roadblock").text
+
+    errors = page.split("Data errors")[1].split("</section>")[0]
+    warnings = page.split("Data warnings")[1].split("</details>")[0]
+    assert "malformed TOML" in errors and "giant" not in errors
+    assert "giant" in warnings and "malformed" not in warnings
+    assert "Rolling loot is disabled" in page
+    assert "disabled" in page.split("Roll loot")[0].rsplit("<button", 1)[1]
+    assert client.post("/api/encounters/bandit_roadblock/roll").status_code == 409
+
+
+def test_warnings_only_do_not_block_rolling(data_dir):
+    items = data_dir / "items/weapons_armor.csv"
+    items.write_text(items.read_text().replace('"humanoid;fey","weapon;ranged', '"humanoid;giant","weapon;ranged'))
+    client = TestClient(create_app(data_dir))
+
+    assert "Data errors" not in client.get("/").text
+    assert client.post("/api/encounters/bandit_roadblock/roll").status_code == 201
+
+
+def test_data_dir_env_is_respected(data_dir, monkeypatch):
+    path = data_dir / "encounters/bandit_roadblock.toml"
+    path.write_text(path.read_text().replace('name = "Bandit Roadblock"', 'name = "From DATA_DIR"'))
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+
+    client = TestClient(create_app())
+
+    assert client.get("/api/encounters").json() == [{"id": "bandit_roadblock", "name": "From DATA_DIR"}]

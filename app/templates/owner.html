@@ -1,0 +1,38 @@
+{% set base = "/api/results/" ~ result.id %}
+{% set entries = ordered_entries(result, owner) %}
+{% set all_pinned = entries and entries|selectattr("pinned")|list|length == entries|length %}
+<section class="owner {{ owner.kind }}{% if all_pinned %} all-pinned{% endif %}" id="owner-{{ dom_id(owner.id) }}">
+  <h3>{{ owner.label }}{% if all_pinned %} <span class="badge">all pinned</span>{% endif %}</h3>
+
+  {% if result.warnings.get(owner.id) %}
+  <ul class="owner-warnings">
+    {% for w in result.warnings[owner.id] %}<li>{{ w }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <ul class="entries">
+    {% for e in entries %}
+    <li class="entry{% if e.pinned %} pinned{% endif %}">
+      <button class="pin" aria-pressed="{{ 'true' if e.pinned else 'false' }}"
+              hx-post="{{ base }}/entries/{{ q(e.id) }}/pin" hx-target="closest section" hx-swap="outerHTML">
+        {{ "Unpin" if e.pinned else "Pin" }}</button>
+      <span class="text">{{ e.text }}</span>
+      {% if e.usability == "usable" %}<span class="tag usable">usable</span>{% endif %}
+      {% if e.usability == "plot_item" %}<span class="tag plot">plot item</span>{% endif %}
+      <button class="delete" title="Delete this entry" aria-label="Delete {{ e.text }}"
+              hx-delete="{{ base }}/entries/{{ q(e.id) }}" hx-target="closest section" hx-swap="outerHTML">Delete</button>
+    </li>
+    {% else %}
+    <li class="entry empty">Nothing of note</li>
+    {% endfor %}
+  </ul>
+
+  <div class="actions">
+    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/reroll" hx-target="closest section" hx-swap="outerHTML">Reroll unpinned</button>
+    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/pin?state=on" hx-target="closest section" hx-swap="outerHTML">Pin all</button>
+    <button hx-post="{{ base }}/owners/{{ q(owner.id) }}/pin?state=off" hx-target="closest section" hx-swap="outerHTML">Unpin all</button>
+    {% if group_size(result, owner) > 1 %}
+    <button hx-post="{{ base }}/groups/{{ q(owner.source_id) }}/reroll" hx-target="#owners">Reroll group</button>
+    {% endif %}
+  </div>
+</section>

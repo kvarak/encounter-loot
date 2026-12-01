@@ -14,7 +14,7 @@ def _title(result: LootResult, encounter: Encounter | None) -> str:
     return encounter.name if encounter else result.encounter_name
 
 
-def _ordered_entries(result: LootResult, owner: Owner) -> list[GeneratedEntry]:
+def ordered_entries(result: LootResult, owner: Owner) -> list[GeneratedEntry]:
     entries = result.entries_for(owner.id)
     return [e for e in entries if e.pinned] + [e for e in entries if not e.pinned]
 
@@ -35,7 +35,7 @@ def _warnings_section(result: LootResult) -> list[str]:
 def render_full(result: LootResult, encounter: Encounter | None = None, include_warnings: bool = False) -> str:
     blocks = [f"# {_title(result, encounter)} - Loot Prep"]
     for owner in result.owners:
-        lines = [f"- {_line(e)}" for e in _ordered_entries(result, owner)] or [f"- {NOTHING}"]
+        lines = [f"- {_line(e)}" for e in ordered_entries(result, owner)] or [f"- {NOTHING}"]
         blocks.append("\n".join([f"## {owner.label}", *lines]))
     if include_warnings and (warnings := _warnings_section(result)):
         blocks.append("\n".join(warnings))
@@ -45,7 +45,7 @@ def render_full(result: LootResult, encounter: Encounter | None = None, include_
 def render_compact(result: LootResult, encounter: Encounter | None = None, include_warnings: bool = False) -> str:
     blocks = []
     for owner in result.owners:
-        items = ", ".join(_line(e) for e in _ordered_entries(result, owner)) or NOTHING
+        items = ", ".join(_line(e) for e in ordered_entries(result, owner)) or NOTHING
         blocks.append(f"**{owner.label}:** {items}")
     if include_warnings and (warnings := _warnings_section(result)):
         blocks.append("\n".join(warnings))
