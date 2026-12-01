@@ -1,0 +1,39 @@
+[table]
+id = "bandit_pocket"
+name = "Bandit pocket loot"
+rolls = 1
+
+[[entries]]
+id = "coins"
+weight = 40
+type = "coins"
+amount = "1d6 sp"
+
+[[entries]]
+id = "cheap_consumable"
+weight = 15
+type = "item"
+item_id = "potion_healing"
+quantity = 1
+tags = ["usable"]
+
+[[entries]]
+id = "rations"
+weight = 20
+type = "item"
+item_id = "rations_day"
+quantity = "1d4"
+tags = ["carried"]
+
+[[entries]]
+id = "gear"
+weight = 10
+type = "item"
+item_id = "torch"
+quantity = "1d3"
+tags = ["carried"]
+
+[[entries]]
+id = "nothing_extra"
+weight = 25
+type = "none"

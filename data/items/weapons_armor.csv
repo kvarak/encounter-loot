@@ -1,0 +1,9 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+dagger,Dagger,daggers,weapon,simple_melee,standard,2,1,false,true,"humanoid;monstrous_humanoid;fey","weapon;finesse;light;thrown","1d4 piercing"
+sling,Sling,slings,weapon,simple_ranged,standard,0.1,0,false,true,"humanoid;fey","weapon;ranged;ammunition","1d4 bludgeoning"
+scimitar,Scimitar,scimitars,weapon,martial_melee,standard,25,3,false,true,"humanoid;monstrous_humanoid","weapon;finesse;light","1d6 slashing"
+shortbow,Shortbow,shortbows,weapon,martial_ranged,standard,25,2,false,true,"humanoid;monstrous_humanoid","weapon;ranged;ammunition","1d6 piercing"
+longsword,Longsword,longswords,weapon,martial_melee,standard,15,3,false,true,"humanoid;monstrous_humanoid","weapon;versatile","1d8 slashing"
+leather_armor,Leather armor,,armor,light,standard,10,10,false,true,"humanoid;monstrous_humanoid","armor;light","AC 11 + Dex"
+studded_leather,Studded leather armor,,armor,light,standard,45,13,false,true,"humanoid;monstrous_humanoid","armor;light","AC 12 + Dex"
+shield,Shield,shields,armor,shield,standard,10,6,false,true,"humanoid;monstrous_humanoid","armor;shield","+2 AC"

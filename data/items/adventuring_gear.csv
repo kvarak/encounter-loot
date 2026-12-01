@@ -1,0 +1,5 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+torch,Torch,torches,gear,light_source,standard,0.01,1,false,false,"any","light",""
+rope_hemp,Hempen rope (50 feet),coils of hempen rope,gear,tool,standard,1,10,false,false,"any","utility",""
+tinderbox,Tinderbox,tinderboxes,gear,tool,standard,0.5,1,false,false,"any","utility",""
+manacles,Manacles,sets of manacles,gear,restraint,standard,2,6,false,false,"any","utility",""

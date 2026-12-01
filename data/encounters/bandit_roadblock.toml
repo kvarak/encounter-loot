@@ -1,0 +1,33 @@
+[encounter]
+id = "bandit_roadblock"
+name = "Bandit Roadblock"
+party_level = 3
+terrain = "forest"
+summary = "Bandits have blocked the road and demand a toll."
+
+[[creature_groups]]
+id = "bandits"
+label = "Bandit"
+creature_id = "bandit"
+count = 4
+role = "mooks"
+equipment_template = "bandit_basic"
+equipment_budget_gp = "1d6"
+loot_table = "bandit_pocket"
+
+[[creature_groups]]
+id = "bandit_captain"
+label = "Bandit Captain"
+creature_id = "bandit_captain"
+count = 1
+role = "leader"
+equipment_template = "bandit_captain"
+equipment_budget_gp = "2d10 + 5"
+loot_table = "bandit_leader"
+
+[[scene_caches]]
+id = "toll_chest"
+label = "Locked strongbox beside the road"
+loot_table = "bandit_strongbox"
+lock_dc = 13
+notes = "Contains the bandits' collected tolls."

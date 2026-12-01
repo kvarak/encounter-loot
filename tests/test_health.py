@@ -8,3 +8,11 @@ def test_health():
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_index_shows_example_data():
+    response = TestClient(app).get("/")
+
+    assert response.status_code == 200
+    assert "bandit_roadblock" in response.text
+    assert "Bandit strongbox" in response.text
