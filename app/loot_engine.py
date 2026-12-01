@@ -1,0 +1,326 @@
+"""Loot generation, pinning and rerolling.
+
+Pure Python: no web or rendering code. All randomness comes from the injected
+`random.Random`. The Catalog is trusted (the loaders already dropped invalid
+records), so lookups by id here do not need to handle missing data.
+"""
+
+import random
+import uuid
+
+from app.dice import parse_amount, resolve_quantity, roll_dice, weighted_choice
+from app.models import (
+    Catalog,
+    CreatureGroup,
+    Encounter,
+    GeneratedEntry,
+    Item,
+    LootResult,
+    LootTable,
+    Owner,
+    SceneCache,
+    Usability,
+)
+from app.validation import can_use, compatibility_warnings
+
+GP_PER_COIN = {"cp": 0.01, "sp": 0.1, "ep": 0.5, "gp": 1.0, "pp": 10.0}
+
+
+class UnknownIdError(LookupError):
+    """An encounter, owner, group or entry id that does not exist."""
+
+
+def item_text(item: Item, quantity: int) -> str:
+    if quantity == 1:
+        return item.name
+    if item.plural:
+        return f"{quantity} {item.plural}"
+    return f"{quantity} x {item.name}"
+
+
+def gems_text(count: int, value_each_gp: float) -> str:
+    noun = "gem" if count == 1 else "gems"
+    each = "" if count == 1 else " each"
+    return f"{count} {noun} worth {value_each_gp:g} gp{each}"
+
+
+class LootEngine:
+    def __init__(self, catalog: Catalog, rng: random.Random | None = None):
+        self.catalog = catalog
+        self.rng = rng or random.Random()
+
+    # --- public API ---
+
+    def roll_encounter(self, encounter_id: str, result_id: str | None = None) -> LootResult:
+        encounter = self.catalog.encounters.get(encounter_id)
+        if encounter is None:
+            raise UnknownIdError(f"unknown encounter '{encounter_id}'")
+
+        result = LootResult(
+            id=result_id or uuid.uuid4().hex,
+            encounter_id=encounter.id,
+            encounter_name=encounter.name,
+            owners=self._owners(encounter),
+        )
+        for owner in result.owners:
+            result.entries.extend(self._generate(result, owner, kept=[]))
+            self._refresh_warnings(result, owner)
+        return result
+
+    def reroll_owner(self, result: LootResult, owner_id: str) -> LootResult:
+        self._reroll(result, [self._owner(result, owner_id)])
+        return result
+
+    def reroll_group(self, result: LootResult, group_id: str) -> LootResult:
+        owners = [o for o in result.owners if o.kind == "creature" and o.source_id == group_id]
+        if not owners:
+            raise UnknownIdError(f"unknown creature group '{group_id}'")
+        self._reroll(result, owners)
+        return result
+
+    def reroll_all_unpinned(self, result: LootResult) -> LootResult:
+        self._reroll(result, result.owners)
+        return result
+
+    def reset_draft(self, result: LootResult) -> LootResult:
+        """Throw away all entries and pins and roll fresh, keeping the result id."""
+        return self.roll_encounter(result.encounter_id, result_id=result.id)
+
+    def toggle_pin(self, result: LootResult, entry_id: str) -> GeneratedEntry:
+        entry = self._entry(result, entry_id)
+        entry.pinned = not entry.pinned
+        return entry
+
+    def set_pins_for_owner(self, result: LootResult, owner_id: str, pinned: bool) -> LootResult:
+        self._owner(result, owner_id)
+        for entry in result.entries_for(owner_id):
+            entry.pinned = pinned
+        return result
+
+    def delete_entry(self, result: LootResult, entry_id: str) -> LootResult:
+        """Remove an entry immediately, even if it is pinned."""
+        entry = self._entry(result, entry_id)
+        result.entries.remove(entry)
+        self._refresh_warnings(result, result.owner(entry.owner_id))
+        return result
+
+    # --- owners ---
+
+    def _owners(self, encounter: Encounter) -> list[Owner]:
+        owners = []
+        for group in encounter.creature_groups:
+            count = max(1, resolve_quantity(group.count, self.rng))
+            for n in range(1, count + 1):
+                label = group.label if count == 1 else f"{group.label} {n}"
+                owners.append(Owner(id=f"{group.id}#{n}", label=label, kind="creature", source_id=group.id))
+        for cache in encounter.scene_caches:
+            owners.append(Owner(id=cache.id, label=cache.label, kind="cache", source_id=cache.id))
+        return owners
+
+    def _owner(self, result: LootResult, owner_id: str) -> Owner:
+        owner = result.owner(owner_id)
+        if owner is None:
+            raise UnknownIdError(f"unknown owner '{owner_id}'")
+        return owner
+
+    def _entry(self, result: LootResult, entry_id: str) -> GeneratedEntry:
+        entry = next((e for e in result.entries if e.id == entry_id), None)
+        if entry is None:
+            raise UnknownIdError(f"unknown entry '{entry_id}'")
+        return entry
+
+    def _group(self, result: LootResult, owner: Owner) -> CreatureGroup:
+        encounter = self.catalog.encounters[result.encounter_id]
+        return next(g for g in encounter.creature_groups if g.id == owner.source_id)
+
+    def _cache(self, result: LootResult, owner: Owner) -> SceneCache:
+        encounter = self.catalog.encounters[result.encounter_id]
+        return next(c for c in encounter.scene_caches if c.id == owner.source_id)
+
+    # --- reroll ---
+
+    def _reroll(self, result: LootResult, owners: list[Owner]) -> None:
+        targets = {o.id for o in owners}
+        rebuilt: list[GeneratedEntry] = []
+        for owner in result.owners:
+            current = result.entries_for(owner.id)
+            kept = [e for e in current if e.pinned]
+            # A fully pinned owner is finished: rerolling must not add anything to it.
+            if owner.id not in targets or (current and len(kept) == len(current)):
+                rebuilt.extend(current)
+                continue
+            rebuilt.extend(kept)
+            rebuilt.extend(self._generate(result, owner, kept))
+        result.entries = rebuilt
+        for owner in owners:
+            self._refresh_warnings(result, owner)
+
+    # --- generation ---
+
+    def _generate(self, result: LootResult, owner: Owner, kept: list[GeneratedEntry]) -> list[GeneratedEntry]:
+        """Fresh entries for one owner. `kept` are pinned entries that stay."""
+        fresh: list[GeneratedEntry] = []
+        plot_ids = {e.item_id for e in kept if e.usability == "plot_item" and e.item_id}
+
+        def add(entry: GeneratedEntry | None) -> None:
+            if entry is None:
+                return
+            if entry.usability == "plot_item" and entry.item_id:
+                if entry.item_id in plot_ids:
+                    return
+                plot_ids.add(entry.item_id)
+            fresh.append(entry)
+
+        if owner.kind == "cache":
+            table = self.catalog.loot_tables[self._cache(result, owner).loot_table]
+            for entry in self._roll_table(result, owner, table, source="cache"):
+                add(entry)
+            return fresh
+
+        group = self._group(result, owner)
+        for entry in self._equipment(result, owner, group, kept):
+            add(entry)
+        add(self._purse(result, owner, group, kept))
+        if group.loot_table:
+            for entry in self._roll_table(result, owner, self.catalog.loot_tables[group.loot_table], source="loot"):
+                add(entry)
+        return fresh
+
+    def _new_entry(self, result: LootResult, owner: Owner, **fields) -> GeneratedEntry:
+        entry = GeneratedEntry(id=f"e{result.next_entry_number}", owner_id=owner.id, owner_label=owner.label, **fields)
+        result.next_entry_number += 1
+        return entry
+
+    def _item_entry(
+        self,
+        result: LootResult,
+        owner: Owner,
+        item: Item,
+        quantity: int,
+        source: str,
+        entry_tags: list[str] | None = None,
+        slot: str | None = None,
+    ) -> GeneratedEntry:
+        tags = list(entry_tags) if entry_tags else list(item.tags)
+        return self._new_entry(
+            result,
+            owner,
+            source=source,
+            text=item_text(item, quantity),
+            usability=self._usability(result, owner, item, tags),
+            value_gp=round(item.value_gp * quantity, 2),
+            tags=tags,
+            item_id=item.id,
+            quantity=quantity,
+            slot=slot,
+        )
+
+    def _usability(self, result: LootResult, owner: Owner, item: Item | None, tags: list[str]) -> Usability:
+        if "plot_item" in tags:
+            return "plot_item"
+        if owner.kind == "cache":
+            return "cache"
+        if "usable" in tags and item is not None:
+            creature = self.catalog.creatures[self._group(result, owner).creature_id]
+            return "usable" if can_use(creature, item) else "carried"
+        return "carried"
+
+    def _equipment(
+        self, result: LootResult, owner: Owner, group: CreatureGroup, kept: list[GeneratedEntry]
+    ) -> list[GeneratedEntry]:
+        if not group.equipment_template:
+            return []
+        template = self.catalog.equipment_templates[group.equipment_template]
+        filled = {e.slot: e for e in kept if e.slot}
+        entries = []
+
+        weapon_entry = filled.get("weapon")
+        if weapon_entry is None and template.weapon:
+            weapon = self.catalog.items[self.rng.choice(template.weapon)]
+            weapon_entry = self._item_entry(result, owner, weapon, 1, "equipment", slot="weapon")
+            entries.append(weapon_entry)
+
+        for slot in ("armor", "shield"):
+            item_id = getattr(template, slot)
+            if item_id and slot not in filled:
+                entries.append(self._item_entry(result, owner, self.catalog.items[item_id], 1, "equipment", slot=slot))
+
+        ammo = template.ammunition
+        if ammo and "ammunition" not in filled and weapon_entry is not None:
+            weapon = self.catalog.items[weapon_entry.item_id]
+            if "ammunition" in weapon.tags and self.rng.random() < ammo.chance:
+                quantity = resolve_quantity(ammo.quantity, self.rng)
+                if quantity > 0:
+                    item = self.catalog.items[ammo.item_id]
+                    entries.append(self._item_entry(result, owner, item, quantity, "equipment", slot="ammunition"))
+        return entries
+
+    def _purse(
+        self, result: LootResult, owner: Owner, group: CreatureGroup, kept: list[GeneratedEntry]
+    ) -> GeneratedEntry | None:
+        """At most one incidental coin entry from equipment_budget_gp."""
+        if not group.equipment_budget_gp or any(e.slot == "purse" for e in kept):
+            return None
+        gp = resolve_quantity(group.equipment_budget_gp, self.rng)
+        if gp <= 0:
+            return None
+        return self._new_entry(
+            result, owner, source="equipment", text=f"{gp} gp", usability="carried",
+            value_gp=float(gp), tags=["coins"], slot="purse",
+        )
+
+    def _roll_table(self, result: LootResult, owner: Owner, table: LootTable, source: str) -> list[GeneratedEntry]:
+        entries = []
+        # Each pick is independent; a "none" result uses up its pick.
+        for _ in range(resolve_quantity(table.rolls, self.rng)):
+            entry = weighted_choice(table.entries, self.rng)
+            match entry.type:
+                case "coins":
+                    dice, denomination = parse_amount(entry.amount)
+                    amount = roll_dice(dice, self.rng)
+                    if amount > 0:
+                        entries.append(self._new_entry(
+                            result, owner, source=source, text=f"{amount} {denomination}",
+                            usability=self._usability(result, owner, None, entry.tags),
+                            value_gp=round(amount * GP_PER_COIN[denomination], 2), tags=["coins", *entry.tags],
+                        ))
+                case "item":
+                    quantity = resolve_quantity(entry.quantity, self.rng)
+                    if quantity > 0:
+                        item = self.catalog.items[entry.item_id]
+                        entries.append(self._item_entry(result, owner, item, quantity, source, entry.tags))
+                case "magic_item":
+                    pool = sorted(
+                        (i for i in self.catalog.items.values() if i.category == "magic_item" and i.rarity == entry.rarity),
+                        key=lambda i: i.id,
+                    )
+                    if pool:
+                        entries.append(self._item_entry(result, owner, self.rng.choice(pool), 1, source, entry.tags))
+                case "gems":
+                    count = resolve_quantity(entry.count, self.rng)
+                    if count > 0:
+                        entries.append(self._new_entry(
+                            result, owner, source=source, text=gems_text(count, entry.value_each_gp),
+                            usability=self._usability(result, owner, None, entry.tags),
+                            value_gp=round(count * entry.value_each_gp, 2), tags=["gems", *entry.tags],
+                            quantity=count,
+                        ))
+                case "none":
+                    pass
+        return entries
+
+    # --- warnings ---
+
+    def _refresh_warnings(self, result: LootResult, owner: Owner | None) -> None:
+        """Compatibility warnings for the owner's current equipment. Never filters entries."""
+        if owner is None or owner.kind != "creature":
+            return
+        creature = self.catalog.creatures[self._group(result, owner).creature_id]
+        messages = []
+        for entry in result.entries_for(owner.id):
+            if entry.source == "equipment" and entry.item_id:
+                messages.extend(compatibility_warnings(creature, self.catalog.items[entry.item_id]))
+        if messages:
+            result.warnings[owner.id] = list(dict.fromkeys(messages))
+        else:
+            result.warnings.pop(owner.id, None)

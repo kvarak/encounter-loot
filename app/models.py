@@ -1,0 +1,187 @@
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from app.validation import ValidationIssue
+
+Quantity = int | str
+
+
+@dataclass
+class Creature:
+    id: str
+    name: str
+    cr: float
+    size: str
+    creature_type: str
+    proficiencies: list[str]
+    tags: list[str]
+    armor_class: int
+    hit_points: int
+    speed: int
+    strength: int
+    dexterity: int
+    constitution: int
+    intelligence: int
+    wisdom: int
+    charisma: int
+    notes: str = ""
+
+
+@dataclass
+class Item:
+    id: str
+    name: str
+    category: str
+    subtype: str
+    rarity: str
+    value_gp: float
+    requires_attunement: bool
+    equippable: bool
+    usable_by: list[str]
+    tags: list[str]
+    plural: str = ""
+    weight_lb: float = 0.0
+    notes: str = ""
+
+
+@dataclass
+class AmmunitionTemplate:
+    item_id: str
+    quantity: Quantity
+    chance: float
+
+
+@dataclass
+class EquipmentTemplate:
+    id: str
+    weapon: list[str] = field(default_factory=list)  # more than one = pick one
+    armor: str | None = None
+    shield: str | None = None
+    ammunition: AmmunitionTemplate | None = None
+
+    def item_ids(self) -> list[str]:
+        ids = [*self.weapon, self.armor, self.shield, self.ammunition and self.ammunition.item_id]
+        return [i for i in ids if i]
+
+
+@dataclass
+class LootTableEntry:
+    id: str
+    weight: int
+    type: Literal["coins", "item", "magic_item", "gems", "none"]
+    tags: list[str] = field(default_factory=list)
+    amount: str | None = None  # coins, e.g. "1d6 sp"
+    item_id: str | None = None  # item
+    quantity: Quantity = 1  # item
+    rarity: str | None = None  # magic_item
+    count: Quantity | None = None  # gems
+    value_each_gp: float | None = None  # gems
+
+
+@dataclass
+class LootTable:
+    id: str
+    name: str
+    entries: list[LootTableEntry]
+    rolls: Quantity = 1
+
+
+@dataclass
+class CreatureGroup:
+    id: str
+    label: str
+    creature_id: str
+    count: Quantity  # integer or dice string, resolved at roll time
+    loot_table: str | None = None
+    role: str = ""
+    equipment_template: str | None = None
+    equipment_budget_gp: str | None = None
+
+
+@dataclass
+class SceneCache:
+    id: str
+    label: str
+    loot_table: str
+    lock_dc: int | None = None
+    notes: str = ""
+
+
+@dataclass
+class Encounter:
+    id: str
+    name: str
+    creature_groups: list[CreatureGroup]
+    scene_caches: list[SceneCache]
+    party_level: int = 1
+    terrain: str = ""
+    summary: str = ""
+
+
+Usability = Literal["usable", "carried", "plot_item", "cache"]
+
+
+@dataclass
+class GeneratedEntry:
+    id: str
+    owner_id: str
+    owner_label: str
+    source: Literal["equipment", "loot", "cache"]
+    text: str  # display text including quantity, e.g. "12 arrows" or "23 gp"
+    usability: Usability
+    value_gp: float
+    tags: list[str]
+    item_id: str | None = None
+    quantity: int = 1
+    slot: str | None = None  # equipment slot: weapon, armor, shield, ammunition or purse
+    pinned: bool = False
+
+    @property
+    def usable(self) -> bool:
+        return self.usability == "usable"
+
+
+@dataclass
+class Owner:
+    """One creature instance (bandits#2) or scene cache (toll_chest)."""
+
+    id: str
+    label: str
+    kind: Literal["creature", "cache"]
+    source_id: str  # creature group id or scene cache id
+
+
+@dataclass
+class LootResult:
+    id: str
+    encounter_id: str
+    encounter_name: str
+    owners: list[Owner] = field(default_factory=list)  # encounter order
+    entries: list[GeneratedEntry] = field(default_factory=list)  # grouped by owner, in owner order
+    warnings: dict[str, list[str]] = field(default_factory=dict)  # owner id -> messages
+    next_entry_number: int = 1
+
+    def owner(self, owner_id: str) -> Owner | None:
+        return next((o for o in self.owners if o.id == owner_id), None)
+
+    def entries_for(self, owner_id: str) -> list[GeneratedEntry]:
+        return [e for e in self.entries if e.owner_id == owner_id]
+
+
+@dataclass
+class Catalog:
+    creatures: dict[str, Creature] = field(default_factory=dict)
+    items: dict[str, Item] = field(default_factory=dict)
+    equipment_templates: dict[str, EquipmentTemplate] = field(default_factory=dict)
+    loot_tables: dict[str, LootTable] = field(default_factory=dict)
+    encounters: dict[str, Encounter] = field(default_factory=dict)
+    issues: "list[ValidationIssue]" = field(default_factory=list)
+
+    @property
+    def errors(self) -> "list[ValidationIssue]":
+        return [issue for issue in self.issues if issue.level == "error"]
+
+    @property
+    def warnings(self) -> "list[ValidationIssue]":
+        return [issue for issue in self.issues if issue.level == "warning"]

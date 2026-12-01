@@ -24,3 +24,5 @@ make help    # list all targets
 ```
 
 Source is bind-mounted into the container, so code and data edits apply without a rebuild. Run `make build` after changing `requirements.txt`.
+
+Data is read from `data/` by default. Set `DATA_DIR` to use another folder.

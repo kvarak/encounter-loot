@@ -27,6 +27,10 @@ class DiceExpr:
     sides: int
     modifier: int = 0
 
+    @property
+    def minimum(self) -> int:
+        return self.count + self.modifier
+
     def roll(self, rng: random.Random) -> int:
         return sum(rng.randint(1, self.sides) for _ in range(self.count)) + self.modifier
 
@@ -48,8 +52,8 @@ def parse_dice(expression: str) -> DiceExpr:
     count, sides, sign, modifier = match.groups()
     count, sides = int(count), int(sides)
 
-    if not 1 <= count <= MAX_DICE:
-        raise ValueError(f"Dice count must be 1-{MAX_DICE}: {expression!r}")
+    if not 0 <= count <= MAX_DICE:
+        raise ValueError(f"Dice count must be 0-{MAX_DICE}: {expression!r}")
     if not 1 <= sides <= MAX_SIDES:
         raise ValueError(f"Dice sides must be 1-{MAX_SIDES}: {expression!r}")
 

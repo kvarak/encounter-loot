@@ -29,6 +29,7 @@ def rng():
         ("  1D3  ", DiceExpr(1, 3, 0)),
         ("7", DiceExpr(0, 1, 7)),
         ("0", DiceExpr(0, 1, 0)),
+        ("0d6 + 1", DiceExpr(0, 6, 1)),
     ],
 )
 def test_parse_dice_valid(expression, expected):
@@ -37,7 +38,7 @@ def test_parse_dice_valid(expression, expected):
 
 @pytest.mark.parametrize(
     "expression",
-    ["", "abc", "d6", "1d0", "0d6", "-1d6", "-3", "1d6 * 2", "1d6 + 1d4", "__import__('os')", "101d6", "1d1001", None, 3],
+    ["", "abc", "d6", "1d0", "-1d6", "-3", "1d6 * 2", "1d6 + 1d4", "__import__('os')", "101d6", "1d1001", None, 3],
 )
 def test_parse_dice_rejects_invalid(expression):
     with pytest.raises(ValueError):
@@ -50,6 +51,11 @@ def test_roll_dice_stays_in_range(rng, expression, low, high):
 
     assert min(results) == low
     assert max(results) == high
+
+
+@pytest.mark.parametrize(("expression", "minimum"), [("1d4", 1), ("0d6 + 1", 1), ("0d6", 0), ("1d4 - 2", -1), ("3d6 + 2", 5), ("4", 4)])
+def test_dice_minimum(expression, minimum):
+    assert parse_dice(expression).minimum == minimum
 
 
 def test_roll_dice_is_reproducible_with_seed():

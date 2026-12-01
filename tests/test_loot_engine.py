@@ -1,0 +1,458 @@
+import random
+from collections import Counter
+
+import pytest
+
+from app.loaders import load_catalog
+from app.loot_engine import LootEngine, UnknownIdError
+from tests.conftest import DATA
+
+OWNER_IDS = ["bandits#1", "bandits#2", "bandits#3", "bandits#4", "bandit_captain#1", "toll_chest"]
+
+
+def engine(catalog=None, seed=1):
+    return LootEngine(catalog or load_catalog(DATA), random.Random(seed))
+
+
+def replace(path, old, new):
+    text = path.read_text()
+    assert old in text, f"{old!r} not in {path}"
+    path.write_text(text.replace(old, new, 1))
+
+
+def write_table(data_dir, table_id, rolls, entries):
+    """Write a loot table. `entries` is a list of TOML entry bodies."""
+    body = f'[table]\nid = "{table_id}"\nname = "{table_id}"\nrolls = {rolls}\n'
+    for n, entry in enumerate(entries, start=1):
+        body += f'\n[[entries]]\nid = "e{n}"\n{entry}\n'
+    (data_dir / "loot_tables" / f"{table_id}.toml").write_text(body)
+
+
+def use_table_for_bandits(data_dir, table_id):
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'loot_table = "bandit_pocket"', f'loot_table = "{table_id}"')
+
+
+def snapshot(result, owner_id):
+    return [(e.id, e.text, e.pinned) for e in result.entries_for(owner_id)]
+
+
+def texts(result, owner_id, source=None):
+    return [e.text for e in result.entries_for(owner_id) if source is None or e.source == source]
+
+
+SIGNET = 'weight = 1\ntype = "item"\nitem_id = "silver_signet_ring"\ntags = ["plot_item"]'
+COINS = 'weight = 1\ntype = "coins"\namount = "1d6 gp"'
+NONE = 'weight = 1\ntype = "none"'
+
+
+# --- rolling an encounter ---
+
+
+def test_roll_encounter_creates_owners_in_encounter_order():
+    result = engine().roll_encounter("bandit_roadblock")
+
+    assert [o.id for o in result.owners] == OWNER_IDS
+    assert [o.label for o in result.owners] == [
+        "Bandit 1", "Bandit 2", "Bandit 3", "Bandit 4", "Bandit Captain", "Locked strongbox beside the road",
+    ]
+    assert result.encounter_name == "Bandit Roadblock"
+    assert [e.owner_id for e in result.entries] == sorted(
+        (e.owner_id for e in result.entries), key=OWNER_IDS.index
+    )
+
+
+def test_unknown_encounter():
+    with pytest.raises(UnknownIdError):
+        engine().roll_encounter("nope")
+
+
+def test_same_seed_gives_same_result():
+    first = engine(seed=5).roll_encounter("bandit_roadblock", result_id="r")
+    second = engine(seed=5).roll_encounter("bandit_roadblock", result_id="r")
+
+    assert first == second
+
+
+def test_entry_ids_are_unique():
+    result = engine().roll_encounter("bandit_roadblock")
+
+    ids = [e.id for e in result.entries]
+    assert len(ids) == len(set(ids))
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_bandit_equipment_follows_template(seed):
+    result = engine(seed=seed).roll_encounter("bandit_roadblock")
+
+    for n in range(1, 5):
+        equipment = {e.slot: e for e in result.entries_for(f"bandits#{n}") if e.source == "equipment"}
+        assert equipment["weapon"].item_id in {"scimitar", "shortbow"}
+        assert equipment["armor"].item_id == "leather_armor"
+        if "ammunition" in equipment:
+            assert equipment["weapon"].item_id == "shortbow"
+            assert equipment["ammunition"].text.endswith("arrows") or equipment["ammunition"].text == "Arrow"
+        assert len([e for e in equipment.values() if e.slot == "purse"]) <= 1
+
+
+def test_captain_equipment_and_cache_has_no_equipment():
+    result = engine().roll_encounter("bandit_roadblock")
+
+    assert texts(result, "bandit_captain#1", "equipment")[:3] == ["Longsword", "Leather armor", "Shield"]
+    assert {e.source for e in result.entries_for("toll_chest")} <= {"cache"}
+
+
+def test_purse_is_at_most_one_entry(data_dir):
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'equipment_budget_gp = "1d6"', 'equipment_budget_gp = 5')
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    for n in range(1, 5):
+        purses = [e for e in result.entries_for(f"bandits#{n}") if e.slot == "purse"]
+        assert [(p.text, p.value_gp) for p in purses] == [("5 gp", 5.0)]
+
+
+def test_dice_group_count_is_resolved_once_per_roll(data_dir):
+    replace(data_dir / "encounters/bandit_roadblock.toml", "count = 4", 'count = "1d4 + 1"')
+    loot = engine(load_catalog(data_dir), seed=3)
+
+    result = loot.roll_encounter("bandit_roadblock")
+    owners_before = [o.id for o in result.owners]
+    loot.reroll_group(result, "bandits")
+    loot.reroll_all_unpinned(result)
+
+    bandit_count = sum(o.source_id == "bandits" for o in result.owners)
+    assert 2 <= bandit_count <= 5
+    assert [o.id for o in result.owners] == owners_before
+
+
+def test_rolls_count_independent_picks(data_dir):
+    write_table(data_dir, "triple", 3, [COINS])
+    use_table_for_bandits(data_dir, "triple")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    assert len([e for e in result.entries_for("bandits#1") if e.source == "loot"]) == 3
+
+
+def test_none_consumes_a_pick_but_does_not_cancel_the_rest(data_dir):
+    write_table(data_dir, "half", 3, [COINS, NONE])
+    use_table_for_bandits(data_dir, "half")
+    catalog = load_catalog(data_dir)
+
+    counts = Counter()
+    for seed in range(100):
+        result = engine(catalog, seed).roll_encounter("bandit_roadblock")
+        counts[len([e for e in result.entries_for("bandits#1") if e.source == "loot"])] += 1
+
+    assert set(counts) == {0, 1, 2, 3}
+
+
+def test_dice_rolls_value(data_dir):
+    write_table(data_dir, "dice_rolls", '"1d3"', [COINS])
+    use_table_for_bandits(data_dir, "dice_rolls")
+    catalog = load_catalog(data_dir)
+
+    seen = {
+        len([e for e in engine(catalog, seed).roll_encounter("bandit_roadblock").entries_for("bandits#1") if e.source == "loot"])
+        for seed in range(50)
+    }
+    assert seen == {1, 2, 3}
+
+
+def test_usability_classification():
+    catalog = load_catalog(DATA)
+    seen = {}
+    for seed in range(60):
+        for entry in engine(catalog, seed).roll_encounter("bandit_roadblock").entries:
+            seen.setdefault((entry.item_id or entry.tags[0], entry.owner_id == "toll_chest"), entry.usability)
+
+    assert seen[("potion_healing", False)] == "usable"
+    assert seen[("silver_signet_ring", False)] == "plot_item"
+    assert seen[("stag_lord_letter", True)] == "plot_item"
+    assert seen[("coins", True)] == "cache"
+    assert seen[("gems", True)] == "cache"
+    assert seen[("longsword", False)] == "carried"
+    assert seen[("coins", False)] == "carried"
+
+
+def test_magic_item_with_empty_pool_rolls_nothing(data_dir):
+    write_table(data_dir, "legendary", 3, ['weight = 1\ntype = "magic_item"\nrarity = "legendary"'])
+    use_table_for_bandits(data_dir, "legendary")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    assert [e for e in result.entries_for("bandits#1") if e.source == "loot"] == []
+
+
+def test_magic_item_picks_from_rarity_pool(data_dir):
+    write_table(data_dir, "magic", 5, ['weight = 1\ntype = "magic_item"\nrarity = "common"'])
+    use_table_for_bandits(data_dir, "magic")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    loot = [e.item_id for e in result.entries if e.source == "loot" and e.owner_id.startswith("bandits#")]
+    assert loot and set(loot) <= {"potion_climbing", "candle_deep"}
+
+
+def test_quantities_and_values():
+    result = engine(seed=4).roll_encounter("bandit_roadblock")
+
+    for entry in result.entries:
+        if entry.slot == "ammunition":
+            assert entry.text == f"{entry.quantity} arrows" or entry.quantity == 1
+            assert entry.value_gp == round(0.05 * entry.quantity, 2)
+        if entry.text.endswith(" sp"):
+            assert entry.value_gp == round(int(entry.text.split()[0]) * 0.1, 2)
+
+
+# --- duplicate plot items (A3) ---
+
+
+def test_plot_item_is_not_duplicated_within_one_owner(data_dir):
+    write_table(data_dir, "rings", 3, [SIGNET])
+    use_table_for_bandits(data_dir, "rings")
+
+    result = engine(load_catalog(data_dir)).roll_encounter("bandit_roadblock")
+
+    for n in range(1, 5):
+        assert [e.item_id for e in result.entries_for(f"bandits#{n}") if e.source == "loot"] == ["silver_signet_ring"]
+
+
+def test_plot_item_skip_continues_with_remaining_rolls(data_dir):
+    write_table(data_dir, "ring_and_coins", 6, [SIGNET, COINS])
+    use_table_for_bandits(data_dir, "ring_and_coins")
+    catalog = load_catalog(data_dir)
+
+    coins_after_ring = False
+    for seed in range(20):
+        loot = [e for e in engine(catalog, seed).roll_encounter("bandit_roadblock").entries_for("bandits#1") if e.source == "loot"]
+        items = [e.item_id for e in loot]
+        assert items.count("silver_signet_ring") <= 1
+        if "silver_signet_ring" in items and None in items[items.index("silver_signet_ring") + 1:]:
+            coins_after_ring = True
+    assert coins_after_ring
+
+
+# --- pinning and rerolling ---
+
+
+def test_acceptance_pinned_plot_item_survives_captain_reroll(data_dir):
+    # Ring-heavy table so the reroll almost certainly rolls the ring again.
+    write_table(data_dir, "captain_ring", 3, [SIGNET.replace("weight = 1", "weight = 9"), COINS])
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'loot_table = "bandit_leader"', 'loot_table = "captain_ring"')
+    catalog = load_catalog(data_dir)
+
+    for seed in range(20):
+        loot = engine(catalog, seed)
+        # 1. Roll the encounter.
+        result = loot.roll_encounter("bandit_roadblock")
+        ring = next((e for e in result.entries_for("bandit_captain#1") if e.item_id == "silver_signet_ring"), None)
+        if ring is None:
+            continue
+        others = {o: snapshot(result, o) for o in OWNER_IDS if o != "bandit_captain#1"}
+
+        # 2. Pin the plot item. 3. Reroll the captain.
+        loot.toggle_pin(result, ring.id)
+        loot.reroll_owner(result, "bandit_captain#1")
+
+        captain = result.entries_for("bandit_captain#1")
+        # 4. The plot item remains.
+        assert ring in captain and ring.pinned
+        # 5. No second identical plot item.
+        assert [e.item_id for e in captain].count("silver_signet_ring") == 1
+        # 6. All other owners are unchanged.
+        assert {o: snapshot(result, o) for o in others} == others
+        return
+    pytest.fail("no seed produced a signet ring")
+
+
+def test_plot_item_may_repeat_across_owners(data_dir):
+    write_table(data_dir, "rings", 1, [SIGNET])
+    use_table_for_bandits(data_dir, "rings")
+    loot = engine(load_catalog(data_dir))
+
+    result = loot.roll_encounter("bandit_roadblock")
+    loot.reroll_all_unpinned(result)
+
+    for n in range(1, 5):
+        assert "Silver signet ring" in texts(result, f"bandits#{n}")
+
+
+def test_reroll_replaces_unpinned_entries():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    before = {e.id for e in result.entries_for("bandits#2")}
+
+    loot.reroll_owner(result, "bandits#2")
+
+    after = {e.id for e in result.entries_for("bandits#2")}
+    assert after and not before & after
+
+
+def test_reroll_keeps_pinned_entries_first_and_owner_order():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    armor = next(e for e in result.entries_for("bandits#3") if e.slot == "armor")
+    loot.toggle_pin(result, armor.id)
+
+    loot.reroll_owner(result, "bandits#3")
+
+    assert result.entries_for("bandits#3")[0] is armor
+    assert [e.owner_id for e in result.entries] == sorted((e.owner_id for e in result.entries), key=OWNER_IDS.index)
+
+
+def test_pinned_equipment_slot_is_not_filled_twice():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    for entry in result.entries_for("bandits#1"):
+        if entry.slot in ("weapon", "armor"):
+            loot.toggle_pin(result, entry.id)
+
+    for _ in range(10):
+        loot.reroll_owner(result, "bandits#1")
+
+    slots = Counter(e.slot for e in result.entries_for("bandits#1") if e.slot)
+    assert slots["weapon"] == 1 and slots["armor"] == 1
+
+
+def test_reroll_group_only_touches_that_group():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    captain, chest = snapshot(result, "bandit_captain#1"), snapshot(result, "toll_chest")
+    bandit_ids = {e.id for e in result.entries if e.owner_id.startswith("bandits#")}
+
+    loot.reroll_group(result, "bandits")
+
+    assert snapshot(result, "bandit_captain#1") == captain
+    assert snapshot(result, "toll_chest") == chest
+    assert not bandit_ids & {e.id for e in result.entries if e.owner_id.startswith("bandits#")}
+
+
+def test_reroll_all_unpinned_keeps_every_pin():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    pinned = [result.entries_for(o)[0] for o in OWNER_IDS if result.entries_for(o)]
+    for entry in pinned:
+        loot.toggle_pin(result, entry.id)
+
+    loot.reroll_all_unpinned(result)
+
+    assert all(entry in result.entries for entry in pinned)
+    assert {e.id for e in result.entries if e.pinned} == {e.id for e in pinned}
+
+
+def test_pin_all_and_unpin_all_for_owner():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+
+    loot.set_pins_for_owner(result, "bandit_captain#1", True)
+    pinned = snapshot(result, "bandit_captain#1")
+    loot.reroll_owner(result, "bandit_captain#1")
+
+    assert snapshot(result, "bandit_captain#1") == pinned
+    loot.set_pins_for_owner(result, "bandit_captain#1", False)
+    assert not any(e.pinned for e in result.entries)
+
+
+def test_fully_pinned_owner_is_untouched_by_reroll_all():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    loot.set_pins_for_owner(result, "bandits#1", True)
+    finished = snapshot(result, "bandits#1")
+
+    for _ in range(5):
+        loot.reroll_all_unpinned(result)
+
+    assert snapshot(result, "bandits#1") == finished
+
+
+def test_owner_with_no_entries_is_rerolled(data_dir):
+    write_table(data_dir, "nothing", 1, [NONE])
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'loot_table = "bandit_strongbox"', 'loot_table = "nothing"')
+    loot = engine(load_catalog(data_dir))
+    result = loot.roll_encounter("bandit_roadblock")
+    assert result.entries_for("toll_chest") == []
+
+    loot.reroll_owner(result, "toll_chest")
+
+    assert result.entries_for("toll_chest") == []
+
+
+def test_toggle_pin_flips_state():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    entry = result.entries[0]
+
+    assert loot.toggle_pin(result, entry.id).pinned is True
+    assert loot.toggle_pin(result, entry.id).pinned is False
+
+
+def test_delete_removes_pinned_entry():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    entry = result.entries[0]
+    loot.toggle_pin(result, entry.id)
+
+    loot.delete_entry(result, entry.id)
+
+    assert entry not in result.entries
+
+
+def test_reset_draft_clears_pins_and_keeps_result_id():
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+    loot.set_pins_for_owner(result, "bandits#1", True)
+    old_ids = {e.id for e in result.entries}
+
+    fresh = loot.reset_draft(result)
+
+    assert fresh.id == result.id
+    assert not any(e.pinned for e in fresh.entries)
+    assert [o.id for o in fresh.owners] == OWNER_IDS
+    assert fresh.entries and fresh.next_entry_number == len(fresh.entries) + 1
+    assert old_ids  # ids may repeat across drafts; pins do not
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        lambda loot, r: loot.reroll_owner(r, "bandits#9"),
+        lambda loot, r: loot.reroll_group(r, "goblins"),
+        lambda loot, r: loot.reroll_group(r, "toll_chest"),
+        lambda loot, r: loot.set_pins_for_owner(r, "nope", True),
+        lambda loot, r: loot.toggle_pin(r, "e9999"),
+        lambda loot, r: loot.delete_entry(r, "e9999"),
+    ],
+)
+def test_unknown_ids_raise(action):
+    loot = engine()
+    result = loot.roll_encounter("bandit_roadblock")
+
+    with pytest.raises(UnknownIdError):
+        action(loot, result)
+
+
+# --- compatibility warnings ---
+
+
+def test_incompatible_equipment_is_generated_with_a_warning(data_dir):
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'creature_id = "bandit_captain"', 'creature_id = "wolf"')
+    loot = engine(load_catalog(data_dir))
+
+    result = loot.roll_encounter("bandit_roadblock")
+
+    assert texts(result, "bandit_captain#1", "equipment")[:3] == ["Longsword", "Leather armor", "Shield"]
+    warnings = result.warnings["bandit_captain#1"]
+    assert "Wolf (beast) is not in usable_by for Longsword" in warnings
+    assert "bandits#1" not in result.warnings
+
+
+def test_warnings_follow_entries_after_delete(data_dir):
+    replace(data_dir / "encounters/bandit_roadblock.toml", 'creature_id = "bandit_captain"', 'creature_id = "wolf"')
+    loot = engine(load_catalog(data_dir))
+    result = loot.roll_encounter("bandit_roadblock")
+
+    for entry in [e for e in result.entries_for("bandit_captain#1") if e.source == "equipment" and e.item_id]:
+        loot.delete_entry(result, entry.id)
+
+    assert "bandit_captain#1" not in result.warnings

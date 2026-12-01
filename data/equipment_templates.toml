@@ -1,16 +1,15 @@
-# A string means "always this item". A list means "pick one at random".
+# Fields: weapon (item id, or list = pick one), armor, shield, ammunition.
 # Ammunition is only added when the chosen weapon has the "ammunition" tag.
 
 [equipment_templates.bandit_basic]
-weapon = ["scimitar", "shortbow", "dagger"]
+weapon = ["scimitar", "shortbow"]
 armor = "leather_armor"
 ammunition = { item_id = "arrow", quantity = "1d20", chance = 0.5 }
 
 [equipment_templates.bandit_captain]
 weapon = "longsword"
-armor = "studded_leather"
+armor = "leather_armor"
 shield = "shield"
-sidearm = "dagger"
 
 [equipment_templates.kobold_basic]
 weapon = ["dagger", "sling"]

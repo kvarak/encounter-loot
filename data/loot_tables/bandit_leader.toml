@@ -45,3 +45,8 @@ type = "item"
 item_id = "manacles"
 quantity = 1
 tags = ["carried"]
+
+[[entries]]
+id = "nothing_extra"
+weight = 15
+type = "none"
