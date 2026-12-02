@@ -6,8 +6,8 @@ All routes return JSON by default. When called by HTMX (`HX-Request: true`) the 
 
 | Method | Path | Query | Success | Errors |
 |---|---|---|---|---|
-| `GET` | `/` | `encounter` (optional) | 200 HTML | 404 unknown encounter |
-| `GET` | `/quick` | | 200 HTML | |
+| `GET` | `/` | | 200 HTML (quick items) | |
+| `GET` | `/encounters` | `encounter` (optional) | 200 HTML | 404 unknown encounter |
 | `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2), `count=1..20` (default 5) | 200 `{kind, wealth, items: [{text, value_gp, notes, category, rarity}]}` | 422 |
 | `GET` | `/health` | | 200 `{"status": "ok"}` | |
 | `GET` | `/api/encounters` | | 200 list of `{id, name}` | |

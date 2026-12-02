@@ -146,8 +146,8 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
 
     # --- pages ---
 
-    @app.get("/", response_class=HTMLResponse)
-    def index(request: Request, encounter: str = "") -> HTMLResponse:
+    @app.get("/encounters", response_class=HTMLResponse)
+    def encounters_page(request: Request, encounter: str = "") -> HTMLResponse:
         selected = catalog.encounters.get(encounter) if encounter else None
         status = 404 if encounter and selected is None else 200
         return templates.TemplateResponse(
@@ -157,7 +157,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             status_code=status,
         )
 
-    @app.get("/quick", response_class=HTMLResponse)
+    @app.get("/", response_class=HTMLResponse)
     def quick_page(request: Request) -> HTMLResponse:
         hints = {kind: [describe_wealth(kind, w) for w in WEALTH] for kind in ("magic", "mundane")}
         return templates.TemplateResponse(

@@ -13,11 +13,23 @@
   <header class="page-header">
     <h1>Encounter Loot Prep</h1>
     <nav class="tabs" aria-label="Tools">
-      <a href="/" {% if page == "encounters" %}aria-current="page"{% endif %}>Encounters</a>
-      <a href="/quick" {% if page == "quick" %}aria-current="page"{% endif %}>Quick items</a>
+      <a href="/" {% if page == "quick" %}aria-current="page"{% endif %}>Quick items</a>
+      <a href="/encounters" {% if page == "encounters" %}aria-current="page"{% endif %}>Encounters</a>
     </nav>
     {% block header_extra %}{% endblock %}
   </header>
+  {% if catalog.errors %}
+  <section class="issues errors">
+    <strong>Data errors ({{ catalog.errors|length }})</strong> - rolling encounter loot is disabled until these are fixed.
+    <ul>{% for issue in catalog.errors %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if catalog.warnings %}
+  <details class="issues warnings">
+    <summary>Data warnings ({{ catalog.warnings|length }})</summary>
+    <ul>{% for issue in catalog.warnings %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
   {% block content %}{% endblock %}
 </body>
 </html>

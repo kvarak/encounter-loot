@@ -2,7 +2,7 @@
 
 See the [README](../README.md) for an overview.
 
-The app has two pages, linked at the top: **Encounters** (below) and **[Quick items](#quick-items)**.
+The app has two pages, linked at the top: **[Quick items](#quick-items)** (the main page, `/`) and **[Encounters](#encounters)** (`/encounters`).
 
 ## Encounters
 

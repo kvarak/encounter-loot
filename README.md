@@ -2,7 +2,7 @@
 
 A small local-first web app that prepares loot for a D&D 5e (Varlyn rules) encounter. Pick an encounter, roll, curate the result with pins, rerolls and deletes, and copy it as clean Markdown into your notes or VTT.
 
-For quick needs there is also a **Quick items** page: pick a number, slide from poor to rich and generate magic or mundane items.
+The main page is **Quick items**: pick a number, slide from poor to rich and generate magic or mundane items. Prepared encounters are on the **Encounters** page (`/encounters`).
 
 It is not an encounter generator, inventory tracker or combat tool, and it does not track what happens to the loot after you copy it.
 

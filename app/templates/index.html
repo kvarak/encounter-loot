@@ -6,21 +6,8 @@
 {% endblock %}
 {% block content %}
 
-{% if catalog.errors %}
-<section class="issues errors">
-  <strong>Data errors ({{ catalog.errors|length }})</strong> - rolling loot is disabled until these are fixed.
-  <ul>{% for issue in catalog.errors %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-{% if catalog.warnings %}
-<details class="issues warnings">
-  <summary>Data warnings ({{ catalog.warnings|length }})</summary>
-  <ul>{% for issue in catalog.warnings %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
-</details>
-{% endif %}
-
 <div class="bar">
-  <form class="picker" method="get" action="/">
+  <form class="picker" method="get" action="/encounters">
     <label for="encounter">Encounter</label>
     <select id="encounter" name="encounter" data-autosubmit>
       <option value="">Choose an encounter</option>

@@ -14,7 +14,7 @@ def rolled(page: Page, base_url):
     page.on("console", lambda m: m.type == "error" and errors.append(m.text))
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.console_errors = errors
-    page.goto(f"{base_url}/")
+    page.goto(f"{base_url}/encounters")
     page.select_option("#encounter", "bandit_roadblock")
     page.wait_for_url(re.compile(r"encounter=bandit_roadblock"))
     page.get_by_role("button", name="Roll loot").click()
@@ -213,7 +213,7 @@ def test_pinning_does_not_move_entries(rolled: Page):
 def test_quick_items(page: Page, base_url):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{base_url}/quick")
+    page.goto(f"{base_url}/")
     batches = page.locator(".quick-batch")
 
     page.locator("#magic-wealth").fill("4")

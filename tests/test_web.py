@@ -238,7 +238,7 @@ def test_markdown_excludes_warnings(data_dir):
 
 
 def test_index_lists_encounters_and_draft_warning(client):
-    page = client.get("/").text
+    page = client.get("/encounters").text
 
     assert '<option value="bandit_roadblock"' in page
     assert "Unsaved working draft" in page
@@ -247,12 +247,12 @@ def test_index_lists_encounters_and_draft_warning(client):
 
 
 def test_selecting_encounter_shows_metadata_and_roll_button(client):
-    page = client.get("/?encounter=bandit_roadblock").text
+    page = client.get("/encounters?encounter=bandit_roadblock").text
 
     assert "Bandits have blocked the road" in page
     assert "4 x Bandit" in page
     assert 'hx-post="/api/encounters/bandit_roadblock/roll"' in page
-    assert client.get("/?encounter=nope").status_code == 404
+    assert client.get("/encounters?encounter=nope").status_code == 404
 
 
 def test_htmx_roll_returns_result_fragment(client):
@@ -315,13 +315,14 @@ def test_errors_and_warnings_are_shown_separately_and_block_rolling(data_dir):
     (data_dir / "loot_tables/broken.toml").write_text("[table\n")
     client = TestClient(create_app(data_dir))
 
-    page = client.get("/?encounter=bandit_roadblock").text
+    page = client.get("/encounters?encounter=bandit_roadblock").text
 
     errors = page.split("Data errors")[1].split("</section>")[0]
     warnings = page.split("Data warnings")[1].split("</details>")[0]
     assert "malformed TOML" in errors and "giant" not in errors
     assert "giant" in warnings and "malformed" not in warnings
-    assert "rolling loot is disabled" in page
+    assert "rolling encounter loot is disabled" in page
+    assert "malformed TOML" in client.get("/").text  # also shown on the main page
     assert "disabled" in page.split("Roll loot")[0].rsplit("<button", 1)[1]
     assert client.post("/api/encounters/bandit_roadblock/roll").status_code == 409
 
@@ -330,7 +331,7 @@ def test_warnings_only_do_not_block_rolling(data_dir):
     replace(data_dir / "items/weapons_armor.csv", *SLING_UNKNOWN_TAG)
     client = TestClient(create_app(data_dir))
 
-    assert "Data errors" not in client.get("/").text
+    assert "Data errors" not in client.get("/encounters").text
     assert client.post("/api/encounters/bandit_roadblock/roll").status_code == 201
 
 
@@ -364,7 +365,7 @@ def test_reset_counts_as_recent_use(client):
     assert ids[1] not in client.app.state.results
 
 
-@pytest.mark.parametrize("url", ["/", "/health", "/api/encounters", "/api/encounters/nope", "/static/app.js"])
+@pytest.mark.parametrize("url", ["/", "/encounters", "/health", "/api/encounters", "/api/encounters/nope", "/static/app.js"])
 def test_security_headers(client, url):
     headers = client.get(url).headers
 
@@ -449,7 +450,7 @@ def test_quick_items_rejects_bad_input(client, data):
 
 
 def test_quick_page(client):
-    page = client.get("/quick").text
+    page = client.get("/").text
 
     assert 'aria-label="Magic items wealth"' in page and 'aria-label="Mundane items wealth"' in page
-    assert '<a href="/quick" aria-current="page">' in page
+    assert '<a href="/" aria-current="page">Quick items</a>' in page
