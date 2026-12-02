@@ -170,3 +170,9 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .pill.mundane:not(.magic) input:checked + span { background: #3a3222; border-color: var(--warn); }
 .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pill:hover span { border-color: var(--text); }
+
+.effects { margin-top: .2rem; font-size: .85em; }
+.effects summary { color: var(--accent); cursor: pointer; }
+.effects dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .5rem; margin: .2rem 0 0 .4rem; color: var(--muted); }
+.effects dt { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.effects dd { margin: 0; }

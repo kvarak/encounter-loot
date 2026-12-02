@@ -25,6 +25,7 @@ from app.loaders import load_catalog
 from app.loot_engine import LootEngine, UnknownIdError
 from app.markdown_renderer import render_compact, render_full
 from app.models import Encounter, LootResult, Owner
+from app.name_templates import effect_rows
 from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_sources
 
 APP_DIR = Path(__file__).resolve().parent
@@ -109,6 +110,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         q=lambda value: quote(value, safe=""),
         dom_id=dom_id,
         money=money,
+        effect_rows=effect_rows,
         # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.
         goatcounter=os.environ.get("GOATCOUNTER_URL", ""),
         goatcounter_script=goatcounter_script(os.environ.get("GOATCOUNTER_URL", "")),

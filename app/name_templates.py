@@ -131,6 +131,39 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     return FilledName(name, value, " ".join(_sentence(n) for n in notes))
 
 
+EFFECT_RANGE = re.compile(r"^(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*[:.]?\s+")
+
+
+def effect_rows(effects: list[str]) -> tuple[int, list[tuple[str, str]]]:
+    """The die and (label, text) rows of an effects table.
+
+    Entries that start with the range due next ("01-04: Laughter", "91-100. A wild surge") keep that
+    range as their label; the others are numbered in order. "00" means 100.
+    """
+    rows, next_number = [], 1
+    for effect in effects:
+        match = EFFECT_RANGE.match(effect)
+        low = int(match.group(1)) or 100 if match else None
+        if match and low == next_number:
+            high = int(match.group(2) or match.group(1)) or 100
+            label = match.group(1) if not match.group(2) else f"{match.group(1)}-{match.group(2)}"
+            rows.append((label, effect[match.end():]))
+            next_number = high + 1
+        else:
+            rows.append((str(next_number), effect))
+            next_number += 1
+    return next_number - 1, rows
+
+
+def effect_list(table_id: str, catalog: Catalog, rng: random.Random) -> list[str]:
+    """Every word of an effects table, in order, filled in; a word's notes stand in for an empty text."""
+    effects = []
+    for word in catalog.word_tables[table_id].words:
+        text = word.text or word.notes
+        effects.append(_sentence(_fill_text(text, catalog, rng, _Parts())) if is_template(text) else text)
+    return effects
+
+
 def _fill_text(text: str, catalog: Catalog, rng: random.Random, parts: _Parts, depth: int = 0) -> str:
     """Expand inline {choices}, {x-y} ranges and [placeholders], innermost choices first."""
     out, i = [], 0

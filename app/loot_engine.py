@@ -7,7 +7,7 @@ records), so lookups by id here do not need to handle missing data.
 
 import random
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.dice import parse_amount, resolve_quantity, roll_dice, weighted_choice
 from app.models import (
@@ -26,7 +26,7 @@ from app.models import (
     SceneCache,
     Usability,
 )
-from app.name_templates import fill, is_template
+from app.name_templates import effect_list, fill, is_template
 from app.validation import can_use, compatibility_warnings
 
 GP_PER_COIN = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}  # also the display order
@@ -72,6 +72,7 @@ class ItemDescription:
     quantity: int
     usage_die: str | None
     notes: str
+    effects: list[str] = field(default_factory=list)
 
 
 def describe_item(
@@ -97,7 +98,8 @@ def describe_item(
         text, quantity = f"{filled.name} (usage die {die})", 1
     else:
         text, value = item_text(filled.name, plural, quantity), filled.value_gp * quantity
-    return ItemDescription(text, round(value, 2), quantity, die, filled.notes)
+    effects = effect_list(item.effects, catalog, rng) if item.effects else []
+    return ItemDescription(text, round(value, 2), quantity, die, filled.notes, effects)
 
 
 def _usage_die(rng: random.Random, requested: list[str] | None, max_die: str) -> str:
@@ -306,6 +308,7 @@ class LootEngine:
             slot=slot,
             usage_die=described.usage_die,
             notes=described.notes,
+            effects=described.effects,
         )
 
     def _usability(self, result: LootResult, owner: Owner, item: Item | None, tags: list[str]) -> Usability:

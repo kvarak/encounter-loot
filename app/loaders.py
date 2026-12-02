@@ -40,7 +40,7 @@ ITEM_COLUMNS = (
     "id", "name", "category", "subtype", "rarity", "value_gp",
     "requires_attunement", "equippable", "usable_by", "tags",
 )
-ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask")
+ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask", "effects")
 WORD_COLUMNS = ("text", "weight")
 WORD_OPTIONAL = ("value_gp", "value_multiplier", "notes")
 
@@ -292,6 +292,7 @@ class _Loader:
             notes=row.get("notes", ""),
             usage_die=(_usage_dice(row["usage_die"], "usage_die") or [""])[0] if row.get("usage_die") else "",
             flask=_bool(row["flask"], "flask") if row.get("flask") else False,
+            effects=row.get("effects", ""),
         )
 
     def check_usable_by(self) -> None:
@@ -375,6 +376,10 @@ class _Loader:
                     del tables[table.id]
                     changed = True
         for item in list(self.catalog.items.values()):
+            if item.effects and item.effects not in self.catalog.word_tables:
+                self.error(f"items/{item.id}", f"unknown word table '{item.effects}' in effects")
+                del self.catalog.items[item.id]
+                continue
             if not is_template(item.name):
                 continue
             if problem := self.placeholder_problem(item.name):

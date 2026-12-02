@@ -1,18 +1,18 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-wonder_chaos_armor,Chaos Armor[wonder_chaos_armor],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_chaos_weapon,Chaos Weapon[wonder_chaos_weapon],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_chaos_shield,Chaos Shield[wonder_chaos_shield],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_transforming_bow,Transforming Bow[wonder_transforming_bow],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_deck_of_many_things,Deck of Many Things[wonder_deck_of_many_things],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_deck_of_fates,Deck of Fates[wonder_deck_of_fates],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_lesser_deck_of_many_things,Lesser Deck of Many Things[wonder_lesser_deck_of_many_things],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_wild_deck_of_wildness,Wild deck of Wildness[wonder_wild_deck_of_wildness],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_deck_of_fairly_inconsequential_things,Deck of fairly inconsequential things[wonder_deck_of_fairly_inconsequential_things],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_deck_of_throwing,Deck of Throwing[wonder_deck_of_throwing],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_bag_of_beans,Bag of Beans[wonder_bag_of_beans],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_bag_of_wonderful_randomness,Bag of Wonderful Randomness[wonder_bag_of_wonderful_randomness],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_spring_of_random_boons,Spring of random boons[wonder_spring_of_random_boons],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_coat_of_many_sides,Coat of Many Sides[wonder_coat_of_many_sides],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_cursed_set_of_glamor_armor,Cursed set of Glamor Armor[wonder_cursed_set_of_glamor_armor],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_ring_of_wonder,Ring of Wonder[wonder_ring_of_wonder],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
-wonder_wand_of_wonder_ii,Wand of Wonder II[wonder_wand_of_wonder_ii],,magic_item,wondrous,rare,2000,0,false,false,any,wonder,
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
+wonder_chaos_armor,Chaos Armor,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"This armor swirls with a multiverse of intoxicating colors. While wearing it, any critical hit against you awakens the armor, you roll a d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the armor returns to its normal state when you finish a short or long rest",wonder_chaos_armor
+wonder_chaos_weapon,Chaos Weapon,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"When you roll a 1 or a 20 on a d20, roll another d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the weapon returns to its normal state when you finish a short or long rest.",wonder_chaos_weapon
+wonder_chaos_shield,Chaos Shield,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"A heavy glassteel shield with arcane runes etched into the face. While wearing it, any critical hit against you awakens the shield, you roll a d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the shield returns to its normal state when you finish a short or long rest",wonder_chaos_shield
+wonder_transforming_bow,Transforming Bow,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,This weapon transforms any missile fired into a random projectile.,wonder_transforming_bow
+wonder_deck_of_many_things,Deck of Many Things,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_deck_of_many_things
+wonder_deck_of_fates,Deck of Fates,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_deck_of_fates
+wonder_lesser_deck_of_many_things,Lesser Deck of Many Things,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_lesser_deck_of_many_things
+wonder_wild_deck_of_wildness,Wild deck of Wildness,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_wild_deck_of_wildness
+wonder_deck_of_fairly_inconsequential_things,Deck of fairly inconsequential things,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_deck_of_fairly_inconsequential_things
+wonder_deck_of_throwing,Deck of Throwing,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,,wonder_deck_of_throwing
+wonder_bag_of_beans,Bag of Beans,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"A character who opens it will find several large, beans inside. If placed in dirt and watered, each pebble-like bean will ""sprout'' a creature or object. Bags of beans generally hold 3d4 beans. All magical effects should be assumed to be cast as caster level 12, with a DC of 17, unless otherwise specified.",wonder_bag_of_beans
+wonder_bag_of_wonderful_randomness,Bag of Wonderful Randomness,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"(Party Number) 20 sided dice fall to the ground, all landing on the number 1 -- these dice are weighted. (Party has disadvantage on all saving throws for the next 72 hours.)",wonder_bag_of_wonderful_randomness
+wonder_spring_of_random_boons,Spring of random boons,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"A thin roll of shiny blue cloth radiating wild magic, held together with a metal clasp. The clasp can be opened and the cloth rolled out on a flat surface once per day. When it is rolled out it turns into a pool of water, big enough to bathe in.",wonder_spring_of_random_boons
+wonder_coat_of_many_sides,Coat of Many Sides,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"A worn down patchy coat with many rips, tears and holes that have been patched over with pieces of different cloth, fabric and leather. There are a great many pockets inside the coat.",wonder_coat_of_many_sides
+wonder_cursed_set_of_glamor_armor,Cursed set of Glamor Armor,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"While wearing this armor, you can use a bonus action to speak the armor's command word and cause the armor to assume the appearance of a normal set of clothing or some other kind of armor. Once used, the set of armor changes styles every morning and as it is cursed, it cannot be taken off.",wonder_cursed_set_of_glamor_armor
+wonder_ring_of_wonder,Ring of Wonder,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"Upon command, the ring will deliver a random effect, usually upon the creature touched. A typical table of effects is given below (where numbers are given in parenthesis afterwards, these are the chances of the magic affecting the target, the wielder or both, respectively).",wonder_ring_of_wonder
+wonder_wand_of_wonder_ii,Wand of Wonder II,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"All saves are made at DC 15, and the effects are at caster level 10.",wonder_wand_of_wonder_ii

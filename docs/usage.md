@@ -34,7 +34,8 @@ For a handful of items without an encounter, for example a shop shelf, a pickpoc
    - Both: items are weighted by how many different names they can roll, so a template such as "[prefix] [weapon] [suffix]" comes up more often than one fixed item.
 3. Optionally untick some **Include** pills to the right of the buttons. Each pill is an item file (✦ feeds magic items, ⚒ mundane items); all are ticked by default. Double-click a pill to tick only that one; double-click it again to tick all. With none ticked for a kind, its card says No items match.
 4. Click the button. A card with the items appears at the top of the results; older cards move down. Items do not repeat within one card when there are enough to choose from.
-5. ✕ removes one item or a whole card. **Clear** removes everything.
+5. Items with a table of their own (Deck of Many Things, Chaos Weapon, Bag of Beans) show a collapsed **dN effects table** with every entry. In encounter Markdown with **Show notes**, Full lists the table under the item and Compact says how big it is.
+6. ✕ removes one item or a whole card. **Clear** removes everything.
 
 Quick items are not saved anywhere; refreshing the page clears them.
 

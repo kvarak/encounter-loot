@@ -1,8 +1,8 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-magic_find_armor,[magic_armor_any][magic_extra],,magic_item,armor,uncommon,400,0,false,false,any,,
-magic_find_clothing,[magic_clothing_any][magic_extra],,magic_item,clothing,uncommon,400,0,false,false,any,,
-magic_find_jewelery,[magic_jewelery_any][magic_extra],,magic_item,jewelery,uncommon,400,0,false,false,any,,
-magic_find_rod_staff_wand,[magic_rod_staff_wand_any][magic_extra],,magic_item,rod_staff_wand,uncommon,400,0,false,false,any,,
-magic_find_single_use,[magic_single_use_any],,magic_consumable,single_use,uncommon,100,0,false,false,any,,
-magic_find_weapon,[magic_weapon_any][magic_extra],,magic_item,weapon,uncommon,400,0,false,false,any,,
-magic_find_wondrous,[magic_wondrous_any][magic_extra],,magic_item,wondrous,uncommon,400,0,false,false,any,,
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
+magic_find_armor,[magic_armor_any][magic_extra],,magic_item,armor,uncommon,400,0,false,false,any,,,
+magic_find_clothing,[magic_clothing_any][magic_extra],,magic_item,clothing,uncommon,400,0,false,false,any,,,
+magic_find_jewelery,[magic_jewelery_any][magic_extra],,magic_item,jewelery,uncommon,400,0,false,false,any,,,
+magic_find_rod_staff_wand,[magic_rod_staff_wand_any][magic_extra],,magic_item,rod_staff_wand,uncommon,400,0,false,false,any,,,
+magic_find_single_use,[magic_single_use_any],,magic_consumable,single_use,uncommon,100,0,false,false,any,,,
+magic_find_weapon,[magic_weapon_any][magic_extra],,magic_item,weapon,uncommon,400,0,false,false,any,,,
+magic_find_wondrous,[magic_wondrous_any][magic_extra],,magic_item,wondrous,uncommon,400,0,false,false,any,,,

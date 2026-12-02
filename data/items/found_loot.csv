@@ -1,8 +1,8 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-found_armor,[loot_armor],,found_loot,imported,standard,10,0,false,false,any,armor,"Found loot: odd, specific and usually worth little."
-found_clothing,[loot_clothing],,found_loot,imported,standard,1,0,false,false,any,clothing,"Found loot: odd, specific and usually worth little."
-found_container,[loot_container],,found_loot,imported,standard,1,0,false,false,any,container,"Found loot: odd, specific and usually worth little."
-found_jewelery,[loot_jewelery_and_other_valuables],,found_loot,imported,standard,10,0,false,false,any,jewelery,"Found loot: odd, specific and usually worth little."
-found_text,[loot_text],,found_loot,imported,standard,2,0,false,false,any,text,"Found loot: odd, specific and usually worth little."
-found_weapon,[loot_weapon],,found_loot,imported,standard,5,0,false,false,any,weapon,"Found loot: odd, specific and usually worth little."
-found_other,[loot_other],,found_loot,imported,standard,1,0,false,false,any,other,"Found loot: odd, specific and usually worth little."
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
+found_armor,[loot_armor],,found_loot,imported,standard,10,0,false,false,any,armor,"Found loot: odd, specific and usually worth little.",
+found_clothing,[loot_clothing],,found_loot,imported,standard,1,0,false,false,any,clothing,"Found loot: odd, specific and usually worth little.",
+found_container,[loot_container],,found_loot,imported,standard,1,0,false,false,any,container,"Found loot: odd, specific and usually worth little.",
+found_jewelery,[loot_jewelery_and_other_valuables],,found_loot,imported,standard,10,0,false,false,any,jewelery,"Found loot: odd, specific and usually worth little.",
+found_text,[loot_text],,found_loot,imported,standard,2,0,false,false,any,text,"Found loot: odd, specific and usually worth little.",
+found_weapon,[loot_weapon],,found_loot,imported,standard,5,0,false,false,any,weapon,"Found loot: odd, specific and usually worth little.",
+found_other,[loot_other],,found_loot,imported,standard,1,0,false,false,any,other,"Found loot: odd, specific and usually worth little.",

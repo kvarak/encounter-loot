@@ -1,19 +1,19 @@
 text,weight,value_gp,value_multiplier,notes
-,1,,,"Roll on its 18-entry table when used. Example result: Fool: You are immune to being charmed, but every time you perform a Charisma check or saving throw, you do so with disadvantage."
-,1,,,Roll on its 18-entry table when used. Example result: Vizier: Your next INT/WIS check succeeds automatically.
-,1,,,"Roll on its 18-entry table when used. Example result: Sun: At some random point during the day, the player will come across or be gifted 5d10 gold pieces."
-,1,,,Roll on its 18-entry table when used. Example result: The Fates: The player's next failed skill check is changed to an automatic success.
-,1,,,"Roll on its 18-entry table when used. Example result: Throne: Your attire changes to an extravagant, expensive, noble's clothing. You have +1 Charisma while wearing it."
-,1,,,Roll on its 18-entry table when used. Example result: Key: The next locked door the player encounters will magically unlock.
-,1,,,Roll on its 18-entry table when used. Example result: Knight: An Animated Armor comes to your aid.
-,1,,,Roll on its 18-entry table when used. Example result: Gem: 3d10 x 2 worth of gold falls from the sky in the form of gemstones.
-,1,,,"Roll on its 18-entry table when used. Example result: Talons: At the moment the card is drawn, the player loses a random item from their equipment list."
-,1,,,Roll on its 18-entry table when used. Example result: Flames: 1d4 minor demons are summoned within 100 feet of you.
-,1,,,Roll on its 18-entry table when used. Example result: Idiot: You gain disadvantage on all Wisdom and Intelligence checks.
-,1,,,Roll on its 18-entry table when used. Example result: Euryale: The player's next int/wis check or save is an automatic fail.
-,1,,,Roll on its 18-entry table when used. Example result: Shield: The next attack that would hit you misses instead.
-,1,,,Roll on its 18-entry table when used. Example result: Alchemist: You receive 3 unidentifiable potions.
-,1,,,Roll on its 18-entry table when used. Example result: Egg: You or the ally of your choice regain all HP and Hit Dice.
-,1,,,"Roll on its 18-entry table when used. Example result: Coward: Next combat you get in, you are afflicted with fear. You can take an action each round to attempt a Wisdom save (DC 13)."
-,1,,,Roll on its 18-entry table when used. Example result: Blind Prophet: You fail your next insight or perception check using vision.
-,1,,,Roll on its 18-entry table when used. Example result: Goblin: In d6xd4 hours you will experience confusion for an hour. When they take an action roll a d10 on the Confusion Spell table and use its effect.
+"Fool: You are immune to being charmed, but every time you perform a Charisma check or saving throw, you do so with disadvantage.",1,,,
+Vizier: Your next INT/WIS check succeeds automatically.,1,,,
+"Sun: At some random point during the day, the player will come across or be gifted 5d10 gold pieces.",1,,,
+The Fates: The player's next failed skill check is changed to an automatic success.,1,,,
+"Throne: Your attire changes to an extravagant, expensive, noble's clothing. You have +1 Charisma while wearing it.",1,,,
+Key: The next locked door the player encounters will magically unlock.,1,,,
+Knight: An Animated Armor comes to your aid.,1,,,
+Gem: 3d10 x 2 worth of gold falls from the sky in the form of gemstones.,1,,,
+"Talons: At the moment the card is drawn, the player loses a random item from their equipment list.",1,,,
+Flames: 1d4 minor demons are summoned within 100 feet of you.,1,,,
+Idiot: You gain disadvantage on all Wisdom and Intelligence checks.,1,,,
+Euryale: The player's next int/wis check or save is an automatic fail.,1,,,
+Shield: The next attack that would hit you misses instead.,1,,,
+Alchemist: You receive 3 unidentifiable potions.,1,,,
+Egg: You or the ally of your choice regain all HP and Hit Dice.,1,,,
+"Coward: Next combat you get in, you are afflicted with fear. You can take an action each round to attempt a Wisdom save (DC 13).",1,,,
+Blind Prophet: You fail your next insight or perception check using vision.,1,,,
+Goblin: In d6xd4 hours you will experience confusion for an hour. When they take an action roll a d10 on the Confusion Spell table and use its effect.,1,,,

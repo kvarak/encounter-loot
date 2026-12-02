@@ -32,7 +32,7 @@ WORDS_OUT = DATA / "word_tables" / "imported"
 ITEMS_OUT = DATA / "items"
 WORD_HEADER = ["text", "weight", "value_gp", "value_multiplier", "notes"]
 ITEM_HEADER = ["id", "name", "plural", "category", "subtype", "rarity", "value_gp", "weight_lb",
-               "requires_attunement", "equippable", "usable_by", "tags", "notes"]
+               "requires_attunement", "equippable", "usable_by", "tags", "notes", "effects"]
 
 SHEETS = {
     "pockets": "1ohcDnC-1JzWsgt2tRwmVoUrNbSBPoMAF_BH3dQsRg-A",
@@ -407,8 +407,9 @@ def words_for(block: Block, resolver: Resolver, report: Report, headers: dict[st
 
 
 def item(item_id: str, name: str, category: str, rarity: str, value: float, notes: str, tags: str = "",
-         subtype: str = "imported", attunement: bool = False) -> list:
-    return [item_id, name, "", category, subtype, rarity, value, 0, str(attunement).lower(), "false", "any", tags, notes]
+         subtype: str = "imported", attunement: bool = False, effects: str = "") -> list:
+    return [item_id, name, "", category, subtype, rarity, value, 0, str(attunement).lower(), "false", "any", tags, notes,
+            effects]
 
 
 def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: set[str]) -> tuple[dict, dict, Report]:
@@ -479,18 +480,23 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
                           "", "", tab_slug(tab)))
     items["magic_finds.csv"] = magic
 
-    # Things of wonder: the item, its description and one example result from its table.
+    # Things of wonder: the item, its description and its whole effects table.
     wonder = []
     for tab, raw in tabs.get("wonder", []):
         for name, desc, effects in wonder_blocks(tab, raw):
             table_id = f"wonder_{snake(name)}"[:60]
             block = Block("wonder", tab, name, [])
-            # Notes of the item itself are never filled in, so the description rides along with each example.
-            intro = convert(desc, block, resolver, report) if desc else f"Roll on its {len(effects)}-entry table when used."
-            word_tables[table_id] = [["", 1, "", "", f"{intro} Example result: {convert(e, block, resolver, report)}"]
-                                     for e in effects]
-            wonder.append(item(table_id, f"{clean(name)}[{table_id}]", "magic_item", "rare", 2000, "", "wonder", "wondrous"))
+            word_tables[table_id] = [[convert(e, block, resolver, report), 1, "", "", ""] for e in effects]
+            notes = _plain(short(convert(desc, block, resolver, report))) if desc else ""
+            wonder.append(item(table_id, clean(name), "magic_item", "rare", 2000, notes, "wonder", "wondrous",
+                               effects=table_id))
     items["things_of_wonder.csv"] = wonder
+    # The magic sheet repeats some of them with only "See Table of Wonder for effects"; keep the full ones.
+    wonder_names = [set(re.findall(r"[a-z]+", row[1].lower())) - {"of", "set", "the"} for row in wonder]
+    for table_id, rows in word_tables.items():
+        if table_id.startswith("magic_"):
+            word_tables[table_id] = [r for r in rows if not ("Wonder" in r[4] and any(
+                names <= set(re.findall(r"[a-z]+", r[0].lower())) for names in wonder_names))]
 
     # Extra equipment: rows with a name and a price that the equipment list does not have yet.
     equipment = []
@@ -507,9 +513,16 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
                 continue
             existing_names.add(base_name(natural))
             equipment.append([f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
-                              parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note])
+                              parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note, ""])
     items["more_equipment.csv"] = equipment
     return word_tables, items, report
+
+
+def _plain(text: str) -> str:
+    """Item notes are shown as written, so they must not hold choices: keep the first option of each."""
+    while re.search(r"\{[^{}]*\}", text):
+        text = re.sub(r"\{([^{};]*)(?:;[^{}]*)?\}", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def _tab_name(tab: str) -> str:

@@ -241,3 +241,21 @@ def test_variety_counts_distinct_names_and_is_capped(data_dir):
     assert variety(catalog.items["metal_ring"], catalog) == 4
     assert variety(catalog.items["any_blade"], catalog) == VARIETY_CAP
     assert catalog.pick_weight(catalog.items["metal_ring"]) == 4
+
+
+def test_an_item_carries_its_whole_effects_table(data_dir):
+    from app.loot_engine import describe_item
+
+    (data_dir / "word_tables").mkdir(exist_ok=True)
+    (data_dir / "word_tables/chaos.csv").write_text("text,weight\nYou glow.,1\nYou shrink {2-2} inches.,1\n")
+    (data_dir / "items/wonder.csv").write_text(ITEM_HEADER.rstrip() + ",effects\n"
+        "chaos_blade,Chaos blade,,magic_item,weapon,rare,2000,3,false,true,any,,Roll a d2 on a hit.,chaos\n"
+        "lost_blade,Lost blade,,magic_item,weapon,rare,2000,3,false,true,any,,,missing\n")
+    catalog = load_catalog(data_dir)
+
+    described = describe_item(catalog.items["chaos_blade"], 1, catalog, random.Random(1))
+
+    assert described.notes == "Roll a d2 on a hit."
+    assert described.effects == ["You glow.", "You shrink 2 inches."]
+    assert "lost_blade" not in catalog.items
+    assert_issue(catalog, "unknown word table 'missing' in effects", source="items/lost_blade")

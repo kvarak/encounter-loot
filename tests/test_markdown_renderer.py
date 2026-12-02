@@ -216,3 +216,24 @@ def test_engine_entries_carry_item_notes():
     longsword = next(e for e in result.entries if e.item_id == "longsword")
     assert longsword.notes == catalog.items["longsword"].notes == "1d8 slashing"
     assert all(e.notes == "" for e in result.entries if e.coins)
+
+
+def test_effects_tables_are_listed_with_notes_only():
+    from app.markdown_renderer import _line
+    from app.models import GeneratedEntry
+
+    entry = GeneratedEntry(id="e1", owner_id="o", owner_label="O", source="cache", text="Chaos blade", usability="cache",
+                           value_gp=2000, tags=[], notes="Roll a d2 on a hit.", effects=["You glow.", "You shrink."])
+
+    assert _line(entry) == "Chaos blade"
+    assert _line(entry, include_notes=True, full=True) == "Chaos blade: *Roll a d2 on a hit.*\n    - 1: You glow.\n    - 2: You shrink."
+    assert _line(entry, include_notes=True) == "Chaos blade: *Roll a d2 on a hit.* (d2 effects table)"
+
+
+def test_effect_tables_keep_their_own_ranges():
+    from app.name_templates import effect_rows
+
+    assert effect_rows(["01-04: Laughter", "05: Fire", "06-99 Nothing happens", "00: Something weird"]) == (
+        100, [("01-04", "Laughter"), ("05", "Fire"), ("06-99", "Nothing happens"), ("00", "Something weird")])
+    assert effect_rows(["Toads", "Trees", "3-6. Wild surge"]) == (6, [("1", "Toads"), ("2", "Trees"), ("3-6", "Wild surge")])
+    assert effect_rows(["500 silver pieces", "Rope"]) == (2, [("1", "500 silver pieces"), ("2", "Rope")])

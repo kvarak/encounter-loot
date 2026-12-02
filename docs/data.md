@@ -64,6 +64,7 @@ Recognized proficiency groups: `simple weapons`, `martial weapons`, `light armor
 | `notes` | no | text | shown when Show notes is on |
 | `usage_die` | no | die | full die of a stack or kit (Varlyn usage dice) |
 | `flask` | no | boolean | can be bought in a flask (Varlyn flasks) |
+| `effects` | no | word table id | the item's whole effect table (a Deck of Many Things, a Chaos Weapon): every word, in order, is shown with the item |
 
 Tags with a meaning:
 
@@ -196,5 +197,5 @@ Problems never crash the app; they are listed at the top of the page.
 
 | Level | Cause | Effect |
 |---|---|---|
-| Error | missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair, unfillable placeholder, choice or name dice (unknown word table, unbalanced braces or brackets, bad range, too many dice or sides, filter matching no items, word table that can never finish, duplicate word table file name) | the record and anything depending on it is left out; rolling is disabled |
+| Error | unknown `effects` table, missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair, unfillable placeholder, choice or name dice (unknown word table, unbalanced braces or brackets, bad range, too many dice or sides, filter matching no items, word table that can never finish, duplicate word table file name) | the record and anything depending on it is left out; rolling is disabled |
 | Warning | unknown field, unused `usable_by` tag, template item a creature cannot use or that needs attunement, backup weapon not weaker, empty rarity, empty encounter, `plural` on a name with placeholders | loaded as is; rolling works |

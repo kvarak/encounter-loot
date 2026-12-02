@@ -14,6 +14,13 @@
         {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
         <span class="value">{{ money(item.value_gp) }}</span>
         {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
+        {% if item.effects %}
+        {% set die, rows = effect_rows(item.effects) %}
+        <details class="effects">
+          <summary>d{{ die }} effects table</summary>
+          <dl>{% for label, text in rows %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endfor %}</dl>
+        </details>
+        {% endif %}
       </div>
       <button type="button" class="icon delete remove-item" title="Remove" aria-label="Remove {{ item.text }}">✕</button>
     </li>

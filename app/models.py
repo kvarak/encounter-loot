@@ -52,6 +52,7 @@ class Item:
     usage_die: str = ""  # max usage die for stacks and kits, e.g. "d12"
     flask: bool = False  # can be bought in a flask
     source: str = ""  # file name without .csv, e.g. "magic_weapons"; set by the loader
+    effects: str = ""  # word table listing all its effects (a Deck of Many Things), shown in full
 
 
 @dataclass
@@ -170,6 +171,7 @@ class GeneratedEntry:
     slot: str | None = None  # weapon, backup_weapon, armor, shield, ammunition or coins
     usage_die: str | None = None  # current usage die of a stack, kit or flask
     notes: str = ""  # item notes (damage, AC, effect); shown in Markdown only on request
+    effects: list[str] = field(default_factory=list)  # the item's whole effect table, in order
     coins: dict[str, int] = field(default_factory=dict)  # denomination -> amount, coin entries only
     pinned: bool = False
 

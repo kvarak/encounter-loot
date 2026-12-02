@@ -8,7 +8,7 @@ be limited to some item files (sources).
 """
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from app.dice import weighted_choice
@@ -62,6 +62,7 @@ class QuickItem:
     value_gp: float
     notes: str
     category: str
+    effects: list[str] = field(default_factory=list)  # the item's whole effect table, if it has one
 
 
 def describe_wealth(wealth: str) -> str:
@@ -108,7 +109,7 @@ def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lam
 
 def _quick(item: Item, catalog: Catalog, rng: random.Random) -> QuickItem:
     described = describe_item(item, 1, catalog, rng)
-    return QuickItem(described.text, described.value_gp, described.notes, item.category)
+    return QuickItem(described.text, described.value_gp, described.notes, item.category, described.effects)
 
 
 def _sorted(items) -> list[Item]:
