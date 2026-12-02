@@ -223,6 +223,11 @@ class Catalog:
     loot_tables: dict[str, LootTable] = field(default_factory=dict)
     encounters: dict[str, Encounter] = field(default_factory=dict)
     issues: "list[ValidationIssue]" = field(default_factory=list)
+    item_weights: dict[str, int] = field(default_factory=dict)  # item id -> variety, set by the loader
+
+    def pick_weight(self, item: Item) -> int:
+        """Chance of an item in random picks: templates that roll many names count for more."""
+        return self.item_weights.get(item.id, 1)
 
     def item_pool(self, entry: LootTableEntry) -> list[Item]:
         """Items a magic_item or random_item entry can pick from, sorted by id for reproducible rolls."""

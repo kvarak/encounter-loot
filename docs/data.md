@@ -105,6 +105,7 @@ Word table columns:
 - Inserted item names start lowercase; the finished name starts uppercase. Empty words leave no extra spaces.
 - Item filters only insert plain items (no placeholders or dice). `plural` is ignored for names with placeholders or dice.
 - Other columns (category, rarity, tags, `usable_by` and so on) come from the item row, not from the inserted item.
+- Variety: random picks (`random_item`, `magic_item`, quick items) weight an item by how many distinct names it can roll, from 1 for a plain item up to 20. Choices and tables add up, parts side by side multiply, `{x-y}` ranges and dice do not count.
 
 ### Dice in names
 
@@ -147,8 +148,8 @@ Ammunition is only added when one of the chosen weapons has the `ammunition` tag
 |---|---|---|
 | `coins` | `amount` (coins) | coins, merged per owner |
 | `item` | `item_id`, `quantity` (dice), `tags` (list), `flask` (boolean), `usage_die` (die or list) | that item |
-| `random_item` | `category` and/or `tag`, `max_value_gp`, `quantity`, `flask`, `usage_die` | one item matching the filters |
-| `magic_item` | `rarity` | one item with category `magic_item` and that rarity |
+| `random_item` | `category` and/or `tag`, `max_value_gp`, `quantity`, `flask`, `usage_die` | one item matching the filters, weighted by variety |
+| `magic_item` | `rarity` | one item with category `magic_item` and that rarity, weighted by variety |
 | `gems` | `count` (dice), `value_each_gp` | gems |
 | `none` | | nothing; the pick is used up |
 

@@ -1,4 +1,5 @@
 import random
+from collections import Counter
 
 import pytest
 
@@ -73,3 +74,22 @@ def test_generation_only_picks_from_chosen_sources(catalog):
 
     assert items and all(names[i.text].source == "weapons_armor" for i in items)
     assert generate(catalog, rng, "magic", "average", 3, {"weapons_armor"}) == []
+
+
+def test_templates_outweigh_fixed_items_and_tiny_rarities_join_the_one_below(catalog):
+    from dataclasses import replace
+
+    from app.quick_items import _magic
+
+    base = catalog.items["cloak_protection"]
+    template = replace(base, id="many_cloaks", rarity="rare")
+    fixed = replace(base, id="one_ring", rarity="rare")
+    tiny = replace(base, id="lone_very_rare", rarity="very_rare")
+    weights = {"many_cloaks": 20, "one_ring": 1, "lone_very_rare": 1}
+    rng = random.Random(1)
+
+    picks = Counter(_magic([template, fixed, tiny], rng, "rich", lambda i: weights[i.id]).id for _ in range(2000))
+
+    # very rare (weight 1) is under a tenth of rare (21), so it is rolled among the rare items
+    assert picks["many_cloaks"] > 15 * picks["lone_very_rare"]
+    assert picks["one_ring"] > 0 and picks["lone_very_rare"] > 0

@@ -388,7 +388,8 @@ class LootEngine:
                 quantity = resolve_quantity(pick.quantity, self.rng) if pick.type == "random_item" else 1
                 if not pool or quantity <= 0:
                     return None
-                return self._item_entry(result, owner, self.rng.choice(pool), quantity, source, pick.tags,
+                item = weighted_choice(pool, self.rng, weight=self.catalog.pick_weight)
+                return self._item_entry(result, owner, item, quantity, source, pick.tags,
                                         flask=pick.flask, usage_die=pick.usage_die)
             case "gems":
                 count = resolve_quantity(pick.count, self.rng)

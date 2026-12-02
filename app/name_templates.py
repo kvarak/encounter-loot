@@ -215,3 +215,46 @@ def _split_sentences(text: str) -> tuple[str, list[str]]:
 def _sentence(note: str) -> str:
     note = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", note)).strip()
     return note if note.endswith((".", "!", "?")) else note + "."
+
+
+VARIETY_CAP = 20  # a template counts as at most this many items when picking at random
+
+
+def variety(item: Item, catalog: Catalog) -> int:
+    """How many distinct names an item can roll, at most VARIETY_CAP; 1 for a plain item.
+
+    Random picks weight items by this, so a fixed "Pipe of smoke monsters" is not as likely as a
+    template that rolls hundreds of different weapons.
+    """
+    if not is_template(item.name):
+        return 1
+    return max(1, min(VARIETY_CAP, _variety(item.name, catalog, frozenset())))
+
+
+def _variety(text: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_000) -> int:
+    """Distinct results of a text: choices and tables add up, parts next to each other multiply."""
+    total, i = 1, 0
+    while i < len(text) and total < limit:
+        if text[i] == "{":
+            end = _closing_brace(text, i)
+            inner = text[i + 1:end]
+            if not RANGE.fullmatch(inner):  # a number range does not make a different item
+                total *= max(1, sum(_variety(option, catalog, seen) for option in set(_split_options(inner))))
+            i = end + 1
+        elif text[i] == "[":
+            end = text.index("]", i)
+            total *= _reference_variety(text[i + 1:end], catalog, seen)
+            i = end + 1
+        else:
+            i += 1
+    return min(total, limit)
+
+
+def _reference_variety(content: str, catalog: Catalog, seen: frozenset[str]) -> int:
+    reference = parse_reference(content)
+    if reference.filters:
+        return max(1, len(matching_items(catalog, reference)))
+    if reference.table in seen or reference.table not in catalog.word_tables:
+        return 1
+    texts = {word.text for word in catalog.word_tables[reference.table].words}
+    return max(1, sum(_variety(text, catalog, seen | {reference.table}) for text in texts))

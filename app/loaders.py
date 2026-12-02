@@ -29,7 +29,7 @@ from app.models import (
     Word,
     WordTable,
 )
-from app.name_templates import TABLE_ID, check_syntax, is_template, matching_items, references
+from app.name_templates import TABLE_ID, check_syntax, is_template, matching_items, references, variety
 from app.validation import ValidationIssue, average_damage, compatibility_warnings, is_ranged
 
 ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
@@ -195,6 +195,7 @@ class _Loader:
             self.load_loot_table(path)
         for path in sorted((self.data_dir / "encounters").glob("*.toml")):
             self.load_encounter(path)
+        self.catalog.item_weights = {i.id: variety(i, self.catalog) for i in self.catalog.items.values()}
         return self.catalog
 
     def read_toml(self, path: Path) -> dict | None:

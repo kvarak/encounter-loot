@@ -1,9 +1,11 @@
 """Quick items: a handful of random magic or mundane items, without an encounter.
 
 Wealth runs from poor to rich. For magic items it shifts the rarity weights; for
-mundane items it picks a value band. Mundane picks choose a category first, so a
-band full of poisons or gear still gives varied results. Both can be limited to
-some item files (sources).
+mundane items it picks a value band. Items are weighted by their variety (a
+template that rolls many names counts for more than one fixed item). Mundane
+categories get a share by the square root of their size, so a band full of
+poisons still gives varied results without a one-item category taking over.
+Both can be limited to some item files (sources).
 """
 
 import random
@@ -33,6 +35,8 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
     "wealthy": (25, 250),
     "rich": (100, float("inf")),
 }
+RARITIES = ("common", "uncommon", "rare", "very_rare", "legendary")
+SMALL_POOL = 10  # a rarity with under a tenth of the variety of the rarity below is rolled with it
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
 LABELS = {"weapons_armor": "Weapons and armor"}
 
@@ -91,7 +95,7 @@ def generate(
     items: list[Item] = []
     for _ in range(count):
         for _ in range(RETRIES):
-            item = pick(candidates, rng, wealth)
+            item = pick(candidates, rng, wealth, catalog.pick_weight)
             if item is None or item not in items:
                 break
         if item:
@@ -99,23 +103,40 @@ def generate(
     return [_quick(item, catalog, rng) for item in items]
 
 
-def _magic(candidates: list[Item], rng: random.Random, wealth: str) -> Item | None:
-    pools = {r: _sorted(i for i in candidates if is_magic(i) and i.rarity == r)
-             for r in RARITY_WEIGHTS[wealth]}
-    rarities = [r for r in pools if pools[r]]
-    if not rarities:
+def _magic(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
+    """A rarity by the wealth's weights, then an item by variety.
+
+    A rarity with far less variety than the one below it (two fixed very rare items next to many
+    rare templates) is rolled together with that one, so each of its items is not picked half the time.
+    """
+    pools: list[tuple[int, list[Item]]] = []  # (rarity weight, items), lowest rarity first
+    for rarity in RARITIES:
+        share = RARITY_WEIGHTS[wealth].get(rarity, 0)
+        items = _sorted(i for i in candidates if is_magic(i) and i.rarity == rarity)
+        if not share or not items:
+            continue
+        if pools and sum(map(weight, items)) * SMALL_POOL < sum(map(weight, pools[-1][1])):
+            pools[-1] = (pools[-1][0] + share, pools[-1][1] + items)
+        else:
+            pools.append((share, items))
+    if not pools:
         return None
-    rarity = weighted_choice(rarities, rng, weight=RARITY_WEIGHTS[wealth].get)
-    return rng.choice(pools[rarity])
+    _, items = weighted_choice(pools, rng, weight=lambda pool: pool[0])
+    return weighted_choice(items, rng, weight=weight)
 
 
-def _mundane(candidates: list[Item], rng: random.Random, wealth: str) -> Item | None:
+def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
     low, high = VALUE_BANDS[wealth]
     pool = _sorted(i for i in candidates if is_mundane(i) and low <= i.value_gp <= high)
     if not pool:
         return None
-    category = rng.choice(sorted({i.category for i in pool}))
-    return rng.choice([i for i in pool if i.category == category])
+    by_category: dict[str, list[Item]] = {}
+    for item in pool:
+        by_category.setdefault(item.category, []).append(item)
+    categories = sorted(by_category)
+    share = {c: round(100 * sum(weight(i) for i in by_category[c]) ** 0.5) for c in categories}
+    category = weighted_choice(categories, rng, weight=share.get)
+    return weighted_choice(by_category[category], rng, weight=weight)
 
 
 def _quick(item: Item, catalog: Catalog, rng: random.Random) -> QuickItem:
