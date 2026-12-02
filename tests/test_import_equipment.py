@@ -1,6 +1,6 @@
 import pytest
 
-from tools.import_equipment import convert, convert_poisons, convert_rule_items, natural_name, parse_price
+from tools.import_equipment import clean, convert, convert_poisons, convert_rule_items, natural_name, parse_price
 
 
 @pytest.mark.parametrize(
@@ -57,7 +57,7 @@ def test_convert_combines_sheet_prices_with_weapon_mechanics():
 
     longsword = files["weapons_armor.csv"][0]
     assert (longsword["id"], longsword["value_gp"], longsword["subtype"]) == ("longsword", "15", "martial")
-    assert longsword["notes"] == "Martial weapon, 1d8 slashing. Properties: versatile."
+    assert longsword["notes"] == "1d8 slashing"
     assert longsword["usable_by"] == "humanoid;armed" and longsword["equippable"] == "true"
     assert files["weapons_armor.csv"][1]["tags"] == "armor;light"
     assert files["weapons_armor.csv"][1]["notes"] == "Light armor, AC 11 + Dex."
@@ -159,3 +159,15 @@ def test_long_notes_end_at_a_sentence():
     text = "First sentence is here. " * 30
     trimmed = short(text, 100)
     assert len(trimmed) <= 100 and trimmed.endswith("here.")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("dogs, horses, and oxen", "dogs, horses and oxen"),
+        ("wood, horn, or tin. Fork, knife, and spoon", "wood, horn or tin. Fork, knife and spoon"),
+        ("bread and cheese, and a candle", "bread and cheese, and a candle"),
+    ],
+)
+def test_clean_drops_the_oxford_comma(text, expected):
+    assert clean(text) == expected

@@ -99,3 +99,9 @@ id = "instrument"
 weight = 3
 type = "random_item"
 tag = "instrument"
+
+[[entries]]
+id = "one_use_magic"
+weight = 5
+type = "random_item"
+category = "magic_consumable"

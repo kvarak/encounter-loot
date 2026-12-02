@@ -81,3 +81,9 @@ id = "trade_goods"
 weight = 7
 type = "random_item"
 category = "trade_goods"
+
+[[entries]]
+id = "one_use_magic"
+weight = 5
+type = "random_item"
+category = "magic_consumable"

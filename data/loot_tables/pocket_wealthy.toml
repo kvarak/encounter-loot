@@ -61,3 +61,10 @@ quantity = 1
 id = "nothing"
 weight = 5
 type = "none"
+
+[[entries]]
+id = "one_use_magic"
+weight = 5
+type = "random_item"
+category = "magic_consumable"
+max_value_gp = 100

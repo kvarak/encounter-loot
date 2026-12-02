@@ -159,6 +159,7 @@ def clean(text: str) -> str:
     replacements = {"\u2212": "-", "\u2019": "'", "\u2018": "'", "\u201c": "", "\u201d": "", "\u2014": "-", "\u2013": "-"}
     for old, new in replacements.items():
         text = text.replace(old, new)
+    text = re.sub(r"(, [^,.;:()]+), (and|or) ", r"\1 \2 ", text)  # house style: no Oxford comma
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -185,18 +186,10 @@ def armor_text(ac: str) -> str:
     return ac.replace("stealth disadv.", "disadvantage on Stealth checks").replace("Str ", "requires Str ").rstrip(".")
 
 
-def humanize(tag: str) -> str:
-    return {"close_quarters": "close quarters combat", "armor_piercer": "armor piercer"}.get(tag, tag.replace("_", "-"))
 
-
-def weapon_notes(subtype: str, damage: str, tags: str) -> str:
-    """'martial_ranged', '1d8 piercing, 150/600', 'ranged;ammunition' ->
-    'Martial ranged weapon, 1d8 piercing, range 150/600. Properties: ammunition.'"""
-    kind = subtype.replace("_two_handed_reach", " two-handed reach").replace("_two_handed", " two-handed").replace("_", " ")
-    damage = re.sub(r", (\d+/\d+)", r", range \1", damage)
-    props = [humanize(t) for t in tags.split(";") if t and t != "ranged"]
-    text = f"{kind[0].upper()}{kind[1:]} weapon, {damage}."
-    return text + (f" Properties: {', '.join(props)}." if props else "")
+def weapon_notes(damage: str) -> str:
+    """Damage and damage type only, e.g. '1d8 piercing, 150/600' -> '1d8 piercing'."""
+    return re.sub(r", \d+/\d+", "", damage)
 
 
 MEASURES = {"gallon", "mug", "hunk", "chunk", "loaf"}
@@ -309,7 +302,7 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
             add("weapons_armor.csv", item_row(
                 id=id_, name=display, plural=plural, category="weapon", subtype=subtype, value_gp=price or 0,
                 weight_lb=parse_weight(r.get("Weight"), weight), equippable="true", usable_by="humanoid;armed",
-                tags=";".join(filter(None, ["weapon", tags])), notes=weapon_notes(subtype, damage, tags)))
+                tags=";".join(filter(None, ["weapon", tags])), notes=weapon_notes(damage)))
         elif name in ARMOR:
             id_, display, subtype, ac, weight = ARMOR[name]
             add("weapons_armor.csv", item_row(

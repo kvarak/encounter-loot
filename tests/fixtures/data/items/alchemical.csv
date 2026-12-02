@@ -20,7 +20,7 @@ ghostbane_oil,Ghostbane Oil,doses of ghostbane oil,alchemical,item,standard,30,0
 glass_gargle,Glass gargle,doses of glass gargle,alchemical,item,standard,5,0.1,false,false,any,alchemical,"Glass gargle is a gritty, cloudy liquid that, when gargled, roughens the voice..."
 liquid_ice,Liquid ice,doses of liquid ice,alchemical,bomb,standard,20,0.5,false,false,any,alchemical;usable,"Also known as Alchemist's ice, this sealed jar of crystalline blue fluid..."
 noxious_aromatic,Noxious aromatic,doses of noxious aromatic,alchemical,bomb,standard,10,0.5,false,false,any,alchemical;usable,This glass container of foul-smelling oil shatters easily upon impact
-powdered_chalk,Powdered chalk,doses of powdered chalk,alchemical,bomb,standard,0.01,0.5,false,false,any,alchemical;usable,"Powdered chalk, flour, and similar materials are popular with adventurers for..."
+powdered_chalk,Powdered chalk,doses of powdered chalk,alchemical,bomb,standard,0.01,0.5,false,false,any,alchemical;usable,"Powdered chalk, flour and similar materials are popular with adventurers for..."
 smelling_salt,Smelling salt,doses of smelling salt,alchemical,bomb,standard,5,0.5,false,false,any,alchemical;usable,These sharply scented gray crystals cause people inhaling them to regain...
 smoke_pellet,Smoke pellet,doses of smoke pellet,alchemical,item,standard,10,0.1,false,false,any,alchemical,This small clay sphere contains two alchemical substances separated by a thin...
 smokestick,Smokestick,doses of smokestick,alchemical,item,standard,10,0.1,false,false,any,alchemical,"This alchemically treated wooden stick instantly creates thick, opaque smoke..."
