@@ -1,0 +1,3 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+ring_protection,Ring of protection,,magic_item,ring,rare,3500,0,true,true,any,usable,Requires attunement. You gain a +1 bonus to AC and saving throws while wearing this ring.
+ring_regeneration,Ring of regeneration,,magic_item,ring,very_rare,12000,0,true,true,any,,"Requires attunement. While wearing this ring, you regain 1d6 hit points every 10 minutes, provided you have at least 1 hit point. Lost body parts regrow and are fully functional after 1d6 + 1 days."

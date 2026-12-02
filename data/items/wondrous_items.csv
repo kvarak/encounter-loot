@@ -1,2 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-wondrous_item,[wondrous_form] [wondrous_effect],,magic_item,wondrous,uncommon,0,1,false,false,any,usable,Magic item.

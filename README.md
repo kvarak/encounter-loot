@@ -55,8 +55,8 @@ encounter
 | `data/creatures/` | creature stat blocks (CSV) |
 | `data/equipment_templates.toml` | what each kind of creature wears and wields, by role |
 | `data/loot_tables/` | weighted loot tables, named by wealth and context (`pocket_poor` ... `treasure_hoard`) |
-| `data/items/` | about 750 items; most are imported from the Varlyn equipment sheet, the rules pages and the loot generator sheets, the rest (magic items, art, plot hooks, junk) are hand-written |
-| `data/word_tables/imported/` | about 300 tables imported from the loot generator sheets (`make import-loot`): pocket loot, nonmagical loot, magic items, quirks and things of wonder; their entry points are `pocket_finds.csv`, `found_loot.csv`, `magic_finds.csv`, `things_of_wonder.csv` and `more_equipment.csv` |
+| `data/items/<kind>/` | about 680 items in one folder per kind (weapons, armor, clothing, jewelry and art, wondrous, potions and consumables, gear, tools and so on); each folder holds one file per source, named by where it comes from: `dnd_` (the dnd site: equipment sheet and rules pages), `import_` (the loot generator sheets) or `created_` (hand-written) |
+| `data/word_tables/imported/` | about 300 tables imported from the loot generator sheets (`make import-loot`): pocket loot, nonmagical loot, magic items, quirks and things of wonder; their entry points are the `import_*.csv` files in the kind folders |
 | `data/word_tables/` | 41 weighted word lists that fill `[placeholders]` in item names: weapon and armor prefixes and suffixes, weapon names, wondrous forms and quirks, art, curiosities, junk and trinkets, books, letters, names and lost places |
 
 Problems in the data never crash the app: errors and warnings are shown at the top of the page, and rolling is disabled while there are errors.

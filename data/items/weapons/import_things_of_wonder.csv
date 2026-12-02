@@ -1,0 +1,3 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
+wonder_chaos_weapon,Chaos Weapon,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"When you roll a 1 or a 20 on a d20, roll another d20 to create a random effect. Each time you roll, the new effect replaces any previous effect. Unless otherwise stated, the weapon returns to its normal state when you finish a short or long rest.",wonder_chaos_weapon
+wonder_transforming_bow,Transforming Bow,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,This weapon transforms any missile fired into a random projectile.,wonder_transforming_bow

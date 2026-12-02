@@ -3,8 +3,8 @@
 Six public Google Sheets hold random tables: pocket loot, a nonmagical loot generator, magic items,
 item quirks, things of wonder and extra equipment. Their tables become word tables in
 data/word_tables/imported/ and a few items per sheet become the entry points that loot tables and
-quick items can pick (pocket_finds.csv, found_loot.csv, magic_finds.csv, things_of_wonder.csv and
-more_equipment.csv in data/items/). Run it again to refresh; do not hand-edit the output.
+quick items can pick (the import_*.csv files in the kind folders of data/items/, such as
+weapons/import_magic_finds.csv). Run it again to refresh; do not hand-edit the output.
 
 A sheet tab holds side-by-side blocks of rows `from - to size [weight] text [description] [att]` under
 a header row with the table's name. Texts use `[tableName]` references, `{a;b;c}` choices, `{x-y}`
@@ -109,6 +109,29 @@ ALIASES = {
 NOT_TABLES = {"typespecifictable", "xx"}  # references to tables that are not in the shared sheets
 OWN_TABLES = {"damage_type"}  # app word tables the keywords map to
 CATEGORY_VALUES = {"armor": 10, "clothing": 1, "container": 1, "jewelery": 10, "text": 2, "weapon": 5, "other": 1}
+# Items go to data/items/<kind>/, so a quick-items pill covers one kind of item from every source.
+FOUND_KINDS = {  # loot type -> (folder, category)
+    "armor": ("armor", "armor"), "weapon": ("weapons", "weapon"), "clothing": ("clothing", "clothing"),
+    "jewelery": ("jewelry_and_art", "treasure"), "text": ("books_and_letters", "gear"),
+    "container": ("gear", "gear"), "other": ("trinkets_and_junk", "curiosity"),
+}
+MAGIC_TABS = {  # magic sheet tab -> folder
+    "armor": "armor", "weapon": "weapons", "clothing": "clothing", "jewelery": "jewelry_and_art",
+    "rod_staff_wand": "wondrous", "wondrous": "wondrous", "single_use": "potions_and_consumables",
+}
+CATEGORY_FOLDERS = {"gear": "gear", "clothing": "clothing", "tool": "tools"}
+# Files this importer writes in the kind folders (import_; the dnd site import writes dnd_, hand-written files are created_).
+OUTPUT_FILES = ("import_pocket_finds.csv", "import_found.csv", "import_magic_finds.csv", "import_things_of_wonder.csv",
+                "import_more_equipment.csv")
+
+
+def wonder_folder(name: str) -> str:
+    words = set(re.findall(r"[a-z]+", name.lower()))
+    for folder, hints in (("weapons", {"weapon", "bow"}), ("armor", {"armor", "shield"}), ("clothing", {"coat"}),
+                          ("jewelry_and_art", {"ring"})):
+        if words & hints:
+            return folder
+    return "wondrous"
 EQUIPMENT_TABS = {
     "Adventuring gear": ("gear", ""), "Books, Paper & Writing": ("gear", "book"), "Clothing": ("clothing", ""),
     "Containers, furniture & trade goods": ("gear", "container"), "Tools": ("tool", ""),
@@ -437,20 +460,19 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
         if block := find("pockets", "Loot", header):
             pockets.append(item(item_id, f"[{block.id}]", "pocket_find", "standard", value,
                                 f"Found in the pockets of {header.split(' / ')[0].lower()} people.", "trinket"))
-    items["pocket_finds.csv"] = pockets
+    items["trinkets_and_junk/import_pocket_finds.csv"] = pockets
 
     # Nonmagical loot: one item per loot type.
-    found = []
     if type_block := find("loot", "Loot", "Type"):
         for entry in type_block.entries:
             kind = key(entry.text)
-            if target := resolver.find(entry.text.strip("[]"), "loot", "Loot"):
-                found.append(item(f"found_{kind}", f"[{target.id}]", "found_loot", "standard",
-                                  CATEGORY_VALUES.get(kind, 1), "Found loot: odd, specific and usually worth little.", kind))
-    items["found_loot.csv"] = found
+            if (target := resolver.find(entry.text.strip("[]"), "loot", "Loot")) and kind in FOUND_KINDS:
+                folder, category = FOUND_KINDS[kind]
+                items.setdefault(f"{folder}/import_found.csv", []).append(item(
+                    f"found_{kind}", f"[{target.id}]", category, "standard", CATEGORY_VALUES.get(kind, 1),
+                    "Found loot: odd, specific and usually worth little.", "found"))
 
     # Magic items: per tab, any table that lists named items with descriptions, plus a chance of an extra quirk.
-    magic = []
     extra = find("magic", "Items", "Extra")
     if extra:
         rows = []
@@ -475,10 +497,9 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
         any_id = f"magic_{tab_slug(tab)}_any"
         word_tables[any_id] = [[f"[{b.id}]", len(b.entries), "", "", ""] for b in leaves]
         consumable = "single" in key(tab)
-        magic.append(item(f"magic_find_{tab_slug(tab)}", f"[{any_id}]" + (f"[{extra.id}]" if extra and not consumable else ""),
+        items.setdefault(f"{MAGIC_TABS.get(tab_slug(tab), 'wondrous')}/import_magic_finds.csv", []).append(item(f"magic_find_{tab_slug(tab)}", f"[{any_id}]" + (f"[{extra.id}]" if extra and not consumable else ""),
                           "magic_consumable" if consumable else "magic_item", "uncommon", 100 if consumable else 400,
                           "", "", tab_slug(tab)))
-    items["magic_finds.csv"] = magic
 
     # Things of wonder: the item, its description and its whole effects table.
     wonder = []
@@ -488,9 +509,9 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
             block = Block("wonder", tab, name, [])
             word_tables[table_id] = [[convert(e, block, resolver, report), 1, "", "", ""] for e in effects]
             notes = _plain(short(convert(desc, block, resolver, report))) if desc else ""
-            wonder.append(item(table_id, clean(name), "magic_item", "rare", 2000, notes, "wonder", "wondrous",
-                               effects=table_id))
-    items["things_of_wonder.csv"] = wonder
+            row = item(table_id, clean(name), "magic_item", "rare", 2000, notes, "wonder", "wondrous", effects=table_id)
+            wonder.append(row)
+            items.setdefault(f"{wonder_folder(name)}/import_things_of_wonder.csv", []).append(row)
     # The magic sheet repeats some of them with only "See Table of Wonder for effects"; keep the full ones.
     wonder_names = [set(re.findall(r"[a-z]+", row[1].lower())) - {"of", "set", "the"} for row in wonder]
     for table_id, rows in word_tables.items():
@@ -499,7 +520,6 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
                 names <= set(re.findall(r"[a-z]+", r[0].lower())) for names in wonder_names))]
 
     # Extra equipment: rows with a name and a price that the equipment list does not have yet.
-    equipment = []
     for tab, raw in tabs.get("equipment", []):
         category, tag = EQUIPMENT_TABS.get(_tab_name(tab), (None, ""))
         if category is None:
@@ -512,9 +532,8 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
             if not natural or price is None or base_name(natural) in existing_names:
                 continue
             existing_names.add(base_name(natural))
-            equipment.append([f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
+            items.setdefault(f"{CATEGORY_FOLDERS[category]}/import_more_equipment.csv", []).append([f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
                               parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note, ""])
-    items["more_equipment.csv"] = equipment
     return word_tables, items, report
 
 
@@ -536,7 +555,10 @@ def write(word_tables: dict[str, list[list]], items: dict[str, list[list]]) -> N
     for table_id, rows in sorted(word_tables.items()):
         if rows:
             _write_csv(WORDS_OUT / f"{table_id}.csv", WORD_HEADER, rows)
-    for file, rows in items.items():
+    for old in [p for name in (*OUTPUT_FILES, "found_loot.csv") for p in ITEMS_OUT.rglob(name)]:
+        old.unlink()  # earlier output, possibly in another folder
+    for file, rows in sorted(items.items()):
+        (ITEMS_OUT / file).parent.mkdir(parents=True, exist_ok=True)
         _write_csv(ITEMS_OUT / file, ITEM_HEADER, rows)
         print(f"{file}: {len(rows)} items")
     print(f"{sum(1 for r in word_tables.values() if r)} word tables in {WORDS_OUT.relative_to(DATA.parent)}")
@@ -551,8 +573,8 @@ def _write_csv(path: Path, header: list[str], rows: list[list]) -> None:
 
 def existing_item_names() -> set[str]:
     names = set()
-    for path in ITEMS_OUT.glob("*.csv"):
-        if path.name == "more_equipment.csv":
+    for path in ITEMS_OUT.rglob("*.csv"):
+        if path.name in OUTPUT_FILES:
             continue
         names.update(base_name(row["name"]) for row in csv.DictReader(path.open(encoding="utf-8")))
     return names

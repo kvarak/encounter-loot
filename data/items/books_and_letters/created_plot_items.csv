@@ -1,5 +1,4 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-crested_signet_ring,Signet ring with an unknown crest,,treasure,jewelry,standard,25,0,false,false,any,plot_item,"A signet ring with a crest nobody in the party recognizes. Pressed into wax, it opens doors, or gets you arrested. Who does the crest belong to?"
 sealed_letter,Sealed letter,,treasure,document,standard,0,0,false,false,any,plot_item,"A letter closed with an unbroken wax seal. It may hold orders, a ransom note, a confession or a warning, and someone expects it delivered."
 treasure_map,Treasure map,,treasure,document,standard,0,0,false,false,any,plot_item,"A worn map with landmarks, a route and a mark. It leads somewhere worth visiting, or into a trap."
 ledger,Ledger of debts and payments,,treasure,document,standard,0,1,false,false,any,plot_item,"A ledger of debts and payments: names, dates and sums, including a few that powerful people would rather keep quiet."

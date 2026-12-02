@@ -54,13 +54,13 @@ def test_hints_describe_the_value_band():
     assert describe_wealth("rich") == "100 gp and up"
 
 
-def test_sources_are_item_files_that_feed_a_generator(catalog):
+def test_sources_are_kinds_of_items_that_feed_a_generator(catalog):
     sources = {s.id: s.kinds for s in quick_sources(catalog)}
 
     assert sources["magic_items"] == ["magic"]
     assert sources["weapons_armor"] == ["mundane"]
     assert "consumables" in sources and "plot" not in " ".join(sources)
-    assert next(iter(sources)) == "magic_items"  # magic sources first
+    assert list(sources) == sorted(sources)  # by label
 
 
 def test_generation_only_picks_from_chosen_sources(catalog):
@@ -85,3 +85,35 @@ def test_templates_outweigh_fixed_items(catalog):
     picks = Counter(_magic([template, fixed], rng, "poor", lambda i: weights[i.id]).id for _ in range(2000))
 
     assert picks["many_cloaks"] > 10 * picks["one_ring"] > 0
+
+
+def test_fixed_items_are_not_forced_into_a_batch_once_the_templates_were_used(data_dir):
+    (data_dir / "items/weapons").mkdir()
+    (data_dir / "items/weapons/magic.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+        "storm_blade,[id=dagger] of {fire;ice;wind;earth;storm;night;dawn;dusk;rain;snow},magic_item,weapon,rare,500,false,true,any,\n"
+        "one_blade,One blade,magic_item,weapon,rare,500,false,true,any,\n")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(1)
+
+    batches = [{i.text for i in generate(catalog, rng, "magic", "average", 5, {"weapons"})} for _ in range(200)]
+
+    # The template (variety 10) outweighs the fixed item 10 to 1: in about a third of the batches, not in all of them.
+    assert all(len(b) == 5 for b in batches)
+    assert sum("One blade" in b for b in batches) < 140
+
+
+def test_one_use_magic_items_come_with_magic_items_and_follow_their_pill(data_dir):
+    (data_dir / "items/potions_and_consumables").mkdir()
+    (data_dir / "items/potions_and_consumables/created_magic_consumables.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+        "potion_flying,Potion of flying,magic_consumable,potion,rare,500,false,false,any,\n")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(1)
+
+    with_it = {i.text for _ in range(50) for i in generate(catalog, rng, "magic", "average", 3)}
+    without = {i.text for _ in range(50) for i in generate(catalog, rng, "magic", "average", 3, {"magic_items"})}
+
+    assert "Potion of flying" in with_it
+    assert "Potion of flying" not in without
+    assert {s.id: s.kinds for s in quick_sources(catalog)}["potions_and_consumables"] == ["magic"]

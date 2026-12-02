@@ -1,0 +1,5 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+cloak_billowing,Cloak of billowing,,magic_item,wondrous,common,50,1,false,false,any,,"While wearing this cloak, you can use a bonus action to make it billow dramatically for 1 minute."
+cloak_protection,Cloak of protection,,magic_item,wondrous,uncommon,500,1,true,true,humanoid;armed,usable,Requires attunement. You gain a +1 bonus to AC and saving throws while you wear this cloak.
+boots_elvenkind,Boots of elvenkind,,magic_item,wondrous,uncommon,500,1,false,true,humanoid;armed,usable,"While you wear these boots, your steps make no sound, regardless of the surface. You have advantage on Dexterity (Stealth) checks that rely on moving silently."
+cloak_displacement,Cloak of displacement,,magic_item,wondrous,rare,6000,1,true,true,humanoid;armed,usable,"Requires attunement. The cloak projects an illusion that makes you appear slightly away from your actual location, giving attack rolls against you disadvantage. Taking damage suppresses it until the start of your next turn."

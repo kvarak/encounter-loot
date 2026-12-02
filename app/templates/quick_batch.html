@@ -11,7 +11,8 @@
     <li class="entry quick-item">
       <div class="text">
         <span class="name">{{ item.text }}</span>
-        {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
+        {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>
+        {% elif item.category == "magic_consumable" %}<span class="tag category">one use</span>{% endif %}
         {% if kind == "mundane" %}<span class="value">{{ money(item.value_gp) }}</span>{% endif %}
         {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
         {% if item.effects %}

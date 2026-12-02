@@ -478,14 +478,36 @@ def convert_rules(rules_dir: Path) -> tuple[dict[str, list[dict]], list[str]]:
     return files, s1 + s2 + skipped
 
 
+# Items live in data/items/<kind>/. Files from the dnd site (this sheet and the rules pages) start with dnd_,
+# files from the loot generator sheets with import_ and hand-written ones with created_.
+PATHS = {
+    "ammunition.csv": "ammunition/dnd_equipment.csv", "adventuring_gear.csv": "gear/dnd_equipment.csv",
+    "tools.csv": "tools/dnd_equipment.csv", "clothing.csv": "clothing/dnd_equipment.csv",
+    "food_and_spices.csv": "food_and_spices/dnd_equipment.csv", "trade_goods.csv": "trade_goods/dnd_equipment.csv",
+    "alchemical.csv": "potions_and_consumables/dnd_alchemical.csv", "herbal.csv": "potions_and_consumables/dnd_herbal.csv",
+    "poisons.csv": "potions_and_consumables/dnd_poisons.csv",
+}
+
+
+def output_path(name: str, row: dict) -> str:
+    if name == "weapons_armor.csv":
+        return "weapons/dnd_equipment.csv" if row["category"] == "weapon" else "armor/dnd_equipment.csv"
+    return PATHS[name]
+
+
 def write(files: dict[str, list[dict]]) -> None:
-    for name, rows in sorted(files.items()):
+    outputs: dict[str, list[dict]] = {}
+    for name, rows in files.items():
+        for row in rows:
+            outputs.setdefault(output_path(name, row), []).append(row)
+    for path, rows in sorted(outputs.items()):
         out = io.StringIO()
         writer = csv.DictWriter(out, HEADER, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-        (OUT / name).write_text(out.getvalue())
-        print(f"{name}: {len(rows)} items")
+        (OUT / path).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / path).write_text(out.getvalue())
+        print(f"{path}: {len(rows)} items")
 
 
 def main() -> int:

@@ -241,7 +241,9 @@ class _Loader:
         self, folder: str, required: tuple[str, ...], optional: tuple[str, ...], parse_row, target: dict
     ) -> None:
         sources: dict[str, str] = {}
-        for path in sorted((self.data_dir / folder).glob("*.csv")):
+        base = self.data_dir / folder
+        for path in sorted(base.rglob("*.csv"), key=lambda p: (len(p.parts), p)):
+            group = path.relative_to(base).parts[0] if len(path.relative_to(base).parts) > 1 else path.stem
             for source, row in self.read_csv(path, required, optional):
                 try:
                     record = parse_row(row)
@@ -252,7 +254,7 @@ class _Loader:
                     self.error(source, f"duplicate id '{record.id}' (first defined in {sources[record.id]})")
                     continue
                 if isinstance(record, Item):
-                    record.source = path.stem
+                    record.source = group  # the kind folder (items/weapons/...), or the file name at the top level
                 target[record.id] = record
                 sources[record.id] = source
 

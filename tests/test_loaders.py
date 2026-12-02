@@ -437,3 +437,15 @@ def test_ranged_preferred_template_needs_melee_backup(data_dir):
 
     assert catalog.issues == []
     assert catalog.equipment_templates["bandit_basic"].weapon == ["longbow"]
+
+
+def test_items_in_kind_folders_take_the_folder_as_source(data_dir):
+    (data_dir / "items/weapons").mkdir()
+    (data_dir / "items/weapons/magic.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+        "flame_blade,Flame blade,magic_item,weapon,rare,500,false,true,any,\n")
+
+    catalog = load_catalog(data_dir)
+
+    assert catalog.items["flame_blade"].source == "weapons"
+    assert catalog.items["dagger"].source == "weapons_armor"  # files at the top level keep their name

@@ -10,7 +10,7 @@ See the [README](../README.md) for an overview.
 | `make test` | `test-unit` and `test-browser` |
 | `make test-unit` | Unit and API tests in the `python:3.12-slim` image (about 3 s) |
 | `make test-browser` | Playwright browser tests in the `mcr.microsoft.com/playwright/python` image |
-| `make import-loot` | Re-import the loot generator sheets (pocket loot, nonmagical loot, magic items, quirks, things of wonder, extra equipment) into `data/word_tables/imported/` and five item files; prints references it could not resolve. `python tools/import_loot.py --cache DIR` reads saved `<sheet>--<tab>.csv` files instead |
+| `make import-loot` | Re-import the loot generator sheets (pocket loot, nonmagical loot, magic items, quirks, things of wonder, extra equipment) into `data/word_tables/imported/` and the import files in the kind folders under `data/items/`; prints references it could not resolve. `python tools/import_loot.py --cache DIR` reads saved `<sheet>--<tab>.csv` files instead |
 | `make import-equipment` | Re-import items from the Varlyn equipment sheet and the rules pages in `../dnd` (`VARLYN_REPO`); review the diff before committing |
 | `make build` | Build the app image (only needed after changing `requirements.txt`) |
 | `make shell` | Shell in the app container |

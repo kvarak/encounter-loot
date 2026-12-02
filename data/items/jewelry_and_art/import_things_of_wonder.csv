@@ -1,0 +1,2 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
+wonder_ring_of_wonder,Ring of Wonder,,magic_item,wondrous,rare,2000,0,false,false,any,wonder,"Upon command, the ring will deliver a random effect, usually upon the creature touched. A typical table of effects is given below (where numbers are given in parenthesis afterwards, these are the chances of the magic affecting the target, the wielder or both, respectively).",wonder_ring_of_wonder

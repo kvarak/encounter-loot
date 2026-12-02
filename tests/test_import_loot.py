@@ -65,7 +65,7 @@ def test_build_makes_entry_items_and_loops_with_a_way_out():
 
     word_tables, items, report = build(tabs, set())
 
-    assert items["pocket_finds.csv"][0][:2] == ["pocket_find_poor", "[pockets_poor_common_people]"]
+    assert items["trinkets_and_junk/import_pocket_finds.csv"][0][:2] == ["pocket_find_poor", "[pockets_poor_common_people]"]
     assert [w[0] for w in word_tables["pockets_poor_common_people"]] == ["{brass;tin} ring", "medal worth {1-5}0 gp"]
     assert [w[0] for w in word_tables["loot_metal"]][1] == "[loot_metal] and [loot_metal]"
     assert not report.unresolved

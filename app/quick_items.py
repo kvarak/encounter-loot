@@ -1,6 +1,6 @@
 """Quick items: a handful of random magic or mundane items, without an encounter.
 
-Magic items are any lasting magic item; mundane items come from a value band set by wealth, from
+Magic items are any magic item, lasting or one use; mundane items come from a value band set by wealth, from
 poor to rich. Items are weighted by their variety (a template that rolls many names counts for
 more than one fixed item). Mundane categories get a share by the square root of their size, so a
 band full of poisons still gives varied results without a one-item category taking over. Both can
@@ -18,6 +18,7 @@ from app.models import Catalog, Item
 Kind = Literal["magic", "mundane"]
 WEALTH = ("poor", "modest", "average", "wealthy", "rich")
 MAX_COUNT = 20
+RETRIES = 10  # rolls to find a name that is not already in the batch
 
 VALUE_BANDS = {  # inclusive gp range of the item's base value
     "poor": (0, 1),
@@ -27,18 +28,19 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
     "rich": (100, float("inf")),
 }
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
-LABELS = {"weapons_armor": "Weapons and armor"}
+LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets and junk"}
 
 
 @dataclass
 class QuickSource:
-    id: str  # item file name without .csv
+    id: str  # kind folder under items/ (or file name without .csv)
     label: str
     kinds: list[str]  # generators it feeds: "magic" and/or "mundane"
 
 
 def is_magic(item: Item) -> bool:
-    return item.category == "magic_item"
+    """Lasting magic items and one-use ones (potions, scrolls); the Potions and consumables pill leaves the latter out."""
+    return item.category in NOT_MUNDANE
 
 
 def is_mundane(item: Item) -> bool:
@@ -46,14 +48,14 @@ def is_mundane(item: Item) -> bool:
 
 
 def quick_sources(catalog: Catalog) -> list[QuickSource]:
-    """Item files that feed a generator: magic sources first, then by label."""
+    """Kinds of items (folders) that feed a generator, by label."""
     kinds: dict[str, set[str]] = {}
     for item in catalog.items.values():
         for kind, eligible in (("magic", is_magic), ("mundane", is_mundane)):
             if eligible(item):
                 kinds.setdefault(item.source, set()).add(kind)
     found = [QuickSource(s, LABELS.get(s, s.replace("_", " ").capitalize()), sorted(k)) for s, k in kinds.items()]
-    return sorted(found, key=lambda s: ("magic" not in s.kinds, s.label))
+    return sorted(found, key=lambda s: s.label)
 
 
 @dataclass
@@ -77,18 +79,22 @@ def generate(
     """`sources` limits the item files to pick from; None means all."""
     pick = _magic if kind == "magic" else _mundane
     candidates = [i for i in catalog.items.values() if sources is None or i.source in sources]
-    items: list[Item] = []
+    results: list[QuickItem] = []
     for _ in range(count):
-        # No repeats within a batch until every matching item has been picked once.
-        fresh = [i for i in candidates if i not in items]
-        item = pick(fresh, rng, wealth, catalog.pick_weight) or pick(candidates, rng, wealth, catalog.pick_weight)
-        if item:
-            items.append(item)
-    return [_quick(item, catalog, rng) for item in items]
+        # Templates roll a new item every time, so only the same name counts as a repeat.
+        for _ in range(RETRIES):
+            item = pick(candidates, rng, wealth, catalog.pick_weight)
+            if item is None:
+                return results
+            quick = _quick(item, catalog, rng)
+            if quick.text not in {r.text for r in results}:
+                break
+        results.append(quick)
+    return results
 
 
 def _magic(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
-    """Any lasting magic item, by variety; wealth does not matter for magic items."""
+    """Any magic item, by variety; wealth does not matter for magic items."""
     pool = _sorted(i for i in candidates if is_magic(i))
     return weighted_choice(pool, rng, weight=weight) if pool else None
 

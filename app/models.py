@@ -51,7 +51,7 @@ class Item:
     notes: str = ""
     usage_die: str = ""  # max usage die for stacks and kits, e.g. "d12"
     flask: bool = False  # can be bought in a flask
-    source: str = ""  # file name without .csv, e.g. "magic_weapons"; set by the loader
+    source: str = ""  # kind folder under items/ (e.g. "weapons"), or the file name for top-level files
     effects: str = ""  # word table listing all its effects (a Deck of Many Things), shown in full
 
 

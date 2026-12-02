@@ -7,7 +7,7 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 | Path | Format | One record per |
 |---|---|---|
 | `creatures/*.csv` | CSV | row |
-| `items/*.csv` | CSV | row |
+| `items/<kind>/*.csv` | CSV | row; the folder is the kind of item, which quick items offer as a pill |
 | `word_tables/**/*.csv` | CSV | file (the table id is the file name, unique in all subfolders), one word per row |
 | `equipment_templates.toml` | TOML | `[equipment_templates.<id>]` table |
 | `loot_tables/*.toml` | TOML | file (`[table]` plus `[[entries]]`) |
@@ -15,7 +15,8 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 
 - All files in a folder are merged; how records are split over files is up to you.
 - Ids must be unique per record type.
-- Item files written by `make import-equipment` are overwritten on the next import. Keep hand-written items in separate files.
+- Each kind folder holds one file per source, and the prefix says which: `dnd_` files come from the dnd site (`make import-equipment`: the equipment sheet and the rules pages), `import_` files from the loot generator sheets (`make import-loot`) and `created_` files are hand-written. Imported files are overwritten on the next import, so put your own items in `created_` files.
+- Put an item in the folder of what it is, magic or not: a magic sword goes in `weapons/`, a magic ring in `jewelry_and_art/`. CSV files directly in `items/` also work and count as their own kind.
 
 ## Value types
 
