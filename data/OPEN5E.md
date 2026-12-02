@@ -1,14 +1,16 @@
 # Open5e content
 
 The files named `created_open5e.csv` in `items/` and the word tables in `word_tables/open5e/` were converted once from
-[Open5e](https://open5e.com) (`api.open5e.com`, December 2026). Each item's notes end with the book it comes from.
+[Open5e](https://open5e.com) (`api.open5e.com`, December 2026) and the [Black Flag Reference Document](https://bfrd.net)
+(bfrd.net, December 2026). Each item's notes end with the book it comes from.
 Descriptions are shortened; names and rules text are otherwise unchanged.
 
 | Book | Publisher | License | Items |
 |---|---|---|---|
 | System Reference Document 5.1 | Wizards of the Coast | OGL 1.0a | 44 magic, 12 mundane |
-| System Reference Document 5.2 | Wizards of the Coast | CC BY 4.0 | 13 mundane |
-| Level Up Advanced 5e (A5E SRD) | EN Publishing | CC BY 4.0 | 314 magic |
+| System Reference Document 5.2 | Wizards of the Coast | CC BY 4.0 | 9 magic, 13 mundane |
+| Level Up Advanced 5e (A5E SRD) | EN Publishing | CC BY 4.0 | 311 magic |
+| Black Flag Reference Document | Kobold Press (Open Design) | ORC | 10 magic |
 | Vault of Magic | Kobold Press (Open Design) | OGL 1.0a | 803 magic |
 | Tome of Heroes | Kobold Press (Open Design) | OGL 1.0a | 29 magic |
 | Critical Role: Tal'Dorei Campaign Setting | Green Ronin Publishing | OGL 1.0a | 1 magic |
@@ -22,6 +24,20 @@ Attribution 4.0 International License, available at https://creativecommons.org/
 This work includes material taken from the A5E System Reference Document (A5ESRD) by EN Publishing and available at
 A5ESRD.com, based on Level Up: Advanced 5th Edition, available at www.levelup5e.com. The A5ESRD is licensed under the
 Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+## ORC License (Black Flag Reference Document)
+
+This product is licensed under the ORC License, located at the Library of Congress at TX 9-307-067, and available
+online at various locations including www.azoralaw.com/orclicense and others. All warranties are disclaimed as set
+forth therein.
+
+Attribution: This work includes material taken from the Black Flag Roleplaying Reference Document v0.1, (c) Open
+Design, LLC d/b/a Kobold Press, which includes material taken from the System Reference Document 5.1 ("SRD 5.1") by
+Wizards of the Coast LLC, available at https://dnd.wizards.com/resources/systems-reference-document and licensed under
+the Creative Commons Attribution 4.0 International License.
+
+Reserved Material: none of the Reserved Material of the Black Flag Reference Document is used. Expressly Designated
+Licensed Material: none.
 
 ## Open Game License
 
