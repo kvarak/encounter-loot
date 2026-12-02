@@ -220,9 +220,16 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
         text = _fill_text(word.text, catalog, rng, parts, depth)
         parts.added_gp += word.value_gp
         parts.multiplier *= word.value_multiplier
-        if word.notes:
-            # Notes may use the same syntax ("absorbs {2-20} points of [damage_type] damage").
-            parts.notes.append(_fill_text(word.notes, catalog, rng, parts, depth) if is_template(word.notes) else word.notes)
+        if word.notes and is_template(word.notes):
+            # Notes may use the same syntax ("Quirk: [quirk]."). Notes of the words inside them
+            # (the quirk's description) come after this note, so the heading reads first.
+            inner = _Parts()
+            note = _fill_text(word.notes, catalog, rng, inner, depth)
+            parts.added_gp += inner.added_gp
+            parts.multiplier *= inner.multiplier
+            parts.notes.extend([note, *inner.notes])
+        elif word.notes:
+            parts.notes.append(word.notes)
         return text
     item = rng.choice(matching_items(catalog, reference))
     parts.added_gp += item.value_gp
@@ -247,6 +254,7 @@ def _split_sentences(text: str) -> tuple[str, list[str]]:
 
 def _sentence(note: str) -> str:
     note = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", note)).strip()
+    note = re.sub(r"(?<!\.)\.\.(?!\.)", ".", note)  # "rest. ." from an empty choice, but keep "..."
     return note if note.endswith((".", "!", "?")) else note + "."
 
 

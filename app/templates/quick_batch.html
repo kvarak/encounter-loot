@@ -12,7 +12,7 @@
       <div class="text">
         <span class="name">{{ item.text }}</span>
         {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
-        <span class="value">{{ money(item.value_gp) }}</span>
+        {% if kind == "mundane" %}<span class="value">{{ money(item.value_gp) }}</span>{% endif %}
         {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
         {% if item.effects %}
         {% set die, rows = effect_rows(item.effects) %}

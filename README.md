@@ -57,7 +57,7 @@ encounter
 | `data/loot_tables/` | weighted loot tables, named by wealth and context (`pocket_poor` ... `treasure_hoard`) |
 | `data/items/` | about 750 items; most are imported from the Varlyn equipment sheet, the rules pages and the loot generator sheets, the rest (magic items, art, plot hooks, junk) are hand-written |
 | `data/word_tables/imported/` | about 300 tables imported from the loot generator sheets (`make import-loot`): pocket loot, nonmagical loot, magic items, quirks and things of wonder; their entry points are `pocket_finds.csv`, `found_loot.csv`, `magic_finds.csv`, `things_of_wonder.csv` and `more_equipment.csv` |
-| `data/word_tables/` | 36 weighted word lists that fill `[placeholders]` in item names: weapon and armor prefixes and suffixes, weapon names, wondrous forms and quirks, art, curiosities, junk and trinkets, books, letters, names and lost places |
+| `data/word_tables/` | 41 weighted word lists that fill `[placeholders]` in item names: weapon and armor prefixes and suffixes, weapon names, wondrous forms and quirks, art, curiosities, junk and trinkets, books, letters, names and lost places |
 
 Problems in the data never crash the app: errors and warnings are shown at the top of the page, and rolling is disabled while there are errors.
 

@@ -479,3 +479,11 @@ def test_goatcounter_ignores_an_endpoint_that_is_not_https(monkeypatch):
     monkeypatch.setenv("GOATCOUNTER_URL", "http://stats.example.com/count")
 
     assert "data-goatcounter" not in TestClient(create_app(DATA)).get("/").text
+
+
+def test_quick_magic_items_have_no_price_but_mundane_items_do(client):
+    magic = client.post("/api/quick-items", data={"kind": "magic", "count": 2}, headers=HX).text
+    mundane = client.post("/api/quick-items", data={"kind": "mundane", "count": 2}, headers=HX).text
+
+    assert 'class="value"' not in magic
+    assert 'class="value"' in mundane

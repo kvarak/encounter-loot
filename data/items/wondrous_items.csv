@@ -1,3 +1,2 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-wondrous_trinket,[wondrous_form] [wondrous_effect_common],,magic_item,wondrous,common,50,1,false,false,any,,Common magic item.
-wondrous_marvel,[wondrous_form] [wondrous_effect_uncommon],,magic_item,wondrous,uncommon,400,1,false,false,any,usable,Uncommon magic item.
+wondrous_item,[wondrous_form] [wondrous_effect],,magic_item,wondrous,uncommon,0,1,false,false,any,usable,Magic item.

@@ -78,10 +78,10 @@ type = "item"
 item_id = "curious_book"
 
 [[entries]]
-id = "wondrous_trinket"
+id = "wondrous_item"
 weight = 3
 type = "item"
-item_id = "wondrous_trinket"
+item_id = "wondrous_item"
 
 [[entries]]
 id = "found_weapon"

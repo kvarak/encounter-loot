@@ -85,7 +85,7 @@ category = "magic_consumable"
 id = "magic_armor"
 weight = 4
 type = "item"
-item_id = "armor_uncommon"
+item_id = "magic_armor"
 
 [[entries]]
 id = "hook_letter"

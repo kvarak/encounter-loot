@@ -100,16 +100,16 @@ type = "random_item"
 category = "magic_consumable"
 
 [[entries]]
-id = "wondrous_marvel"
+id = "wondrous_item"
 weight = 4
 type = "item"
-item_id = "wondrous_marvel"
+item_id = "wondrous_item"
 
 [[entries]]
-id = "named_weapon"
+id = "magic_weapon"
 weight = 2
 type = "item"
-item_id = "named_weapon"
+item_id = "magic_weapon"
 
 [[entries]]
 id = "curious_book"

@@ -259,3 +259,12 @@ def test_an_item_carries_its_whole_effects_table(data_dir):
     assert described.effects == ["You glow.", "You shrink 2 inches."]
     assert "lost_blade" not in catalog.items
     assert_issue(catalog, "unknown word table 'missing' in effects", source="items/lost_blade")
+
+
+def test_a_note_comes_before_the_notes_of_the_words_inside_it(data_dir):
+    tables = {"extra": ",1,,,Quirk: [quirk].\n", "quirk": "of locating,1,,,You always know where it is. {;}. Wait...\n"}
+    catalog = setup(data_dir, tables, [item("odd_blade", "[id=dagger][extra]")])
+
+    filled = fill(catalog.items["odd_blade"], catalog, random.Random(1))
+
+    assert filled.notes == "Magic weapon. 1d4 piercing. Quirk: of locating. You always know where it is. Wait..."

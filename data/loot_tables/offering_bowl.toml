@@ -58,10 +58,10 @@ item_id = "sealed_letter"
 quantity = 1
 
 [[entries]]
-id = "wondrous_trinket"
+id = "wondrous_item"
 weight = 4
 type = "item"
-item_id = "wondrous_trinket"
+item_id = "wondrous_item"
 
 [[entries]]
 id = "found_jewelery"
