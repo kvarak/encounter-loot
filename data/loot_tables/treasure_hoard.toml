@@ -116,3 +116,15 @@ id = "curious_book"
 weight = 3
 type = "item"
 item_id = "curious_book"
+
+[[entries]]
+id = "wonder"
+weight = 2
+type = "random_item"
+tag = "wonder"
+
+[[entries]]
+id = "found_jewelery"
+weight = 5
+type = "item"
+item_id = "found_jewelery"

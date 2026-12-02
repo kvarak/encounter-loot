@@ -66,3 +66,15 @@ id = "secret_stash"
 weight = 4
 type = "item"
 item_id = "secret_stash"
+
+[[entries]]
+id = "pocket_find"
+weight = 6
+type = "item"
+item_id = "pocket_find_poor"
+
+[[entries]]
+id = "found_other"
+weight = 4
+type = "item"
+item_id = "found_other"

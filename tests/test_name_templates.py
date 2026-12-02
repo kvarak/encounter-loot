@@ -160,3 +160,69 @@ def test_dice_that_cannot_be_rolled_drop_the_item(data_dir):
 
     assert "silo" not in catalog.items
     assert_issue(catalog, "1000", source="items/silo")
+
+
+def test_inline_choices_ranges_and_nesting(data_dir):
+    catalog = setup(data_dir, {"metal": "iron,1,,,\n"}, [item("ring", "{brass;{tin;[metal]}} ring with {2-4} notches{; and a crack}")])
+    rng = random.Random(1)
+
+    names = {fill(catalog.items["ring"], catalog, rng).name for _ in range(200)}
+
+    pattern = re.compile(r"(Brass|Tin|Iron) ring with [234] notches( and a crack)?")
+    assert all(pattern.fullmatch(n) for n in names), names
+    assert {n.split()[0] for n in names} == {"Brass", "Tin", "Iron"}
+
+
+def test_worth_in_the_text_sets_the_value_and_extra_sentences_become_notes(data_dir):
+    catalog = setup(data_dir, {}, [item("medal", "A medal worth {5-5}0 gp. It shows a saint. Very shiny.")])
+
+    filled = fill(catalog.items["medal"], catalog, random.Random(1))
+
+    assert filled.name == "Medal worth 50 gp"
+    assert filled.value_gp == 100 + 50
+    assert filled.notes == "It shows a saint. Very shiny. Magic weapon."
+
+
+def test_dice_from_word_tables_stay_as_rules_text(data_dir):
+    catalog = setup(data_dir, {"effect": "of fire (deals 1d6 fire damage),1,,,\n"}, [item("blade", "[id=dagger] [effect]")])
+
+    filled = fill(catalog.items["blade"], catalog, random.Random(1))
+
+    assert filled.name == "Dagger of fire (deals 1d6 fire damage)"
+    assert filled.value_gp == 102
+
+
+@pytest.mark.parametrize(("name", "fragment"), [("{brass;tin ring", "'{' without a matching '}'"), ("brass} ring", "'}' without"), ("{9-2} rings", "low-high"), ("[prefix ring", "must come in pairs")])
+def test_bad_inline_syntax_drops_the_item(data_dir, name, fragment):
+    catalog = setup(data_dir, {}, [item("ring", name)])
+
+    assert "ring" not in catalog.items
+    assert_issue(catalog, fragment, source="items/ring")
+
+
+def test_word_notes_are_filled_too(data_dir):
+    catalog = setup(data_dir, {"power": "of storing,1,,,Absorbs {3-3} points of [energy] damage\n", "energy": "fire,1,,,\n"},
+                    [item("rod", "[id=dagger] [power]")])
+
+    assert fill(catalog.items["rod"], catalog, random.Random(1)).notes.endswith("Absorbs 3 points of fire damage.")
+
+
+def test_word_tables_load_from_subfolders_and_names_must_be_unique(data_dir):
+    (data_dir / "word_tables/imported").mkdir(parents=True)
+    (data_dir / "word_tables/imported/prefix.csv").write_text("text,weight\ncopper,1\n")
+    (data_dir / "word_tables/imported/deep.csv").write_text("text,weight\ndeep,1\n")
+    catalog = setup(data_dir, WORDS, [])
+
+    assert "deep" in catalog.word_tables
+    assert [w.text for w in catalog.word_tables["prefix"].words] == ["silver"]
+    assert_issue(catalog, "duplicate word table id 'prefix'", source="word_tables/imported/prefix.csv")
+
+
+def test_loops_with_a_way_out_are_allowed_and_stop_nesting(data_dir):
+    catalog = setup(data_dir, {"metal": "iron,1,,,\n[metal] and [metal],5,,,\n"}, [item("bar", "[metal] bar")])
+    rng = random.Random(1)
+
+    names = [fill(catalog.items["bar"], catalog, rng).name for _ in range(30)]
+
+    assert "metal" in catalog.word_tables and not catalog.issues
+    assert all(n.endswith(" bar") for n in names) and any(" and " in n for n in names)

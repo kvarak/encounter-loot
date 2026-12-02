@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+[loot_container_hard_desc] [loot_container_hard]. [loot_inside_dry],13,,,
+[loot_container_specific],6,,,
+{;;;[loot_container_desc] }[loot_container_liquid]. [loot_inside_liquid],12,,,
+{;;;[loot_container_desc] }{clay;glass} jar. [loot_inside_jar],13,,,
+{;;;[loot_container_desc] }{glass;clay;[loot_metal]} flask. [loot_inside_flask],12,,,
+{;;;[loot_container_desc] }{glass;clay;[loot_metal]} vial. [loot_inside_vial],13,,,
+{;[loot_container_soft_desc] }{;[loot_cloth_desc];[loot_leather_desc] leather} [loot_container_soft]{;;; [loot_clothing_b]}. [loot_inside_dry],12,,,
+scrollcase {;; with [loot_paper]},7,,,
+[loot_food],12,,,

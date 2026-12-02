@@ -1,0 +1,5 @@
+text,weight,value_gp,value_multiplier,notes
+Bladed Weapon,2,,,"A {;+1 ;+1 ;+2 }crossbow that can function as a axe, dealing 1d{6;8} slashing damage on a hit."
+Deathwand Weapon,2,,,"A {;+1 ;+1 ;+2 }weapon that may store 2 wands. When firing the crossbow, one of the wands can be used with a bonus action on the same target."
+Quick loading Weapon,2,,,This {;+1 ;+1 ;+2 } weapon has an extra dimensional space that holds 100 bolts.
+Weapon of Speed,2,,,"If there is undamaged ammunition within 10 feet of this {;+1 ;+1 ;+2 }weapon, it is teleported, to fire, as soon as the wielder aims. All ammunition to be fired is chosen at random."

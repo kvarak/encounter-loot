@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+"a {;thin;thick;heavy;palm-sized} nameless book containing [loot_books]. The [loot_book_pages] pages are [loot_book_binding], with covers of [loot_book_cover].{; In addition, the [loot_book_b].}",13,,,
+"a {;thin;thick;heavy} book titled ""[loot_book_title]"". The [loot_book_pages] pages are [loot_book_binding], with covers of [loot_book_cover].{; In addition, the [loot_book_b].}",14,,,
+"{;;a {[loot_idol_material];bone} scroll tube, containing }[loot_paper].",26,,,
+[loot_writing_implements].,7,,,
+[loot_text_specific],7,,,
+a book - [loot_named_books]. The pages are [loot_book_binding]{.; and the [loot_book_b].},13,,,
+"a false book titled ""[loot_book_title]"".",7,,,
+"[loot_text_writing_surface] [loot_text_writing_storage], which contains {[loot_books];the contents of an entire book - {[loot_named_books];[loot_book_title]}}. {; The [loot_text_b].}",13,,,

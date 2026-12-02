@@ -29,7 +29,7 @@ from app.models import (
     Word,
     WordTable,
 )
-from app.name_templates import TABLE_ID, check_dice, is_template, matching_items, references
+from app.name_templates import TABLE_ID, check_syntax, is_template, matching_items, references
 from app.validation import ValidationIssue, average_damage, compatibility_warnings, is_ranged
 
 ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
@@ -307,10 +307,14 @@ class _Loader:
 
     def load_word_tables(self) -> None:
         self.word_sources: dict[int, str] = {}
-        for path in sorted((self.data_dir / "word_tables").glob("*.csv")):
+        # Hand-written tables at the top level come before imported ones in subfolders.
+        for path in sorted((self.data_dir / "word_tables").rglob("*.csv"), key=lambda p: (len(p.parts), p)):
             table_id = path.stem
             if not TABLE_ID.fullmatch(table_id):
                 self.error(self.rel(path), "word table file names may only use a-z, 0-9 and _")
+                continue
+            if table_id in self.catalog.word_tables:
+                self.error(self.rel(path), f"duplicate word table id '{table_id}' (file names must be unique in all folders)")
                 continue
             table = WordTable(id=table_id, words=[])
             for source, row in self.read_csv(path, WORD_COLUMNS, WORD_OPTIONAL):
@@ -340,7 +344,7 @@ class _Loader:
     def placeholder_problem(self, text: str) -> str | None:
         try:
             parsed = references(text)
-            check_dice(text)
+            check_syntax(text)
         except ValueError as exc:
             return str(exc)
         for reference in parsed:
@@ -355,14 +359,14 @@ class _Loader:
         """Drop words and items whose placeholders cannot be filled; loops between word tables are errors."""
         tables = self.catalog.word_tables
         for table_id in sorted(self.word_table_loops()):
-            self.error(f"word_tables/{table_id}.csv", "word table refers back to itself through its placeholders")
+            self.error(f"word_tables/{table_id}.csv", "word table can never finish: every word refers back to itself through its placeholders")
             del tables[table_id]
         changed = True
         while changed:  # removing a table can break words in other tables
             changed = False
             for table in list(tables.values()):
                 for word in list(table.words):
-                    if problem := self.placeholder_problem(word.text):
+                    if problem := self.placeholder_problem(word.text) or self.placeholder_problem(word.notes):
                         self.error(self.word_sources[id(word)], problem)
                         table.words.remove(word)
                 if not table.words:
@@ -379,22 +383,28 @@ class _Loader:
                 self.warning(f"items/{item.id}", "plural is ignored for names with placeholders or dice")
 
     def word_table_loops(self) -> set[str]:
+        """Tables that can never finish: every one of their words leads back into themselves.
+
+        Loops with a way out ("[metal] or iron") are fine; rolls stop nesting after a few levels.
+        """
         tables = self.catalog.word_tables
-        links = {
-            table.id: {r.table for w in table.words for r in references(w.text) if r.table in tables}
-            for table in tables.values()
-        }
-        looped = set()
-        for start in links:
-            seen, todo = set(), list(links[start])
+
+        def links(text: str) -> set[str]:
+            return {r.table for r in references(text) if r.table in tables}
+
+        reach = {table_id: set() for table_id in tables}
+        for table_id, table in tables.items():
+            todo = [t for w in table.words for t in links(w.text) | links(w.notes)]
             while todo:
                 current = todo.pop()
-                if current not in seen:
-                    seen.add(current)
-                    todo.extend(links[current])
-            if start in seen:
-                looped.add(start)
-        return looped
+                if current not in reach[table_id]:
+                    reach[table_id].add(current)
+                    todo.extend(t for w in tables[current].words for t in links(w.text) | links(w.notes))
+        return {
+            table_id for table_id, table in tables.items()
+            if table_id in reach[table_id]
+            and all(any(table_id in reach[t] or t == table_id for t in links(w.text) | links(w.notes)) for w in table.words)
+        }
 
     def require_item(self, item_id: str) -> None:
         if item_id not in self.catalog.items:

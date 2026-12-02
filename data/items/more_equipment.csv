@@ -1,0 +1,5 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+extra_buoy,Buoy,,gear,adventuring_gear,standard,0.5,16.0,false,false,any,,"A buoy is used to mark a specific spot in a lake, river or similar body of water, making it possible for you to return to that location at a later date. A common buoy includes a float (typically an air-filled bladder or sealed gourd), a 200-foot length of twine and a 15-pound stone used as an anchor."
+extra_flotation_device,Flotation device,,gear,adventuring_gear,standard,0.5,1.0,false,false,any,,"Usually composed of an inflated animal bladder sealed with pitch, a held flotation device adds a +2 bonus on Swim checks."
+extra_snorkel,Snorkel,,gear,adventuring_gear,standard,1.0,0.25,false,false,any,,A 1-foot-long slender tube that allows you to breathe while submerged. You can remain underwater indefinitely as long as you stay just under the surface.
+extra_canvas,Canvas,,gear,containers_furniture_trade_goods,standard,0.1,1.0,false,false,any,container,

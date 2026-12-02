@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+[loot_poison] poison,5,,,
+{lesser;greater;superior;supreme} potion of {healing;healing;stamina} (herbal item),42,,,
+{lesser;greater;superior;supreme} spellpower potion (alchemical item),6,,,
+{lesser;greater;superior} potion of {recovery;vigor} (herbal item),21,,,
+antiplague,5,,,
+antitoxin,5,,,
+dragon's breath (alchemical item),5,,,
+ghost essence (alchemical item),6,,,
+sun pepper concentrate (herbal item),5,,,

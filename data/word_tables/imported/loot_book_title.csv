@@ -1,0 +1,5 @@
+text,weight,value_gp,value_multiplier,notes
+{;The }[loot_book_type] {on;of} [loot_book_subject],33,,,
+History of [loot_book_subject],34,,,
+{Travels;Journeys;Voyages} of xxxx xxxx,16,,,
+Ecology of the {[sheet_creatureaberration];[sheet_creaturecelestial];[sheet_creatureconstruct];[sheet_creaturedragon];[sheet_creatureelemental];[sheet_creaturefey];[sheet_creaturefiend];[sheet_creaturegiant];[sheet_creaturehumanoid];[sheet_creaturemonstrosity];[sheet_creatureooze];[sheet_creatureplant];[sheet_creatureundead];[sheet_animallarge];[sheet_animalsmall]},17,,,

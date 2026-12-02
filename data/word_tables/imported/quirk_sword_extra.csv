@@ -1,0 +1,8 @@
+text,weight,value_gp,value_multiplier,notes
+Bottled,1,,,"A sleek silver blade that you can pour out of a bottle, and back into the bottle when you are done with it."
+Combat scabbard,2,,,"Scabbard can be used as weapon, dealing d6 bludgeoning damage."
+Heavy blade,1,,,"It is weighted towards its blade, dealing 1 extra damage, but making the weapon more unwieldy (-1 to hit)."
+Heavy pommel,1,,,"It is weighted towards its pommel, allowing its wielder to parry more easily, but dealing less damage. Damage is reduced by 2, but wielder has +1 AC."
+Manticore's Roar,1,,,"When unsheathed by even the smallest amount, this sword lets out a loud roar that can be heard within 300 feet."
+Moon-Touched,2,,,"In darkness, the unsheathed blade of this weapon sheds moonlight, creating bright light in a 15- foot radius and dim light for an additional 15 feet."
+Venomous,1,,,The blade has a dark green shine to it. Half of the damage dealt by this weapon is poison damage.

@@ -67,3 +67,15 @@ id = "hook_letter"
 weight = 3
 type = "item"
 item_id = "mysterious_letter"
+
+[[entries]]
+id = "pocket_find"
+weight = 8
+type = "item"
+item_id = "pocket_find_poor"
+
+[[entries]]
+id = "rich_find"
+weight = 3
+type = "item"
+item_id = "pocket_find_rich"

@@ -1,0 +1,7 @@
+text,weight,value_gp,value_multiplier,notes
+club,7,,,
+greatclub,7,,,
+quarterstaff,15,,,
+longbow,14,,,
+shortbow,28,,,
+{heavy;light;hand} crossbow,29,,,

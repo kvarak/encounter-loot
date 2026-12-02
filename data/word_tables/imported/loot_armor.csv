@@ -1,0 +1,5 @@
+text,weight,value_gp,value_multiplier,notes
+[loot_helmet_a] [loot_metal] helmet{;; [loot_helmet_b]},19,,,
+{;[loot_metal_desc] }[loot_metal] [loot_armor_parts]{;; [loot_metal_b]},38,,,
+{;[loot_shield_a] }{wooden;[loot_metal]} shield{;; [loot_shield_b]},38,,,
+[loot_armor_specific],5,,,

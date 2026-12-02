@@ -1,0 +1,20 @@
+text,weight,value_gp,value_multiplier,notes
+Aquaphobic,1,,,"The weapon smells of algae and salt water. Aquatic beasts, humanoids and monstrosities are drawn to it when it is submerged in bodies of water, and must make a Wisdom saving throw or exclusively attack the wielder."
+Aquatic,2,,,This item is suited for aquatic use and ignores the restrictions of underwater combat. Its weight or bulkiness doesn't impede swimming.
+Arctic,1,,,"Icy wind and snowflakes bluster around this weapon, even in warm environments. The bearer can walk on the surface of the lightest snow, leaving no footprints."
+Artist's,1,,,The bearer may use this weapon to make colored marks on any surface. The marks will fade away in 24 hours.
+Blessed,2,,,This weapon is consecrated and decorated with holy motifs. Treat as a +1 weapon when attacking {Undead;Fiends}.
+Blighter,1,,,"After each successful hit with this weapon, the user suffers 1 point of necrotic damage. After a battle, roll 1d10. On a result of 10, one pound of food within 60 feet of the weapon becomes spoiled and is useless. This usually means a day's ration, but it can affect crops or other food stores."
+Bloodthirsty,2,,,The weapon trembles slightly whenever blood is spilled within 20 feet of it.
+Bright,2,,,"The weapon shines brightly, as the light spell. This cannot be turned off."
+Channelling,2,,,"The wielder can use this item as an arcane focus. Once per day, the bearer may ignore the verbal and/or somatic components of a spell they are casting."
+Forgotten,1,,,"The magic in this weapon is not always working. The bearer may spend an action to attempt to ignite the old magic in this weapon with a DC 13 Charisma check. If successful, treat the weapon as a +1 weapon as long as the bearer maintains concentration on this effect, maximum 10 minutes."
+Imperfect,1,,,"Weapon has numerous invisible flaws and imperfections. When the wielder rolls a natural 1 on an attack roll, the weapon snaps in two."
+Intelligent,1,,,See DMG.
+Light,2,,,"Weighs only 1/4 of normal weight, but still functions as normal."
+Peaceful,1,,,Each time you draw or pickup this weapon you take 1d6 psychic damage. This damage cannot be reduced in any way.
+Star,2,,,"The weapon trails a cluster of miniature stars. On command, the stars shed (or stop shedding) silver light equal to a torch for a minute."
+Thundering,2,,,It impacts enemies with the ringing of a hammer striking an anvil.
+Transmuted,1,,,"This item is made from a material that is unusual for this kind of item: a wooden axe, a glass sword or a stone quarterstaff. The durability and other properties of this item remain unchanged."
+Versatile,2,,,"The bearer may choose to do damage of a different damage type than normal (bludgeoning,slashing or piercing)."
+Wild,2,,,"The Weapon appears ordinary. When you score a critical hit with this weapon, roll once on the sorcerer's Wild Magic table."

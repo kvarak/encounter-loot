@@ -1,0 +1,15 @@
+text,weight,value_gp,value_multiplier,notes
+Other,100,,,-
+Padded armor,9,,,Light
+Leather,9,,,Light
+Studded Leather,9,,,Light
+Hide,5,,,Medium
+Chain Shirt,6,,,Medium
+Scale mail,5,,,Medium
+Breastplate,6,,,Medium
+Half Plate,5,,,Medium
+Ring mail,6,,,Heavy
+Chain mail,7,,,Heavy
+Splint,7,,,Heavy
+Plate,7,,,Heavy
+[magic_shields],18,,,-

@@ -62,3 +62,9 @@ id = "wondrous_trinket"
 weight = 4
 type = "item"
 item_id = "wondrous_trinket"
+
+[[entries]]
+id = "found_jewelery"
+weight = 4
+type = "item"
+item_id = "found_jewelery"

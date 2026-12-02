@@ -68,3 +68,15 @@ id = "collector_curio"
 weight = 4
 type = "item"
 item_id = "curiosity_collectors"
+
+[[entries]]
+id = "found_jewelery"
+weight = 5
+type = "item"
+item_id = "found_jewelery"
+
+[[entries]]
+id = "found_text"
+weight = 4
+type = "item"
+item_id = "found_text"

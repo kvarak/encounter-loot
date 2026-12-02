@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+[loot_misc_item],53,,,
+[loot_other_specific],7,,,
+"a wand made from [loot_wand_material]{, decorated with [loot_wand_description];}",7,,,
+[loot_trinkets_i],6,,,
+[loot_trinkets_ii],7,,,
+[loot_trinkets_iii],7,,,
+[loot_trinkets_iv],6,,,
+[loot_trinkets_v],7,,,

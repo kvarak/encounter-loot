@@ -1,0 +1,13 @@
+text,weight,value_gp,value_multiplier,notes
+Piercing [magic_piercing],13,,,
+Bludgeoning [magic_bludgeoning],21,,,
+Slashing [magic_slashing],14,,,
+[magic_piercing_blade],12,,,
+[magic_slashing_blade],14,,,
+Ranged [magic_ranged],2,,,
+Bow [magic_weapon_bow],7,,,
+Crossbow [magic_weapon_crossbow],6,,,
+Thrown [magic_thrown],6,,,
+Ammunition [magic_ammunition],3,,,
+Other_weapon [magic_other_weapon],1,,,
+Specific_Weapon,1,,,

@@ -254,3 +254,17 @@ def test_quick_items_sources_can_be_deselected(page: Page, base_url):
 
     page.get_by_role("button", name="✦ Magic items").click()
     expect(page.locator(".quick-batch.magic .entry.empty")).to_have_text("No items match.")
+
+
+def test_double_click_selects_only_one_source_and_again_selects_all(page: Page, base_url):
+    page.goto(f"{base_url}/")
+    pill = page.locator("label.pill:has(input[value=magic_items])")
+    checked = page.locator("#quick-sources input:checked")
+    total = page.locator("#quick-sources input[type=checkbox]").count()
+
+    pill.dblclick()
+    expect(checked).to_have_count(1)
+    expect(pill.locator("input")).to_be_checked()
+
+    pill.dblclick()
+    expect(checked).to_have_count(total)

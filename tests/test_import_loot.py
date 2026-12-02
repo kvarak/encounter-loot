@@ -1,0 +1,94 @@
+from tools.import_loot import Block, Report, Resolver, base_name, build, convert, find_blocks, repair_braces, wonder_blocks
+
+
+def grid(*rows):
+    return [list(r) for r in rows]
+
+
+# Two side-by-side blocks: a range block with a weight column, and one with single numbers, names and descriptions.
+TAB = grid(
+    ["", "", "", "100", "", "", "Metal", "", "", "3", "", "Quirk"],
+    ["", "1", "-", "60", "60", "6", "iron", "", "", "1", "1", "Abyssal", "Made for a demon."],
+    ["", "61", "-", "99", "39", "4", "[metal] and [metal]", "", "", "2", "1", "Ancient", "Inscribed with runes."],
+    ["", "", "", "100", "1", "1", "{gold;silver} {plus}", "", "", "3", "1", "Awkward", "Awkward use."],
+)
+
+
+def test_blocks_are_found_with_headers_weights_and_descriptions():
+    metal, quirk = find_blocks("loot", "Tables", TAB)
+
+    assert (metal.header, [e.weight for e in metal.entries]) == ("Metal", [60, 39, 1])
+    assert metal.entries[1].text == "[metal] and [metal]"
+    assert quirk.header == "Quirk"
+    assert [(e.text, e.desc) for e in quirk.entries][0] == ("Abyssal", "Made for a demon.")
+
+
+def test_attunement_column():
+    tab = grid(
+        ["", "", "", "2", "", "", "Belt", "", "Att."],
+        ["", "1", "-", "1", "1", "1", "Belt of Dwarvenkind", "Here", "Yes", "You gain darkvision and resistance to poison."],
+        ["", "2", "-", "2", "1", "1", "Belt of Holding", "DMG", "-", "Holds a lot more than it should for a belt."],
+    )
+
+    belt, = find_blocks("magic", "Clothing", tab)
+
+    assert [(e.text, e.att) for e in belt.entries] == [("Belt of Dwarvenkind", True), ("Belt of Holding", False)]
+    assert belt.entries[0].desc.startswith("You gain darkvision")
+
+
+def test_references_keywords_and_fallbacks_are_converted():
+    blocks = find_blocks("loot", "Container", grid(
+        ["", "", "", "2", "", "", "Container - hard"],
+        ["", "1", "-", "2", "2", "1", "box"],
+        ["", "", "", "", "", "", ""],
+        ["", "", "", "2", "", "", "Inside - Liquid"],
+        ["", "1", "-", "2", "2", "1", "wine"],
+    ))
+    report = Report()
+    resolver = Resolver(blocks, report)
+    block = Block("loot", "Container", "Test", [])
+
+    text = convert("A [containerHard] with [containerInsideLiquid], [_w_Color] and {plus}<i>shiny</i> [Party Number]",
+                   block, resolver, report)
+
+    assert text == "A [loot_container_hard] with [loot_inside_liquid], [sheet_color] and {;+1 ;+1 ;+2 }shiny (Party Number)"
+    assert list(report.unresolved) == ["Party Number"]
+
+
+def test_build_makes_entry_items_and_loops_with_a_way_out():
+    tabs = {"pockets": [("Loot", grid(
+        ["Found on looted humanoids"],
+        ["", "", "", "10", "", "", "Poor / Common People"],
+        ["", "1", "-", "9", "9", "1", "{brass;tin} ring", "Trinkets"],
+        ["", "10", "-", "10", "1", "1", "medal worth {1-5}0 gp"],
+    ))], "loot": [("Tables", TAB)]}
+
+    word_tables, items, report = build(tabs, set())
+
+    assert items["pocket_finds.csv"][0][:2] == ["pocket_find_poor", "[pockets_poor_common_people]"]
+    assert [w[0] for w in word_tables["pockets_poor_common_people"]] == ["{brass;tin} ring", "medal worth {1-5}0 gp"]
+    assert [w[0] for w in word_tables["loot_metal"]][1] == "[loot_metal] and [loot_metal]"
+    assert not report.unresolved
+
+
+def test_wonder_items_keep_their_description_and_effects():
+    tab = grid(
+        ["", "", "Bag of Beans", "", "d3"],
+        ["", "d2", "Several large beans inside."],
+        ["", "1", "Toads crawl forth."],
+        ["", "2", "A tree springs up."],
+    )
+
+    (name, desc, effects), = wonder_blocks("Misc items", tab)
+
+    assert (name, desc, effects) == ("Bag of Beans", "Several large beans inside.", ["Toads crawl forth.", "A tree springs up."])
+
+
+def test_duplicate_equipment_is_matched_without_amounts():
+    assert base_name("Barley (1d4 lb)") == base_name("Barley")
+
+
+def test_broken_braces_are_repaired_without_losing_references():
+    assert repair_braces("contains ([a];the book - {[b];[c]}}. {; The [d].}") == "contains {[a];the book - {[b];[c]}}. {; The [d].}"
+    assert repair_braces("a stray } and an open { brace") == "a stray  and an open  brace"
+    assert repair_braces("a [lost bracket and [b]") == "a lost bracket and [b]"

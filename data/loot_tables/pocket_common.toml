@@ -53,3 +53,9 @@ id = "curio"
 weight = 6
 type = "random_item"
 category = "curiosity"
+
+[[entries]]
+id = "pocket_find"
+weight = 10
+type = "item"
+item_id = "pocket_find_poor"

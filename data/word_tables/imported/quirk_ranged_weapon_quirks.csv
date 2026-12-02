@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+Aquatic,2,,,This item is suited for aquatic use and ignores the restrictions of underwater combat. Its weight or bulkiness doesn't impede swimming.
+Artist's,1,,,The bearer may use this weapon to make colored marks on any surface. The marks will fade away in 24 hours.
+Channelling,1,,,"The wielder can use this item as an arcane focus. Once per day, the bearer may ignore the Verbal and/or Somatic components of a spell they are casting."
+Consecrated,2,,,This weapon is consecrated and decorated with holy motifs. Treat as a +1 weapon when attacking {Undead;Fiends}.
+Forgotten,1,,,"The magic in this weapon is not always working. The bearer may spend an action to attempt to ignite the old magic in this weapon with a DC 13 Charisma check. If successful, treat the weapon as a +1 weapon as long as the bearer maintains concentration on this effect, maximum 10 minutes."
+Light,2,,,Weighs only 1/4 of normal weight.
+Melee option,4,,,Can be used as melee weapon.
+Star,2,,,"The weapon trails a cluster of miniature stars. On command, the stars shed (or stop shedding) silver light equal to a torch."
+Transmuted,1,,,"This item is made from a material that is unusual for this kind of item: a wooden axe, a glass sword or a stone quarterstaff. The durability and other properties of this item remain unchanged."

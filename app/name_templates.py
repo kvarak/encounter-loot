@@ -5,8 +5,13 @@
 filters (`id=`, `category=`, `tag=`, space-separated, all must match). Every part adds its value
 and notes to the item; word multipliers apply last.
 
-Dice in a name are rolled too: `Barley (1d4 lb)` becomes `Barley (3 lb)`, and `value_gp` counts per
-unit, so the value is multiplied by the roll (at least 1).
+Inline choices pick one option: `{brass;tin;}` gives brass, tin or nothing, and options can nest
+(`{[metal];bone}`). A number range `{2-20}` rolls a number. Text that says `worth 50 gp` adds that
+value. A result of several sentences keeps the first as the name; the rest goes to the notes.
+
+Dice in the item's own name are rolled too: `Barley (1d4 lb)` becomes `Barley (3 lb)`, and `value_gp`
+counts per unit, so the value is multiplied by the roll (at least 1). Dice that come from word tables
+are left as written, since they are usually rules text ("deals 1d6 fire damage").
 """
 
 import random
@@ -20,6 +25,12 @@ PLACEHOLDER = re.compile(r"\[([^\[\]]*)\]")
 FILTER_KEYS = ("id", "category", "tag")
 TABLE_ID = re.compile(r"[a-z0-9_]+")
 NAME_DICE = re.compile(r"\b\d+d\d+(?:\s*[+-]\s*\d+)?\b")
+RANGE = re.compile(r"\s*(\d+)\s*-\s*(\d+)\s*")
+MAX_RANGE = 1_000_000
+WORTH = re.compile(r"\bworth\s+(?:about\s+)?(\d[\d,]*)\s*(gp|sp|cp|gold|silver|copper)\b", re.IGNORECASE)
+COIN_GP = {"gp": 1, "gold": 1, "sp": 0.1, "silver": 0.1, "cp": 0.01, "copper": 0.01}
+MAX_DEPTH = 8  # word tables may refer back to themselves ("[metal] and [metal]"); deeper parts are left empty
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 
 
 @dataclass(frozen=True)
@@ -33,12 +44,24 @@ def has_placeholders(text: str) -> bool:
 
 
 def is_template(text: str) -> bool:
-    """A name that changes per roll: placeholders or dice."""
-    return has_placeholders(text) or bool(NAME_DICE.search(text))
+    """A name that changes per roll: placeholders, inline choices or dice."""
+    return any(c in text for c in "{}[]") or bool(NAME_DICE.search(text))
 
 
-def check_dice(text: str) -> None:
-    """Raise ValueError for dice in a name that cannot be rolled (too many dice or sides)."""
+def check_syntax(text: str) -> None:
+    """Raise ValueError for unbalanced braces, bad number ranges or dice that cannot be rolled."""
+    depth = 0
+    for char in text:
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        if depth < 0:
+            raise ValueError("'}' without a matching '{'")
+    if depth:
+        raise ValueError("'{' without a matching '}'")
+    if re.search(r"\[[^\]]*\[|\][^\[]*\]", f"]{text}[") or text.count("[") != text.count("]"):
+        raise ValueError("'[' and ']' must come in pairs and cannot nest")
+    for inner in re.findall(r"\{([^{}]*)\}", text):
+        if (match := RANGE.fullmatch(inner)) and not int(match.group(1)) <= int(match.group(2)) <= MAX_RANGE:
+            raise ValueError(f"number range {{{inner}}} must be low-high, at most {MAX_RANGE}")
     for expression in NAME_DICE.findall(text):
         parse_dice(expression)
 
@@ -90,45 +113,105 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     """The item's name, value and notes with all placeholders and dice rolled. Plain items are returned as they are."""
     if not is_template(item.name):
         return FilledName(item.name, item.value_gp, item.notes)
-    parts = _Parts(notes=[item.notes] if item.notes else [])
-    name = _fill_text(item.name, catalog, rng, parts)
+    parts = _Parts()
 
     def roll(match: re.Match) -> str:
         amount = max(1, roll_dice(match.group(0), rng))
         parts.multiplier *= amount
         return str(amount)
 
-    name = _tidy(NAME_DICE.sub(roll, name))
+    text = _fill_text(NAME_DICE.sub(roll, item.name), catalog, rng, parts)
+    for amount, coin in WORTH.findall(text):
+        parts.added_gp += int(amount.replace(",", "")) * COIN_GP[coin.lower()]
+    name, rest = _split_sentences(_tidy(text))
+    notes = [*rest, *([item.notes] if item.notes else []), *parts.notes]
     value = (item.value_gp + parts.added_gp) * parts.multiplier
-    notes = parts.notes[0] if len(parts.notes) == 1 else " ".join(_sentence(n) for n in parts.notes)
-    return FilledName(name, value, notes)
+    if len(notes) == 1 and notes[0] == item.notes:
+        return FilledName(name, value, item.notes)  # hand-written notes stay exactly as written
+    return FilledName(name, value, " ".join(_sentence(n) for n in notes))
 
 
-def _fill_text(text: str, catalog: Catalog, rng: random.Random, parts: _Parts) -> str:
-    def replace(match: re.Match) -> str:
-        reference = parse_reference(match.group(1))
-        if reference.table:
-            word = weighted_choice(catalog.word_tables[reference.table].words, rng)
-            text = _fill_text(word.text, catalog, rng, parts)
-            parts.added_gp += word.value_gp
-            parts.multiplier *= word.value_multiplier
-            if word.notes:
-                parts.notes.append(word.notes)
-            return text
-        item = rng.choice(matching_items(catalog, reference))
-        parts.added_gp += item.value_gp
-        if item.notes:
-            parts.notes.append(item.notes)
-        return item.name[:1].lower() + item.name[1:]
-    return PLACEHOLDER.sub(replace, text)
+def _fill_text(text: str, catalog: Catalog, rng: random.Random, parts: _Parts, depth: int = 0) -> str:
+    """Expand inline {choices}, {x-y} ranges and [placeholders], innermost choices first."""
+    out, i = [], 0
+    while i < len(text):
+        if text[i] == "{":
+            end = _closing_brace(text, i)
+            inner = text[i + 1:end]
+            if match := RANGE.fullmatch(inner):
+                out.append(str(rng.randint(int(match.group(1)), int(match.group(2)))))
+            else:
+                out.append(_fill_text(rng.choice(_split_options(inner)), catalog, rng, parts, depth))
+            i = end + 1
+        elif text[i] == "[":
+            end = text.index("]", i)
+            out.append(_placeholder(text[i + 1:end], catalog, rng, parts, depth + 1))
+            i = end + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _closing_brace(text: str, start: int) -> int:
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if depth == 0:
+            return i
+    raise ValueError("unbalanced braces")  # the loader rejects these, so this never happens at roll time
+
+
+def _split_options(inner: str) -> list[str]:
+    """Split on ';' outside nested braces and brackets."""
+    options, depth, current = [], 0, []
+    for char in inner:
+        if char in "{[":
+            depth += 1
+        elif char in "}]":
+            depth -= 1
+        if char == ";" and depth == 0:
+            options.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    return [*options, "".join(current)]
+
+
+def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Parts, depth: int) -> str:
+    reference = parse_reference(content)
+    if reference.table:
+        if depth > MAX_DEPTH:
+            return ""
+        word = weighted_choice(catalog.word_tables[reference.table].words, rng)
+        text = _fill_text(word.text, catalog, rng, parts, depth)
+        parts.added_gp += word.value_gp
+        parts.multiplier *= word.value_multiplier
+        if word.notes:
+            # Notes may use the same syntax ("absorbs {2-20} points of [damage_type] damage").
+            parts.notes.append(_fill_text(word.notes, catalog, rng, parts, depth) if is_template(word.notes) else word.notes)
+        return text
+    item = rng.choice(matching_items(catalog, reference))
+    parts.added_gp += item.value_gp
+    if item.notes:
+        parts.notes.append(item.notes)
+    return item.name[:1].lower() + item.name[1:]
 
 
 def _tidy(name: str) -> str:
-    """Collapse the gaps left by empty words and capitalize the first letter."""
-    name = re.sub(r"\s+([,.;:])", r"\1", re.sub(r"\s+", " ", name)).strip()
+    """Collapse the gaps left by empty words, drop a leading article and capitalize the first letter."""
+    name = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", name)).strip()
+    name = re.sub(r"^(?:a|an)\s+(?=\S)", "", name, flags=re.IGNORECASE)
     return name[:1].upper() + name[1:]
 
 
+def _split_sentences(text: str) -> tuple[str, list[str]]:
+    """The first sentence (without its full stop) as the name; the other sentences as notes."""
+    first, *rest = SENTENCE_END.split(text, maxsplit=1)
+    rest = [_tidy(r) for r in rest if r.strip()]
+    return first.rstrip(".").strip() or text, rest
+
+
 def _sentence(note: str) -> str:
-    note = note.strip()
+    note = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", note)).strip()
     return note if note.endswith((".", "!", "?")) else note + "."

@@ -70,3 +70,15 @@ id = "curio"
 weight = 4
 type = "random_item"
 category = "curiosity"
+
+[[entries]]
+id = "found_container"
+weight = 6
+type = "item"
+item_id = "found_container"
+
+[[entries]]
+id = "found_clothing"
+weight = 4
+type = "item"
+item_id = "found_clothing"

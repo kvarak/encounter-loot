@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+,20,,,Quirk: [quirk_quirk].
+,3,,,Quirk: [quirk_intermittent_use].
+,2,,,Quirk: Requires [quirk_sacrifice].
+,10,,,
+,20,,,Quirk: [quirk_table].
+,2,,,Quirk: [quirk_corruption].
+,3,,,Quirk: [quirk_curse].
+,10,,,[magic_extra_once] [magic_extra_once]
+,30,,,

@@ -1,0 +1,13 @@
+text,weight,value_gp,value_multiplier,notes
+Alterable,10,,,Can change into 2 other specific items of same size.
+Blessed,9,,,These work like - or essentially are - Holy Water and can be used like it three times per day. This usually involves throwing the item or holding it against the enemy.
+Vanishing,10,,,"Can vanish on command, reappear 1h later or on command."
+Ghostly,4,,,No other than owner can pick it up.
+Tattoo,10,,,Can become a tattoo.
+Conjoined,9,,,"A command word can always teleport the weapon to its stowage place on the owner, no matter the distance. The stowage place is part of the enchantment."
+Ethereal,5,,,Item can go ethereal for 10 rounds per day.
+Waterborne,10,,,This item is water resistant and floats on water and other liquids. Its bearer has advantage on Strength (Athletics) checks to swim.
+of Eavesdropping,9,,,"As long as owner is attuned and item is on the same plane, the owner can hear through this item as if they were present."
+Lucky,10,,,"While attuned to this item, you gain 2 lucky dice after every long rest. The lucky dice are d{4;6;8}s, and you can add them to any check, even after you have rolled, but before you know the results."
+Death Song,9,,,"While attuned to this skull decorated, a faint humming echoes in your ears and gets louder the closer you get to death's door. Your attacks deal an additional {1;2;d4;d6}necrotic damage and whenever you make a death saving throw, each creature within 15 ft makes a Constitution saving throw (DC 12) or takes 2d6 necrotic damage. If you send a creature to below 1 hit point, you stabilize and and regain 2d6 hit points. Creatures that are deafened are immune to this."
+Etching,5,,,The wielder can use the touch of this item to etch thin lines or writing onto a variety of surfaces.

@@ -77,3 +77,14 @@ document.addEventListener("click", (event) => {
 });
 
 document.querySelectorAll('.generator input[type="range"]').forEach(wealthLabel);
+
+// Double-click a source pill to select only it; double-click it again to select all.
+document.addEventListener("dblclick", (event) => {
+  const pill = event.target.closest("#quick-sources .pill");
+  if (!pill) return;
+  const boxes = [...document.querySelectorAll('#quick-sources input[type="checkbox"]')];
+  const mine = pill.querySelector("input");
+  // The two clicks of the double-click have toggled it twice, so its state is back where it started.
+  const onlyMine = boxes.every((box) => box.checked === (box === mine));
+  boxes.forEach((box) => (box.checked = onlyMine || box === mine));
+});

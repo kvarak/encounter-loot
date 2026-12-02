@@ -1,0 +1,16 @@
+text,weight,value_gp,value_multiplier,notes
+{Cane;Pipe} *,7,,,
+Aromatic Pipe,4,,,"This pipe, when smoked, creates a warm, friendly scent in a 10 ft radius around the user. On command, it produces the aroma of any plant or woodland scent, including garlic (which deters vampires) and wolfsbane (which makes all lycanthropes in the area check morale)."
+Blasting Umbrella,8,,,"Requires attunement. You can blast a cone of [damage_type] from the tip, when it is opened, dealing {1-6}d{4;6;8} damage to all targets. {once per day;once per short rest;three times per day;once per long rest;once per week}"
+Flying Umbrella,7,,,Requires attunement. Opening the umbrella makes you light and controls a lesser air elemental that allows you to fly for up to 10 minutes. {once per day;once per short rest;three times per day;once per long rest;once per week}
+Frog Umbrella,7,,,"Umbrella with frogskin canopy lets you walk over mud, grease or even water without sinking or slipping."
+Magic Pillow,8,,,Requires attunement. A plush pillow with a silky red cover. Any creature of young age or small stature will be inexplicably attracted to this pillow. Sleeping on the pillow grants the user proficiency with [quirk_skill] during the next day as he learns from his experiences while dreaming.
+Pipe of Smoke Monsters,3,,,"While smoking this pipe, you can use an action to exhale a puff of smoke that takes the form of a single creature, such as a dragon, a flumph or a froghemoth. The form must be small enough to fit in a 1-foot cube and loses its shape after a few seconds, becoming an ordinary puff of smoke."
+Smokeless pipe,8,,,"This pipe emits no smoke, instead it stores it. you can use an action to blow in it to create a thick smog caused by the stored smoke. If too much smoke is stored up, the pipe will jam, losing its magic. About two days of heavy smoking creates enough to produce a fog cloud spell."
+Spell Umbrella,7,,,"Requires attunement. As an action you can cast {{spell,1};{spell,2};{spell,3}}. Use your {Int;Wis;Cha} to calculate DC or spell attack roll. {once per day;once per short rest;three times per day;once per long rest;once per week}"
+Umbrella of Atmosphere,8,,,"Creates a bubble of atmosphere that can fit a {1-3} other people for 10 minutes, even underwater. {once per day;once per short rest;three times per day;once per long rest;once per week}"
+Umbrella of Invisibility,3,,,"Requires attunement. If opened, creates a bubble of invisibility that can fit a {1-3} other people for 10 minutes, as the spell"
+Umbrella of Protection,8,,,"When opened, can block magic missiles and grants resistance to [damage_type]."
+Umbrella of Safe Falling,7,,,"When opened, provides a continuous feather fall effect."
+Veteran's Cane,8,,,"When you grasp this walking cane and use a bonus action to speak the command word, it transforms into an {;[loot_metal_desc] }{;;[loot_metal] }[loot_sword]{;; [loot_sword_b]}."
+Wind Fan,7,,,"While holding this fan, you can use an action to cast the gust of wind spell (save DC 13) from it. Once used, the fan shouldn't be used again until the next dawn. Each time it is used again before then, it has a cumulative 20 percent chance of not working and tearing into useless, nonmagical tatters."

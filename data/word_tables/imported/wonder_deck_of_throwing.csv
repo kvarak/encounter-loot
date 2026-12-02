@@ -1,0 +1,55 @@
+text,weight,value_gp,value_multiplier,notes
+,1,,,"Roll on its 54-entry table when used. Example result: Jester: As card flies from the throwers hand, several more cards shoot up of their own accord and follow it. Draw 3 more cards and resolve them against original target."
+,1,,,"Roll on its 54-entry table when used. Example result: Fool: As card flies from the throwers hand, several more cards shoot up of their own accord and follow it. Draw 3 more cards and resolve them against the thrower."
+,1,,,Roll on its 54-entry table when used. Example result: First Vault of Abaddar: The target will see the wisdom in avoiding a fight with the thrower and get an insight of the best possible solution combining target and throwers interest.
+,1,,,"Roll on its 54-entry table when used. Example result: Frost Giant Jarl: Target is dealt 2d8 cold damage and is covered in pure elemental cold. The field deals 2d8 cold damage at the start of targets turn for 1d4 round. During this time target has disdvantage to most physical attacks, saves and checks due to the cold, unless it has resistance to cold."
+,1,,,"Roll on its 54-entry table when used. Example result: Dame of Diamonds: This card detonates in a diamond blast on impact, inflicting 6d6 slashing damage to all targets within a 15 foot radius of the target. Creatures other that the original target are allowed a Dexterity save for half damage. Most of the blast is just dust, but fterwards it is possible to find up to 100 small 50gp diamonds."
+,1,,,"Roll on its 54-entry table when used. Example result: Iron Golem: The target becomes magnetized for 1d4+1 rounds. Any attacks on target made with metal weapons gain advantage and any all metal projectiles that travel within 5 feet of the target must make an attack roll against the target, no matter their original target. If the target uses metal weapons, it has disadvantage on attacks with those."
+,1,,,Roll on its 54-entry table when used. Example result: -: See below for numbered cards.
+,1,,,Roll on its 54-entry table when used. Example result: Chaos Unbound: The target rolls on the wild magic table twice as arcane power explodes from their body.
+,1,,,Roll on its 54-entry table when used. Example result: Martyr King: Thrower gains 1d10 temporary hit points and may sacrifice any of their remaining hit points to deal damage to the target. For every 2 hit points sacrificed the target will take 1 point of radiant damage.
+,1,,,Roll on its 54-entry table when used. Example result: Helen the Lovely: The target must make a Wisdom save or be Charmed for one hour.
+,1,,,Roll on its 54-entry table when used. Example result: Holy David: This card inflicts 2d6 Radiant damage and shines as Daylight spell. After 1 hour it disintegrates.
+,1,,,Roll on its 54-entry table when used. Example result: -: See below for numbered cards.
+,1,,,"Roll on its 54-entry table when used. Example result: Marble Statue: Target is encased in a field of force, appearing within an inch of its contours. It remains for 1 minute."
+,1,,,"Roll on its 54-entry table when used. Example result: King Alexander: Card bounces of target without dealing damage. When landing it grows into a force construct in the form of the king, attacking the closest creature. Use the values for Caryatid column, but it is made from Force. It will remain until defeated, but no longer than 10 minutes."
+,1,,,"Roll on its 54-entry table when used. Example result: Caged Lady: A corridor of force, large enough to trap you, your target and anything in between, appears. Any target between you may attempt a Dexterity save to avoid being trapped. The corridor is closed at both ends and remains for 1 minute."
+,1,,,"Roll on its 54-entry table when used. Example result: Ogier the Barbarian: Deals 1d6 force damage on a hit and target must make a Strength save or be pushed back 15ft and be knocked prone. If the target is interrupted in its passage backward both it and the object or creature it collides with take an extra 1d6 of bludgeoning damage for each 5ft travelled. If target makes its save, force is reflected. Each target within 5 ft in front of it must make a strength saving throw. On a failed save, the creature takes 1d4 force damage and is pushed 10 feet away from it."
+,1,,,Roll on its 54-entry table when used. Example result: -: See below for numbered cards.
+,1,,,"Roll on its 54-entry table when used. Example result: Death: This card function as Finger of Death. If target succeeds at its save, thrower takes the damage target avoided."
+,1,,,Roll on its 54-entry table when used. Example result: The Ghost Monarch: You deal 10d4 slashing damage. You and the target are shifted to the ethereal plane for a number of rounds equal to the damage dealt/5. While here they cannot attack or be attacked by creatures on the material plane.
+,1,,,"Roll on its 54-entry table when used. Example result: Black Maria: The target of this card is infected by a random disease, as with the spell Contagion. However, any target that is adjacent to target from the start of is its turn to the end of its next, must make a Constitution save or also become affected by the spell."
+,1,,,Roll on its 54-entry table when used. Example result: The Darkness: Target enveloped in field of Darkness and considered Blinded. The target may attempt a Wisdom save at the end of each of its rounds to recover. In addition all attacks against it have disadvantage.
+,1,,,Roll on its 54-entry table when used. Example result: -: See below for numbered cards.
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: Deal (value)d4 cold damage to target. After the hit, the card transforms into a diamond worth 10 times the value of the card."
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Swords: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: You gain temporary hp equal to the value of the card and target is dealt (value)d4 radiant damage, minus the amount of temporary hp gained."
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Shields: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: Deals (value)d4 force damage -(value) to target. Projectile then ricochets to a random target in a circle with you and the target as endpoints, and deals (value) force damage. Random target may be you."
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wizard: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: Deals (value)d4 slashing damage -(value) to target. Card also cuts you, and deals 1 bleeding damage at the end of each of your rounds for (value) rounds. Taking an action to bandage the cut may stop the bleeding if one use of a healing kit and DC 10 medicine check is made."
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """
+,1,,,"Roll on its 54-entry table when used. Example result: Wolf: """

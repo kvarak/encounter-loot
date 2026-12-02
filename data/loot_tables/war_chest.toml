@@ -92,3 +92,15 @@ id = "hook_letter"
 weight = 4
 type = "item"
 item_id = "mysterious_letter"
+
+[[entries]]
+id = "found_weapon"
+weight = 5
+type = "item"
+item_id = "found_weapon"
+
+[[entries]]
+id = "found_armor"
+weight = 5
+type = "item"
+item_id = "found_armor"

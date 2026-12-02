@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+"When the staff is used to forcefully knock on a door, it will open, whether it was locked or not. The knocking can be heard by anyone within 100m of the door.",1,,,
+"Staff is or can turn into a cane, a pole arm or any other stick-like item.",2,,,
+"The staff can change its length, from 1 cm to 10 m.",2,,,
+"The staff comes when called. Distance is unimportant, but obstacles are.",2,,,
+"The staff is hollow and Of Holding, able to hold up to 100 l of any liquid, but no solid material,",2,,,
+"Lightning Node: Bears an insulated handle of leather and cording around a shaft of steel or other conductive metal. The bottom end of the staff comes to an anchoring point and the top splits into a forking pair of tines. A lightning node staff is used by shoving it into the ground as a reaction and releasing it before being struck by a ranged electrical effect, such as a lightning bolt spell. For the staff to work, it must be within five feet of the user when the effect occurs. Half of the spell's potential damage is routed into the staff, discharging harmlessly into the ground. The other half continues on to the user, who benefits then from whatever other defenses (evasion, Reflex save, resist elements, etc.) may apply. A lightning node staff has a 50% chance of being destroyed when used in this way.",2,,,
+The carvings on the staff is actually a spell (or several). Can be used as spellbook.,2,,,
+"Immune to damage or destruction from exposure to extreme heat, lava and fire.",2,,,

@@ -1,0 +1,81 @@
+text,weight,value_gp,value_multiplier,notes
+Abyssal,1,,,Made by or for great demon. It is warm to the touch and inscribed with demonic runes and other markings. Celestials find the items presence repulsive. The bearer is immune to the effects of Abyssal Corruption in the Abyss.
+Ancient,1,,,This worn item inscribed with ancient runes can be used as a spellcasting focus.
+Animalistic,1,,,Animals are {attracted to;repelled by} the owner of the item (advantage/disadvatage on Animal Handling).
+Arcane,1,,,Created for (or by) an ancient order of spellcasters and bears the orders symbol.
+Awkward,1,,,Awkward use.
+Barbed,1,,,Item is barbed and has jagged hooks or spines.
+Bat,1,,,"While attuned, every night this item transforms into a pack of bats and flies off into the night. They return at first light and reform the item."
+Beckoner,1,,,"If item is separated from the bearer, the bearer instinctively knows the item's direction and rough distance. This knowledge lasts for 24 hours or until the item is attuned to someone else, whichever comes first."
+Bleeding,1,,,User gets nosebleed whenever item used
+Blessed,1,,,"Whenever the bearer of this item receives divine healing, they gain an additional 1d4 hit points."
+Blissful,1,,,"While in possession of the item, the bearer feels fortunate and optimistic about what the future holds. Butterflies and other harmless creatures might frolic in the item's presence. The user has disadvantage on saving throws to resist spells of the enchantment school and similar effects."
+Brave,2,,,"When the bearer of this item contemplates or undertakes a cowardly act-or even a neutral act, when a more daring option is available-the item enhances feelings of shame and guilt."
+Bulwark,1,,,"If the item is in the bearer's possession for the entirety of a long rest, the item grants the bearer {5 temporary hit points;one extra hit die} at the conclusion of that rest. If not used, these hit points fade in 24 hours."
+Chilling,1,,,"The air around the bearer of this item is always unnaturally cold. One's breath becomes visible, and frost continually forms on the surface of the bearer's hair, weapons and armor. The bearer suffers no ill effect from being in extremely cold environments."
+Clean,1,,,Item is impossibly clean and never becomes stained or dirty.
+Confident,1,,,The item helps its bearer feel self-assured. The user has disadvantage on saving throws to resist magical compulsions that would force her to attempt brave or dangerous acts.
+Conscientious,1,,,"When the bearer of this item contemplates or undertakes a malevolent act, the item enhances pangs of conscience."
+Cowardly,1,,,"When the bearer is presented with an opportunity to act in a cowardly or self-preserving manner, the item heightens the bearer's urge to do so."
+Daring,2,,,"The item's bearer is overcome with adventurous feelings, leaving concerns of danger far behind. The wearer suffers disadvantage on saving throws to resist any magical compulsion that would force her to undertake a daring act."
+Dark,1,,,Item seems to drink light
+Debilitating,1,,,Prolonged use of the item has a debilitating effect. Every {1-5} uses or {2;5;10} {rounds;minutes} of continuous use drains 1 {Strength;Dexterity;Constitution;Intelligence;Wisdom;Charisma} from the user. If the attribute is dropped to 0 the user is incapacitated.
+Devoted,1,,,"Item fights to remain attuned to its current bearer. The item must be separated from the bearer for 48 hours to break the attunement. If a new individual attempts to attune the item when a prior attunement is still in effect, the individual must succeed on a DC 14 Charisma check at the end of that short rest. On a failure, the item fails to attune to the new owner, remaining attuned to the old."
+Dirty,1,,,"Always covered in dirt or mud, no matter how often it is washed or cleaned."
+Displacing,1,,,"When activated, the item occasionally teleports {only itself;itself and user} to a new location. When activated or after 1d6 {rounds;minutes} of continuous use, roll 1d6. 1-3 remains where it is, 2-5 teleports to a random location within a 60 ft radius, on a 6 teleports to a random location within a 200 ft radius."
+Dwarven,1,,,"Usually rough, heavy and metal, these items are built to last with function of form. While not all dwarven items are indestructible they are extra durable. For the purpose of calculations double any hardness and hit points an item would have."
+Eager,1,,,Item always wants to be worn or held by its owner. An item interaction can be made as a bonus action.
+Electric,1,,,"{This item crackles with electricity;When used, wielders hair stands up due to static electricity}."
+Elven,1,,,"Long, light and graceful, these items are more often incredibly ancient, but still being used regularly. It is adorned with symbols of nature: leaves, vines, stars and the like. Natural materials are common, but not mandatory. Most elven items are sized for medium creatures with exceptionally slender builds. Additionally, these items weigh only half their normal amount. In the case of armor this might allow a piece of armor to count as one category lighter such as heavy armor counting as medium and medium counting as light."
+Enemy Glow,1,,,Glows when a {[sheet_creature];[sheet_specificcreature]} is nearby.
+Energy-Kissed,1,,,Immune to [quirk_energy_type] (but doesn't grant this immunity to its bearer).
+Exotic,1,,,"From a distant foreign land, such as Kara-Tur in the Forgotten Realms. While the item functions normally, it has an exotic design."
+Fey,1,,,"Exquisitely crafted and glows with a pale radiance in moonlight, shedding dim light in a 5-foot radius. Any metal in the item is silver or mithral, rather than iron or steel."
+Fiendish,1,,,"These items come from the nine hells themselves and are seldom used for honorable means. It is made of black iron or horn, and any cloth or leather components are crafted from the hides of fiends. The bearer is immune to the effects of Vile Transformation in Hades and Cruel Hindrance in Gehenna. Good aligned creatures that come in contact with these items tend to interact poorly with these items as weapons deal an additional dice of damage against good creatures, armor worn by good creatures causes a level of exhaustion for every 24 hours worn and even potions require a DC15 Constitution safe to avoid nausea that will cause the drinker to vomit up the contents and lose any effects."
+Fishy,1,,,Fish are strangely drawn to item when in water. They make swimming especially difficult for you and your swim speed is cut in half
+Floating,1,,,Items with this ability float on water. In the case of armor and potions this grants the wearer advantage on all Strength (Athletics) checks.
+Fragile,1,,,Item is easily damaged and has disadvantage on all saves.
+Glittering,1,,,"Leaves a trail of glowing, magical motes as it moves. They dissipate after 1 round. This effect can be activated or deactivated with a command word."
+Glowing,2,,,Item glows with {;;an aurora of sparkling} [sheet_color] light.
+Glowing,1,,,Owners eyes glow in the dark
+Gnomish,1,,,"Crafted to appear ordinary, and it might look worn. It could also incorporate gears and mechanical components, even if these aren't essential to the items function."
+Goblin,1,,,"Crude and often filthy item, usually no more than a beast's tooth or claw bound to a hearty stick with leather, but their magic is still effective. Goblin items are sized for small humanoids."
+Hair improving,1,,,Hair grows longer and more luxurious while owning this item
+Hairy,1,,,Wielder {grows more;loses} body hair
+Hardy,1,,,Item is durable and has advantage on all saves.
+Harmonious,1,,,Attuning to this item takes only 1 minute. Roll again if the item does not need to be attuned.
+Heroic,2,,,Wielder feel destined for greatness when using item.
+Holy,2,,,Bears the symbol of {a forgotten god;the god of the dead;a sea goddess;a trickster god;the sun god;a nature spirit} and incorporates icons used by adherents of that faith. It can be used as a holy or unholy symbol.
+Horned,1,,,Illusory {halo;horns} appears above users head when item is in use
+Illusive,1,,,"Item is imbued with illusion magic, allowing its bearer to alter the item's appearance in minor ways. Such alterations don't change how the item is worn, carried or wielded, and they have no effect on its other magical properties. For example, the wearer could make red robe appear blue or make a gold ring look like it's made of ivory. The item reverts to its true appearance when not carried or worn."
+Infernal,1,,,Made by or for a great devil. It is warm to the touch and inscribed with diabolic runes and other markings. Celestials find the item's presence repulsive. The bearer is immune to the effects of Pervasive Evil in the Nine Hells.
+Insect,1,,,Insects and worms crawl from users clothing when item is used
+Key,1,,,"Item is used to unlock a container, chamber, vault or other entryway."
+Levitating,1,,,"Always floats slightly above the ground when laid down, dropped or otherwise unattended."
+Life draining,1,,,Small animals and plants nearby die to fuel the items power
+Marking,1,,,"User now bears a mark (tattoo, strange glow, etc)."
+Master crafted,1,,,An exquisite piece of workmanship and commands ten times normal price.
+Mindlinked,1,,,"Linked to the owner, who can command it mentally if attuned. The action cost is the same, but it doesn't make noise and the activation is purely mental."
+Mood Coloration,1,,,Changes colors to reflect the mood of the bearer. Each item has its own mapping of colors to emotions.
+Mournful,1,,,"When the bearer of this item witnesses death, the item enhances feelings of sorrow and a desire to treat the dead with respect."
+Nearly Deaf,1,,,he items abilities are activated by voice command. However the command must be shouted for the ability to activate.
+Necromantic,2,,,"If attuned, when you fall to 0 hp, each creature within 10 ft of you must make a Constitution save against DC 12. Creatures who fail take 1d4 necrotic damage. You gain hit points equal to the amount of damage done this way, or twice that if you are a necromancer. A creature may choose to fail this save."
+Noisy,1,,,"The item makes an odd {;though not particularly loud noise} {when in use, such as a mace that sound like [sheet_sound] when it's swung;continous sound of [sheet_sound]}."
+Nullifying,1,,,"Any spell of 1st level or lower that includes the bearer as a target has a 10% chance to fail, cast by both friendly and enemy spellcasters."
+Painful,1,,,Wielder feels pain when item is used.
+Powerful,1,,,Speaking the command word to activate the item results in a loud sound of [sheet_sound].
+Resistant,1,,,Specially enhanced to resist [quirk_energy_type] energy.
+Ridicoulus,1,,,"Looks ridicoulus (garishly colored, silly shape, glows pink, etc)."
+Rusing,1,,,"When in use, non magic metal goods close by rust and tarnish."
+Scented,1,,,"The item emits a powerful, {disgusting stench;pleasant perfume}. It is a [sheet_smell]."
+Shadowfell,1,,,"Made in or for the Shadowfell. Its coloration is muted or shadowy, mostly black and gray. The bearer is immune to the effects of Shadowfell Despair."
+Sinking,1,,,"Cursed to always sink in liquids. For potions and such, this might cause the wielder to instead sink."
+Smoking,1,,,{Black fumes;Chilly fog;Vapor} rises from {object;user} when item is used.
+Suppressible,1,,,"As an action, the bearer may suppress the item's magic, in its entirety, for a preset amount of time (up to 24 hours). During that time, the item behaves as a non-magical item, cannot be attuned by anyone (though existing attunement does not end), and does not register as magical to detect magic, identify or any other spells or abilities that detect magic. The effect cannot be ended prematurely, and lasts for the duration specified when activated."
+Tranquil,1,,,The bearer feels calm in all situations and has all their emotions subdued.
+Umbrella,1,,,"While attuned to this item, rain cannot fall upon you. It diverts around the edges of an ethereal bubble of energy instead."
+Unsettling,1,,,Item has no {reflection;shadow}.
+Valiant,2,,,"When the bearer of this item is confronted with an opportunity to act in a courageous or heroic way, the item heightens the bearers urge to do so."
+Warm,1,,,"This item feels hot to the touch, and will blister the wielders hand if used too often."
+Water Ballast,1,,,"This item sinks in liquids. It gives the user disadvantage on Strength (Athletics) checks to swim at its surface, or through it unless the user is already at the sea floor."
+Wicked,1,,,"When the bearer is presented with an opportunity to act in a selfish or malevolent way, the item heightens the bearer's urge to do so."

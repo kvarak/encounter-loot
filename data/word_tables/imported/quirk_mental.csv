@@ -1,0 +1,22 @@
+text,weight,value_gp,value_multiplier,notes
+Hero's,5,,,Allows werer to hold 1 additional Inspiration.
+Heroic,6,,,The item gives the bearer advantage on saving throws against being frightened.
+Inspiring,5,,,"This item is especially glorious in design. While attuned to this item, you {may store an additional inspiration;gain an inspiration whenever you roll a 20 on {attack rolls;saving throws;skill checks}}."
+Lucky,6,,,You may {reroll a failed roll;roll a saving throw with advantage}. {once per day;once per short rest;three times per day;once per long rest;once per week}
+of Alluring Charisma,5,,,"{You can choose to gain advantage on a Charisma {ability checks;saves}. {once per day;once per short rest;three times per day;once per long rest;once per week};Your Charisma score increases by 2, to a maximum of 20.}"
+of Awareness,5,,,You can't be surprised.
+of Competence,6,,,"{Grants wearer proficiency in one skill.;While attuned to this item, roll an additional d4 and add that value to your result of one skill.} (random skill = [quirk_skill])"
+of Ferocious Action,5,,,"Allows its wearer to persevere through physical or mental trauma that hampers his actions. The item has 5 charges, which are renewed each day. At the start of his turn, if the wearer is exhausted or staggered, as a bonus action, he may spend a charge to ignore the condition until his next turn."
+of Ferocity,3,,,"Lets the wearer keep going when his hp is below 0. He acts normally, but still rolls death saves as normal."
+of Home,3,,,"While attuned to this item, you feel at home in the {desert;forest;plains;mountains;coast}. Your proficiency bonus increases by 1 while in this area. This item is decorated with motifs from that area."
+of Locating,5,,,"Once attuned, the owner always knows the exact location of this item"
+of Proficiency,5,,,Grants proficiency in {one specific weapon;all weapons}.
+of Scorched Mind,3,,,"When worn, for the purposes of all spells and magical effects, the wearer is treated as mindless, like a vermin, an undead or someone drained of all Intelligence. The wearer becomes immune to mind-affecting magic and can (if he so chooses) appear to be a mindless shell to all divinations that can detect him."
+of Seduction,3,,,"This plain white item makes the wearer seem more attractive. Once per day, the wearer can attempt to affect a creature as the Charm person but with a duration of 10 minutes."
+of the Chosen,5,,,"While attuned, you have resistance to Psychic damage and advantage on saving throws against Charm effects."
+of Turning,6,,,Allows owner to turn undead as if a 3rd level cleric when presented forcefully -- failure means undead are attracted.
+of Vast Intellect,5,,,"{You can choose to gain advantage on a Intelligence {ability checks;saves}. {once per day;once per short rest;three times per day;once per long rest;once per week};Your Intelligence score increases by 2, to a maximum of 20.}"
+Projecting,3,,,"While holding or wearing this item, the owner can send messages mentally to willing characters within 30 feet. This communication is one-way only."
+of Understanding,5,,,You understand {the [loot_language] language;all {spoken;written} languages}.
+of Sleep,6,,,An oddly shaped item with elven writing within - when held at nighttime it helps its owner sleep peacefully to the sounds of nature. Anyone sleeping with this item for 4 hours gets the full benefits of 8 normal hours of sleep. Sleeping with the item during daylight hours has no effect.
+Proud,5,,,"The item instills feelings of great pride in the user. She has advantage on saving throws to resist magical compulsions that would force her to yield her pride, including surrendering or dropping her weapons."

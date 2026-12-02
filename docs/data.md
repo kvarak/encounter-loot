@@ -8,7 +8,7 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 |---|---|---|
 | `creatures/*.csv` | CSV | row |
 | `items/*.csv` | CSV | row |
-| `word_tables/*.csv` | CSV | file (the table id is the file name), one word per row |
+| `word_tables/**/*.csv` | CSV | file (the table id is the file name, unique in all subfolders), one word per row |
 | `equipment_templates.toml` | TOML | `[equipment_templates.<id>]` table |
 | `loot_tables/*.toml` | TOML | file (`[table]` plus `[[entries]]`) |
 | `encounters/*.toml` | TOML | file (`[encounter]` plus `[[creature_groups]]` and `[[scene_caches]]`) |
@@ -55,7 +55,7 @@ Recognized proficiency groups: `simple weapons`, `martial weapons`, `light armor
 | `category` | yes | text | what `random_item` filters on |
 | `subtype` | yes | text | for weapons and armor, the proficiency group prefix (`simple`, `martial`, `light`, `medium`, `heavy`, `shield`) |
 | `rarity` | yes | text | what `magic_item` entries filter on |
-| `value_gp` | yes | number | price of one item, of a full stack or kit, or of one unit when the name has dice |
+| `value_gp` | yes | number | price of one item, a full stack or kit or one unit when the name has dice |
 | `weight_lb` | no | number | |
 | `requires_attunement` | yes | boolean | |
 | `equippable` | yes | boolean | |
@@ -78,12 +78,14 @@ Tags with a meaning:
 
 ## Word tables and name templates
 
-An item `name` can contain placeholders in square brackets. They are filled in every time the item is generated.
+An item `name` can contain placeholders and inline choices. They are filled in every time the item is generated.
 
-| Placeholder | Inserts |
+| Syntax | Inserts |
 |---|---|
-| `[table_id]` | one weighted word from `word_tables/table_id.csv` |
+| `[table_id]` | one weighted word from `word_tables/table_id.csv` (any subfolder) |
 | `[key=value ...]` | the name of a random item matching all filters; keys are `id`, `category` and `tag`, separated by spaces |
+| `{a;b;c}` | one of the options, equally likely; options may be empty and may nest (`{[metal];bone}`) |
+| `{x-y}` | a whole number from x to y |
 
 Word table columns:
 
@@ -93,17 +95,20 @@ Word table columns:
 | `weight` | yes | positive integer | relative chance |
 | `value_gp` | no | number | added to the item's value |
 | `value_multiplier` | no | number | multiplies the item's value, default 1 |
-| `notes` | no | text | added to the item's notes |
+| `notes` | no | text | added to the item's notes; may use the same syntax |
 
 - Value: (item `value_gp` + every word's `value_gp` + every inserted item's `value_gp`) x every word's `value_multiplier`.
-- Notes: the item's `notes`, then the notes of each word and inserted item in the order they appear.
+- Notes: extra sentences of the name, the item's `notes`, then the notes of each word and inserted item in the order they appear. The item's own `notes` are never filled in.
+- Value from text: `worth 50 gp` (or sp or cp) anywhere in the result adds that value.
+- Sentences: when the result has several sentences, the first is the name (without its full stop) and the rest go to the notes. A leading "a" or "an" is dropped.
+- Loops: a table may refer back to itself (`[metal] and [metal]`) as long as some word does not; nesting stops after 8 levels. A table where every word leads back into itself is an error.
 - Inserted item names start lowercase; the finished name starts uppercase. Empty words leave no extra spaces.
 - Item filters only insert plain items (no placeholders or dice). `plural` is ignored for names with placeholders or dice.
 - Other columns (category, rarity, tags, `usable_by` and so on) come from the item row, not from the inserted item.
 
 ### Dice in names
 
-Dice in an item name (`NdM`, `NdM + K` or `NdM - K`) are rolled each time the item is generated: `Barley (1d4 lb)` becomes `Barley (3 lb)`. `value_gp` is then the price of one unit, and the item is worth `value_gp` times the roll (a roll below 1 counts as 1). Dice can be combined with placeholders. The importer writes food in `1d4 lb`, spices in `1d8 oz` and daily feed `for 1d6 days`.
+Dice in an item's own name (`NdM`, `NdM + K` or `NdM - K`) are rolled each time the item is generated: `Barley (1d4 lb)` becomes `Barley (3 lb)`. `value_gp` is then the price of one unit, and the item is worth `value_gp` times the roll (a roll below 1 counts as 1). Dice that come from word tables are left as written, since they are usually rules text ("deals 1d6 fire damage"). Dice can be combined with placeholders. The importer writes food in `1d4 lb`, spices in `1d8 oz` and daily feed `for 1d6 days`.
 
 ## Equipment templates
 
@@ -190,5 +195,5 @@ Problems never crash the app; they are listed at the top of the page.
 
 | Level | Cause | Effect |
 |---|---|---|
-| Error | missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair, unfillable placeholder or name dice (unknown word table, too many dice or sides, filter matching no items, word tables that refer back to themselves) | the record and anything depending on it is left out; rolling is disabled |
+| Error | missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair, unfillable placeholder, choice or name dice (unknown word table, unbalanced braces or brackets, bad range, too many dice or sides, filter matching no items, word table that can never finish, duplicate word table file name) | the record and anything depending on it is left out; rolling is disabled |
 | Warning | unknown field, unused `usable_by` tag, template item a creature cannot use or that needs attunement, backup weapon not weaker, empty rarity, empty encounter, `plural` on a name with placeholders | loaded as is; rolling works |

@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+sacrifice 2 temporary {Strength;Dexterity;Constitution;Intelligence;Wisdom;Charisma},7,,,
+sacrifice {1-4} spell level/s,7,,,
+sacrifice a gold coin,15,,,
+sacrifice 1d{4;6;8;10;12} hp,14,,,
+take 1 hr to attune,14,,,
+recite a prayer to a specific deity,14,,,
+cleanse item in holy water,15,,,
+submerge item under water,14,,,

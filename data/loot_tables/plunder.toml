@@ -82,3 +82,21 @@ id = "wondrous_trinket"
 weight = 3
 type = "item"
 item_id = "wondrous_trinket"
+
+[[entries]]
+id = "found_weapon"
+weight = 4
+type = "item"
+item_id = "found_weapon"
+
+[[entries]]
+id = "found_armor"
+weight = 3
+type = "item"
+item_id = "found_armor"
+
+[[entries]]
+id = "found_jewelery"
+weight = 4
+type = "item"
+item_id = "found_jewelery"

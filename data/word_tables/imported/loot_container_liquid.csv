@@ -1,0 +1,12 @@
+text,weight,value_gp,value_multiplier,notes
+amphora,11,,,
+barrel,6,,,
+bottle,11,,,
+{cask;keg},11,,,
+{glass;clay;[loot_metal]} flask,11,,,
+{glass;clay;[loot_metal]} vial,11,,,
+waterskin,11,,,
+canteen,11,,,
+capped horn,6,,,
+square glass bottle,5,,,
+jug,6,,,

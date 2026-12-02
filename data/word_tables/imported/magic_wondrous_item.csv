@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+[magic_animal_related],9,,,
+Books & Writing [magic_books_writing],17,,,
+Container [magic_wondrous_container],17,,,
+Household [magic_household],14,,,
+[magic_light_mirrors],9,,,
+Music [magic_music],11,,,
+PersonalEffects,6,,,
+Transport [magic_transport],3,,,
+Wierd [magic_wondrous_wierd],14,,,

@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+carriage,20,,,
+{armored;ornate} carriage,10,,,
+cart,20,,,
+chariot,10,,,
+dog sled,5,,,
+sleigh,5,,,
+wagon,20,,,
+{armored;house} wagon,10,,,

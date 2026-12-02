@@ -31,7 +31,7 @@ For a handful of items without an encounter, for example a shop shelf, a pickpoc
 2. Move the slider under **Magic items** or **Mundane items** from Poor to Rich. The text under it says what that means:
    - Magic items: lasting magic items only; wealth shifts the rarity, from mostly common (poor) to mostly rare and very rare (rich).
    - Mundane items: everything that is not magic or a plot item; wealth sets the value band, from 1 gp and less (poor) to 100 gp and up (rich). Each pick chooses a category first, so results stay varied.
-3. Optionally untick some **Include** pills to the right of the buttons. Each pill is an item file (✦ feeds magic items, ⚒ mundane items); all are ticked by default. With none ticked for a kind, its card says No items match.
+3. Optionally untick some **Include** pills to the right of the buttons. Each pill is an item file (✦ feeds magic items, ⚒ mundane items); all are ticked by default. Double-click a pill to tick only that one; double-click it again to tick all. With none ticked for a kind, its card says No items match.
 4. Click the button. A card with the items appears at the top of the results; older cards move down. Items do not repeat within one card when there are enough to choose from.
 5. ✕ removes one item or a whole card. **Clear** removes everything.
 

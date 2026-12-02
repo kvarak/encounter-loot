@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+[loot_inside],10,,,
+It is full of iron shavings.,2,,,
+Contains [loot_fruit] jam.,22,,,
+Contains pickled [loot_fruit].,21,,,
+Contains [loot_alchemical_jar].,26,,,
+Contains {vaseline;hair oil;lard;grease}.,1,,,
+Contains [loot_vegetables] cream.,16,,,
+"Contains hot spices from the ""far South.""",2,,,

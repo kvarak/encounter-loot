@@ -1,0 +1,9 @@
+text,weight,value_gp,value_multiplier,notes
+[sheet_color] {;[loot_clothing_generic_desc]} [loot_cloth_desc] {;;[loot_cap_desc] }cap{;;; [loot_clothing_b]},5,,,
+[sheet_color] {;[loot_clothing_generic_desc]} {;;[loot_hat_desc] }hat{;;; [loot_clothing_b]},10,,,
+[sheet_color] {;[loot_clothing_generic_desc]} {[loot_cloth_desc] bandana;veil}{;;; [loot_clothing_b]},1,,,
+[sheet_color] {;[loot_clothing_generic_desc]} {[loot_cloth_desc] hood;beret;turban;fez;fedora}{;;; [loot_clothing_b]},2,,,
+[loot_mask],2,,,
+[loot_helmet_a] [loot_metal] helmet{;; [loot_helmet_b]},45,,,
+{;[loot_jewelery_description] }{[loot_metal];[loot_idol_material]} circlet {;; [loot_jewelery_b]},25,,,
+{;[loot_leather_desc]} leather {eypatch;hat;cap;hood}{;;; [loot_clothing_b]},10,,,
