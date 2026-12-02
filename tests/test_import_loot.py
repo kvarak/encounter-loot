@@ -1,4 +1,4 @@
-from tools.import_loot import Block, Report, Resolver, base_name, build, convert, find_blocks, repair_braces, wonder_blocks
+from app.importers.loot import Block, Report, Resolver, base_name, build, convert, find_blocks, repair_braces, wonder_blocks
 
 
 def grid(*rows):

@@ -39,10 +39,6 @@ class Reference:
     filters: tuple[tuple[str, str], ...] = ()  # item filters, e.g. (("category", "weapon"),)
 
 
-def has_placeholders(text: str) -> bool:
-    return bool(PLACEHOLDER.search(text))
-
-
 def is_template(text: str) -> bool:
     """A name that changes per roll: placeholders, inline choices or dice."""
     return any(c in text for c in "{}[]") or bool(NAME_DICE.search(text))

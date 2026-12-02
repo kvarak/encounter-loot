@@ -1,6 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[sheet_color] {;[loot_clothing_generic_desc]} [loot_cloth_desc] [loot_cloth]{;;; [loot_clothing_b]},35,,,
-{;[loot_clothing_generic_desc];[loot_leather_desc]} leather [loot_leather]{;;; [loot_clothing_b]},35,,,
-{;[loot_clothing_generic_desc] }{[sheet_color] [loot_cloth_desc];[loot_leather_desc] leather;{[sheet_animallarge];[sheet_animalsmall]} fur} {cloak;cape}{;;; [loot_cloak_b]}. It is of {hip;knee;mid-calf;ankle;ankle} length.,17,,,
-[loot_clothing_specific],4,,,
-{;;[loot_clothing_generic_desc]} {;;[loot_boots_desc] }boots{;;; [loot_clothing_b]},9,,,

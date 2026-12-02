@@ -6,9 +6,7 @@ import pytest
 
 from app.dice import (
     DiceExpr,
-    parse_amount,
     parse_dice,
-    resolve_quantity,
     roll_dice,
     weighted_choice,
 )
@@ -53,49 +51,11 @@ def test_roll_dice_stays_in_range(rng, expression, low, high):
     assert max(results) == high
 
 
-@pytest.mark.parametrize(("expression", "minimum"), [("1d4", 1), ("0d6 + 1", 1), ("0d6", 0), ("1d4 - 2", -1), ("3d6 + 2", 5), ("4", 4)])
-def test_dice_minimum(expression, minimum):
-    assert parse_dice(expression).minimum == minimum
-
-
 def test_roll_dice_is_reproducible_with_seed():
     first = [roll_dice("4d10 + 25", random.Random(7)) for _ in range(3)]
     second = [roll_dice("4d10 + 25", random.Random(7)) for _ in range(3)]
 
     assert first == second
-
-
-@pytest.mark.parametrize(("value", "expected"), [(3, 3), ("3", 3), (0, 0)])
-def test_resolve_quantity_plain(rng, value, expected):
-    assert resolve_quantity(value, rng) == expected
-
-
-def test_resolve_quantity_dice(rng):
-    assert all(1 <= resolve_quantity("1d4", rng) <= 4 for _ in range(100))
-
-
-def test_resolve_quantity_clamps_negative_rolls_to_zero(rng):
-    assert resolve_quantity("1d2 - 5", rng) == 0
-
-
-@pytest.mark.parametrize("value", [-1, True, "x", 1.5])
-def test_resolve_quantity_rejects_invalid(rng, value):
-    with pytest.raises(ValueError):
-        resolve_quantity(value, rng)
-
-
-@pytest.mark.parametrize(
-    ("amount", "expected"),
-    [("1d6 sp", ("1d6", "sp")), ("4d10 + 25 gp", ("4d10 + 25", "gp")), ("10 GP", ("10", "gp"))],
-)
-def test_parse_amount_valid(amount, expected):
-    assert parse_amount(amount) == expected
-
-
-@pytest.mark.parametrize("amount", ["1d6", "1d6 dollars", "gp", "abc gp", "1d0 sp", None])
-def test_parse_amount_rejects_invalid(amount):
-    with pytest.raises(ValueError):
-        parse_amount(amount)
 
 
 def entry(name, weight):

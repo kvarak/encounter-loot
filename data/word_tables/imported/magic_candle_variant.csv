@@ -1,8 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-candle: Burns for 4 hours and any burning consumes at least 1 minute. It sheds bright light in a 5-foot radius and dim light for an additional 5 feet.,57,,,
-"torch: Burns for 1 hour, providing bright light in a 20-foot radius and dim light for an additional 20 feet.",7,,,
-lamp oil: A flask (1 pint) of oil lamp burns for 6 hours. It casts bright light in a 15-foot radius and dim light for an additional 30 feet.,7,,,
-"campfire {powder;oil}: Sprinkled over the wood when preparing a campfire (or similar). Any magic effects will start around 10 minutes after lighting the fire, and will impart its magic to the fire for 8 hours or until put out.",8,,,
-incense stick: Burns for 30 min and imparts its magic in a 20 ft radius.,7,,,
-"myrrh: Usually burned on coal in a censer, and adds its effect for 30 min in a 30 ft radius.",7,,,
-"pipe tobacco: Burns in a pipe for 30 min, with its effects spreading in a 15 ft radius.",7,,,

@@ -31,7 +31,7 @@
     <legend>Include <span class="hint">✦ magic, ⚒ mundane</span></legend>
     <input type="hidden" name="source" value="">
     {% for s in sources %}
-    <label class="pill {{ s.kinds|join(' ') }}" title="items/{{ s.id }}.csv. Double-click to select only this one.">
+    <label class="pill {{ s.kinds|join(' ') }}" title="All items in items/{{ s.id }}/. Double-click to select only this one.">
       <input type="checkbox" name="source" value="{{ s.id }}" checked>
       <span>{% if "magic" in s.kinds %}✦{% endif %}{% if "mundane" in s.kinds %}⚒{% endif %} {{ s.label }}</span>
     </label>

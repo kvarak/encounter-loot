@@ -1,2 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
-found_container,[loot_container],,gear,imported,standard,1,0,false,false,any,found,"Found loot: odd, specific and usually worth little.",

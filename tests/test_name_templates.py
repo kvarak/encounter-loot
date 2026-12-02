@@ -4,10 +4,9 @@ import re
 import pytest
 
 from app.loaders import load_catalog
-from app.loot_engine import LootEngine
+from app.items import describe_item
 from app.name_templates import fill
 from tests.test_loaders import assert_issue, messages
-from tests.test_loot_engine import use_table_for_bandits, write_table
 
 ITEM_HEADER = "id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes\n"
 
@@ -66,17 +65,13 @@ def test_plain_items_are_unchanged(data_dir):
     assert (filled.name, filled.value_gp, filled.notes) == (dagger.name, dagger.value_gp, dagger.notes)
 
 
-def test_rolled_loot_uses_the_filled_name(data_dir):
-    setup(data_dir, WORDS, [item("fancy_blade", "[prefix] [id=dagger] [suffix]", plural="ignored")])
-    write_table(data_dir, "blades", 1, ['weight = 1\ntype = "item"\nitem_id = "fancy_blade"\nquantity = 2'])
-    use_table_for_bandits(data_dir, "blades")
-    catalog = load_catalog(data_dir)
+def test_a_described_item_uses_the_filled_name(data_dir):
+    catalog = setup(data_dir, WORDS, [item("fancy_blade", "[prefix] [id=dagger] [suffix]", plural="ignored")])
 
-    result = LootEngine(catalog, random.Random(1)).roll_encounter("bandit_roadblock")
-    entry = next(e for e in result.entries_for("bandits#1") if e.item_id == "fancy_blade")
+    entry = describe_item(catalog.items["fancy_blade"], catalog, random.Random(1))
 
-    assert entry.text == "2 x Silver dagger of embers"
-    assert entry.value_gp == 648
+    assert entry.text == "Silver dagger of embers"
+    assert entry.value_gp == 324
     assert entry.notes.startswith("Magic weapon. Counts as silver.")
     assert_issue(catalog, "plural is ignored", level="warning", source="items/fancy_blade")
 
@@ -142,16 +137,13 @@ def test_dice_in_a_name_are_rolled_and_the_value_is_per_unit(data_dir):
         assert filled.notes == "Sold by the pound"
 
 
-def test_dice_names_are_rolled_in_loot_and_are_never_inserted_by_filters(data_dir):
+def test_dice_names_are_rolled_when_described_and_are_never_inserted_by_filters(data_dir):
     catalog = setup(data_dir, {}, [food("barley", "Barley (1d4 - 1 lb)"), item("sack", "[category=food]")])
-    write_table(data_dir, "grain", 1, ['weight = 1\ntype = "item"\nitem_id = "barley"\nquantity = 2'])
-    use_table_for_bandits(data_dir, "grain")
 
-    result = LootEngine(load_catalog(data_dir), random.Random(1)).roll_encounter("bandit_roadblock")
-    entry = next(e for e in result.entries_for("bandits#1") if e.item_id == "barley")
+    entry = describe_item(catalog.items["barley"], catalog, random.Random(1))
 
-    amount = int(re.fullmatch(r"2 x Barley \((\d) lb\)", entry.text).group(1))
-    assert 1 <= amount <= 3 and entry.value_gp == 2 * amount * 2  # a roll of 0 counts as 1
+    amount = int(re.fullmatch(r"Barley \((\d) lb\)", entry.text).group(1))
+    assert 1 <= amount <= 3 and entry.value_gp == 2 * amount  # a roll of 0 counts as 1
     assert_issue(catalog, "no plain items (without placeholders or dice) match [category=food]", source="items/sack")
 
 
@@ -244,7 +236,6 @@ def test_variety_counts_distinct_names_and_is_capped(data_dir):
 
 
 def test_an_item_carries_its_whole_effects_table(data_dir):
-    from app.loot_engine import describe_item
 
     (data_dir / "word_tables").mkdir(exist_ok=True)
     (data_dir / "word_tables/chaos.csv").write_text("text,weight\nYou glow.,1\nYou shrink {2-2} inches.,1\n")
@@ -253,7 +244,7 @@ def test_an_item_carries_its_whole_effects_table(data_dir):
         "lost_blade,Lost blade,,magic_item,weapon,rare,2000,3,false,true,any,,,missing\n")
     catalog = load_catalog(data_dir)
 
-    described = describe_item(catalog.items["chaos_blade"], 1, catalog, random.Random(1))
+    described = describe_item(catalog.items["chaos_blade"], catalog, random.Random(1))
 
     assert described.notes == "Roll a d2 on a hit."
     assert described.effects == ["You glow.", "You shrink 2 inches."]

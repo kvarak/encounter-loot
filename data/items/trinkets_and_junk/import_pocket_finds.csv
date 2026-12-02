@@ -1,4 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
-pocket_find_poor,[pockets_poor_common_people],,pocket_find,imported,standard,0.1,0,false,false,any,trinket,Found in the pockets of poor people.,
-pocket_find_rich,[pockets_rich_important_people],,pocket_find,imported,standard,1,0,false,false,any,trinket,Found in the pockets of rich people.,
-pocket_find_savage,[pockets_savage],,pocket_find,imported,standard,0.1,0,false,false,any,trinket,Found in the pockets of savage people.,

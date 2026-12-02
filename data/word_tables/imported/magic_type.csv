@@ -1,9 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-Armor,10,,,
-Weapon,12,,,"Beskrivningar kan innehålla , där xx är namnet på en tabell i Quirks"
-Singleuse,29,,,"{d4;d6;d8}, då en item i listan kommer slumpas fram"
-Clothing,16,,,{x-y} där ett värde mellan x och y slumpas fram
-Jewelery,8,,,", där xx är ett av flera nyckelord"
-Rods,8,,,
-Wondrous,17,,,
-Generic stuff,1,,,

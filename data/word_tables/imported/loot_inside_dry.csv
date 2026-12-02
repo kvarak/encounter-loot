@@ -1,9 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[loot_inside],26,,,
-Inside is [loot_paper].,4,,,
-Full of loose {pearls;beads;{copper;silver;gols;} coins}.,9,,,
-Contains [loot_type].,18,,,
-Contains [loot_herb_spice].,17,,,
-Contains {candied;dried} [loot_fruit].,17,,,
-holding eighteen gold bricks stamped with the symbol of an evil god. (50gp each),5,,,
-filled to the brim with the wings of fairies.,4,,,

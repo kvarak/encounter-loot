@@ -1,9 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[loot_clothing_b],63,,,
-with a [loot_metal] clasp in the shape of a [loot_shapes],7,,,
-with an attached hood,8,,,
-"that can be {clasped;buttoned} down the front, with slits for the hands to pass through",7,,,
-"with [sheet_color] colored linings, giving it a formal look",4,,,
-with expensive {silk;satin;velvet;fur} trimmings,4,,,
-[loot_cloak_b] and [loot_cloak_b],3,,,
-with a hidden dagger sheath,4,,,

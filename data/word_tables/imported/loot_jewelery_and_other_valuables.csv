@@ -1,7 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[loot_jewelery_specific],7,,,
-{;[loot_jewelery_description] }{[loot_metal];[loot_idol_material]} [loot_jewelery_type]{;; [loot_jewelery_b]}.,53,,,
-{;an uncut; a cracked; a low quality cut;a masterfully cut;a round smooth;fake} [loot_gem].,13,,,
-"a [loot_size] [loot_idol_material] {figurine;statuette;model;{marionette;stuffed doll;ragdoll}} of [loot_idol_motives]{;, [loot_idol_b]}.",14,,,
-a {mummified;stuffed} [sheet_animalsmall]{.;mounted on a oak plank.},6,,,
-a ring [loot_ring],7,,,

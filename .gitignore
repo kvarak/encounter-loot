@@ -5,3 +5,9 @@ __pycache__/
 .env
 .DS_Store
 test-results/
+.cache/
+
+# Imported data: fetched at run time (and cached), or written by make import-*
+data/items/**/dnd_*.csv
+data/items/**/import_*.csv
+data/word_tables/imported/

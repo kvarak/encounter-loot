@@ -1,5 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-{packed;stacked} in {[loot_container_hard_desc];wooden} {chest;box;boxes},29,,,
-stored in a {[loot_container_hard_desc];wooden} case,28,,,
-in a {[loot_metal];[loot_idol_material]} reliquary box,14,,,
-wrapped in a [loot_cloth_desc] cloth,29,,,

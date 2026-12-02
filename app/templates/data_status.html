@@ -1,0 +1,13 @@
+{% set status = data_status() %}
+<div id="data-status" class="data-status"
+     {% if status.running %}hx-get="/api/data-status" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+  <span title="Imported from the sheets {{ status.sources|join(', ') }} ({{ status.source }})">Data: {{ status.sources|length }} sources,
+    {{ status.items }} items, loaded {{ status.loaded_at.strftime("%-d %b %H:%M") }} UTC</span>
+  {% if status.running %}
+  <span class="reloading">· reloading…</span>
+  {% else %}
+  · <a href="#" class="reload" hx-post="/api/data/reload" hx-target="#data-status" hx-swap="outerHTML"
+       title="Import the sheets again now. Reload the page afterwards to use the new data.">[reload]</a>
+  {% endif %}
+  {% if status.last_error %}<span class="failed" title="{{ status.last_error }}">· last import failed</span>{% endif %}
+</div>

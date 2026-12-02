@@ -1,5 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-Contains [loot_alchemical_vial],76,,,
-Contains [loot_poison] poison,8,,,
-Contains {perfume;cologne;musk},8,,,
-contains powdered [loot_gems_high_value].,8,,,

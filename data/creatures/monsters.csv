@@ -1,9 +1,0 @@
-id,name,cr,size,creature_type,armor_class,hit_points,speed,strength,dexterity,constitution,intelligence,wisdom,charisma,proficiencies,tags,notes
-wolf,Wolf,0.25,Medium,beast,13,11,40,12,15,12,3,12,6,,beast;canine,Pack Tactics
-dire_wolf,Dire Wolf,1,Large,beast,14,37,50,17,15,15,3,12,7,,beast;canine,Pack Tactics
-giant_spider,Giant Spider,1,Large,beast,14,26,30,14,16,12,2,11,4,,beast;spider,"Web, poison bite"
-skeleton,Skeleton,0.25,Medium,undead,13,13,30,10,14,15,6,8,5,simple weapons; martial weapons; light armor,undead;skeleton;armed,
-zombie,Zombie,0.25,Medium,undead,8,22,20,13,6,16,3,6,5,,undead;zombie,Undead Fortitude
-ghoul,Ghoul,1,Medium,undead,12,22,30,13,15,10,7,10,6,,undead,Paralyzing claws
-ogre,Ogre,2,Large,giant,11,59,40,19,8,16,5,7,7,simple weapons; martial weapons; light armor; medium armor,giant;armed,
-owlbear,Owlbear,3,Large,monstrosity,13,59,40,20,12,17,3,12,7,,monstrosity,

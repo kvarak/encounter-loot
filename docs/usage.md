@@ -2,30 +2,7 @@
 
 See the [README](../README.md) for an overview.
 
-The app has two pages, linked at the top: **[Quick items](#quick-items)** (the main page, `/`) and **[Encounters](#encounters)** (`/encounters`).
-
-## Encounters
-
-1. **Choose an encounter** from the dropdown. Its summary, creatures and caches are shown.
-2. Click **Roll loot**. Every creature (Bandit 1, Bandit 2, ...) and scene cache gets a card with equipment, coins and loot.
-3. **Pin** entries you want to keep with ☆. Pinned entries show a filled ★ and a green edge. In each card header, ★ pins all and ☆ unpins all entries of that card. Pinning never moves an entry.
-4. **Reroll** unpinned entries:
-   - ↻ in a card header: that creature or cache.
-   - ↻ all: every creature in that group (for example all bandits).
-   - **Reroll all unpinned** above the cards: the whole encounter.
-   A card whose entries are all pinned is never changed by a reroll.
-5. ✕ **deletes** an entry immediately, even if it is pinned.
-6. **Reset draft** throws away everything (pins included) and rolls fresh.
-7. Choose **Full** or **Compact** Markdown and tick **Show notes** to add item notes (damage, AC, effects) in italics.
-8. **Copy Markdown** copies exactly what the preview shows.
-
-None of the buttons ask for confirmation. Compatibility warnings (for example a creature without proficiency in its weapon) appear in orange on the card; they are never part of the Markdown.
-
-The server keeps the 20 most recent drafts in memory. Refreshing the page or restarting the app loses the current draft; copy the Markdown to keep it.
-
 ## Quick items
-
-For a handful of items without an encounter, for example a shop shelf, a pickpocket's haul or a chest you did not prepare.
 
 1. Set **Number of items** (1 to 20).
 2. **Magic items** has no slider; for **Mundane items**, move the slider from Poor to Rich. The text under it says what that means:
@@ -34,29 +11,16 @@ For a handful of items without an encounter, for example a shop shelf, a pickpoc
    - Both: items are weighted by how many different names they can roll, so a template such as "[prefix] [weapon] [suffix]" comes up more often than one fixed item.
 3. Optionally untick some **Include** pills to the right of the buttons. Each pill is a kind of item, such as Weapons or Clothing, from every source and magic or not (✦ feeds magic items, ⚒ mundane items); all are ticked by default. Double-click a pill to tick only that one; double-click it again to tick all. With none ticked for a kind, its card says No items match.
 4. Click the button. A card with the items appears at the top of the results; older cards move down. Items do not repeat within one card when there are enough to choose from.
-5. Items with a table of their own (Deck of Many Things, Chaos Weapon, Bag of Beans) show a collapsed **dN effects table** with every entry. In encounter Markdown with **Show notes**, Full lists the table under the item and Compact says how big it is.
+5. Items with a table of their own (Deck of Many Things, Chaos Weapon, Bag of Beans) show a collapsed **dN effects table** with every entry.
 6. ✕ removes one item or a whole card. **Clear** removes everything.
 
 Quick items are not saved anywhere; refreshing the page clears them.
 
-## Example output
+## Data status
 
-Full:
+The top right of the page shows where the data comes from, for example "Data: 7 sources, 677 items, loaded 2 Dec 14:29 UTC · reload". Hover over the sources to see the sheet names.
 
-```markdown
-# Bandit Roadblock - Loot Prep
-
-## Bandit Captain
-- Longsword
-- Hand crossbow
-- Studded leather armor
-- Crossbow bolts (usage die d10)
-- 23 gp
-- Signet ring with an unknown crest [plot item]
-```
-
-Compact:
-
-```markdown
-**Bandit Captain:** Longsword, Hand crossbow, Studded leather armor, Crossbow bolts (usage die d10), 23 gp, Signet ring with an unknown crest [plot item]
-```
+- **reload** imports the sheets again in the background and shows "reloading…" until done; reload the page to use the new data.
+- Clicks while an import runs, or within 5 minutes of the last attempt, are ignored.
+- When an import fails, the current data stays and the status says why.
+- Data errors (broken records, which are left out) and warnings are listed under the header.

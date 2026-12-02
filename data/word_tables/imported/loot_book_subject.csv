@@ -1,6 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[quirk_skill],29,,,
-{[sheet_creaturehumanoid];[loot_language]} {culture;history;religion;poetry;weapons;warfare},28,,,
-{eastern;western;northern;southern} {temples;faiths;cults},14,,,
-{artifacts and relics;lost treasures;forbidden magic;unholy rites},15,,,
-[sheet_creaturehumanoid] and [quirk_skill],14,,,

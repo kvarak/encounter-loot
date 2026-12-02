@@ -1,4 +1,4 @@
-"""Quick items: a handful of random magic or mundane items, without an encounter.
+"""Quick items: a handful of random magic or mundane items.
 
 Magic items are any magic item, lasting or one use; mundane items come from a value band set by wealth, from
 poor to rich. Items are weighted by their variety (a template that rolls many names counts for
@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from app.dice import weighted_choice
-from app.loot_engine import describe_item
+from app.items import describe_item
 from app.models import Catalog, Item
 
 Kind = Literal["magic", "mundane"]
@@ -114,7 +114,7 @@ def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lam
 
 
 def _quick(item: Item, catalog: Catalog, rng: random.Random) -> QuickItem:
-    described = describe_item(item, 1, catalog, rng)
+    described = describe_item(item, catalog, rng)
     return QuickItem(described.text, described.value_gp, described.notes, item.category, described.effects)
 
 

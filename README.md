@@ -2,94 +2,62 @@
 
 Live at **https://loot.kvarak.net**.
 
-A small local-first web app that prepares loot for a D&D 5e (Varlyn rules) encounter. Pick an encounter, roll, curate the result with pins, rerolls and deletes, and copy it as clean Markdown into your notes or VTT.
+A small web app that generates random loot for a D&D 5e game using the Varlyn rules. Pick a number and generate magic items, or mundane items with a slider from poor to rich. It suits a shop shelf, a pickpocket's haul or a chest you did not prepare.
 
-The main page is **Quick items**: pick a number and generate magic items, or mundane items with a slider from poor to rich. Prepared encounters are on the **Encounters** page (`/encounters`).
-
-It is not an encounter generator, inventory tracker or combat tool, and it does not track what happens to the loot after you copy it.
-
-## Mental model
-
-- The app generates a **draft loot sheet** for every creature and scene cache in an encounter.
-- **Pins** keep entries when you reroll; everything unpinned can be rerolled per creature, per group or for the whole encounter.
-- **Copy Markdown** is the final handoff. Refreshing the page or restarting the app loses the draft.
+It is not an inventory tracker, and nothing is saved: refreshing the page clears the results.
 
 ## Quick start
 
 Requires `docker` and `make`; everything builds, runs and tests in Docker.
 
 ```sh
-make serve              # http://localhost:8040 with auto-reload
+make serve              # http://localhost:8040 with auto-reload and run-time import
 make test               # all tests (unit, API and browser)
-make import-equipment   # refresh items from the Varlyn equipment sheet and rules pages
-make import-loot        # refresh the loot generator sheets (pockets, loot, magic, quirks, wonder)
 make help               # all targets
 ```
 
-Data in `data/` is loaded when the app starts; restart `make serve` after editing it. Set `DATA_DIR` to use another folder.
+## Where the data comes from
 
-## How loot is generated
+The items are imported from their sources while the app runs:
 
-```text
-encounter
-+-- creature groups -> each creature
-|     +-- equipment template (preferred + backup weapon, armor, ammunition)
-|     +-- extra gold (optional)
-|     +-- loot table (weighted picks)
-+-- scene caches
-      +-- loot table
-```
+- `dnd_` items come from the dnd site: the Varlyn equipment sheet and the alchemical, herbal and poison rules pages.
+- `import_` items and the word tables in `word_tables/imported/` come from the loot generator sheets (pocket loot, nonmagical loot, magic items, quirks, things of wonder and extra equipment).
+- `created_` items and the other word tables are hand-written and live in this repository under `data/`.
 
-- **Loot tables** make weighted picks: coins, specific items, random items by category or tag, magic items by rarity, gems or nothing. All coins of one creature are merged (`9 gp, 3 sp`).
-- **Ammunition, kits and flasks** use Varlyn usage dice (`Arrows (usage die d8)`, `Flask of antitoxin (usage die d6)`).
-- **Name templates:** item names can hold `[placeholders]` that roll word tables or insert another item, so `[weapon_prefix] [id=longsword] [weapon_suffix_uncommon]` becomes `Bloodied longsword of sparks`, with value and notes added up.
-- **Plot items** never appear twice on the same creature or cache.
-- **Compatibility checks** (usable by, proficiency, attunement) only produce warnings; the GM decides.
-- **Markdown** comes in full or compact form, optionally with item notes.
+The app imports the sheets soon after start and then once a day, and the **reload** link at the top right imports them on demand. New data is used only if it loads without errors. The last good import is kept in a cache (a Docker volume in production, `.cache/` with `make serve`), so a restart starts on it right away. Without a cache, only the hand-written items are available until the first import finishes (under a minute).
 
-## Data
+The top right of every page says where the data comes from: "Data: 7 sources, 677 items, loaded 2 Dec 14:29 UTC · reload".
 
-| Folder / file | Contents |
-|---|---|
-| `data/encounters/` | 10 generic encounters, numbered from poor (wolf pack) to very rich (ogre den) |
-| `data/creatures/` | creature stat blocks (CSV) |
-| `data/equipment_templates.toml` | what each kind of creature wears and wields, by role |
-| `data/loot_tables/` | weighted loot tables, named by wealth and context (`pocket_poor` ... `treasure_hoard`) |
-| `data/items/<kind>/` | about 680 items in one folder per kind (weapons, armor, clothing, jewelry and art, wondrous, potions and consumables, gear, tools and so on); each folder holds one file per source, named by where it comes from: `dnd_` (the dnd site: equipment sheet and rules pages), `import_` (the loot generator sheets) or `created_` (hand-written) |
-| `data/word_tables/imported/` | about 300 tables imported from the loot generator sheets (`make import-loot`): pocket loot, nonmagical loot, magic items, quirks and things of wonder; their entry points are the `import_*.csv` files in the kind folders |
-| `data/word_tables/` | 41 weighted word lists that fill `[placeholders]` in item names: weapon and armor prefixes and suffixes, weapon names, wondrous forms and quirks, art, curiosities, junk and trinkets, books, letters, names and lost places |
+## How items are generated
 
-Problems in the data never crash the app: errors and warnings are shown at the top of the page, and rolling is disabled while there are errors.
+- **Name templates:** item names can hold `[placeholders]` that roll word tables or insert another item, so `[weapon_prefix] [id=longsword] [weapon_suffix]` becomes `Bloodied longsword of sparks`, with value and notes added up.
+- **Variety:** items are weighted by how many different names they can roll, so a template comes up more often than one fixed item.
+- **Kinds:** items live in one folder per kind (weapons, armor, clothing and so on); each kind is a pill on the page that can be unticked.
+- **Usage dice:** ammunition and kits use Varlyn usage dice (`Arrows (usage die d8)`).
+- **Effect tables:** items such as the Deck of Many Things or a Chaos Weapon carry their whole effect table.
 
-See **[docs/data.md](docs/data.md)** for the file formats and how to add encounters, creatures, items, templates, loot tables and word tables.
-
-## API
-
-Every action in the UI is also a JSON API (roll, pin, reroll, delete, Markdown). See **[docs/api.md](docs/api.md)**.
+Problems in the data never crash the app: broken records are left out and listed at the top of the page.
 
 ## More documentation
 
-- [docs/usage.md](docs/usage.md): using the app, step by step
+- [docs/usage.md](docs/usage.md): using the app
 - [docs/data.md](docs/data.md): data formats and authoring
 - [docs/api.md](docs/api.md): API routes and examples
 - [docs/development.md](docs/development.md): make targets, setup without Docker and tests
-- [docs/deployment.md](docs/deployment.md): how https://loot.kvarak.net is built and kept up to date
+- [docs/deployment.md](docs/deployment.md): how https://loot.kvarak.net is built, kept up to date and imports its data
 
 ## Project layout
 
 ```text
-app/        Python: dice, loaders, loot engine, Markdown renderer, FastAPI + Jinja2 + HTMX web layer
-data/       encounters, creatures, templates, loot tables, items and word tables
-docs/       data and API reference
+app/        Python: dice, loaders, name templates, quick items, importers (app/importers), run-time import, FastAPI + Jinja2 + HTMX web layer
+data/       hand-written items (created_*.csv) and word tables; imported files are not committed
+docs/       usage, data, API, development and deployment
 tests/      unit, API and Playwright browser tests (with their own fixture data)
-tools/      import_equipment.py, the Varlyn equipment importer
+tools/      command-line wrappers for the importers
+deploy/     compose file, update script and nginx site for glader
 ```
-
-The loot engine and renderer do not depend on the web layer, so they can be reused elsewhere (for example a static export for dnd.rigo.nu).
 
 ## Limitations
 
-- Single user, local use only: no authentication; do not expose it to the internet.
-- Drafts live in memory (the 20 most recent) and are lost on refresh or restart.
-- No manual editing of entries, no file upload and no campaign-wide settings.
-- Copy Markdown needs a secure context; `localhost` works, a LAN IP over plain HTTP does not.
+- No login: everything on the site is public, including the reload link (limited to once every 5 minutes).
+- Results are not saved; refreshing the page clears them.

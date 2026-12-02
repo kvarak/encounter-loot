@@ -13,7 +13,6 @@ from typing import Any, TypeVar
 
 T = TypeVar("T")
 
-DENOMINATIONS = ("cp", "sp", "ep", "gp", "pp")
 MAX_DICE = 100
 MAX_SIDES = 1000
 
@@ -26,10 +25,6 @@ class DiceExpr:
     count: int
     sides: int
     modifier: int = 0
-
-    @property
-    def minimum(self) -> int:
-        return self.count + self.modifier
 
     def roll(self, rng: random.Random) -> int:
         return sum(rng.randint(1, self.sides) for _ in range(self.count)) + self.modifier
@@ -63,32 +58,6 @@ def parse_dice(expression: str) -> DiceExpr:
 
 def roll_dice(expression: str, rng: random.Random) -> int:
     return parse_dice(expression).roll(rng)
-
-
-def resolve_quantity(value: int | str, rng: random.Random) -> int:
-    """Resolve `3`, `"3"` or `"1d4"` to a non-negative integer."""
-    if isinstance(value, bool):
-        raise ValueError(f"Invalid quantity: {value!r}")
-    if isinstance(value, int):
-        if value < 0:
-            raise ValueError(f"Quantity cannot be negative: {value}")
-        return value
-    return max(0, roll_dice(value, rng))
-
-
-def parse_amount(amount: str) -> tuple[str, str]:
-    """Split `"1d6 sp"` into `("1d6", "sp")`. The dice part is validated."""
-    if not isinstance(amount, str):
-        raise ValueError(f"Invalid coin amount: {amount!r}")
-
-    dice, _, denomination = amount.strip().rpartition(" ")
-    denomination = denomination.lower()
-
-    if denomination not in DENOMINATIONS:
-        raise ValueError(f"Unknown coin denomination in {amount!r}; use one of {', '.join(DENOMINATIONS)}")
-
-    parse_dice(dice)
-    return dice.strip(), denomination
 
 
 def weighted_choice(

@@ -1,8 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-with {[loot_metal];[loot_idol_material]} tips,17,,,
-of obviously [sheet_creaturehumanoid] design,16,,,
-adorned with holy symbols,17,,,
-decorated with [sheet_color] [loot_shapes],17,,,
-"inscribed with a complex set of blackened runes, which appear to signify nothing at all",8,,,
-with [sheet_color] dyed feathers attached to the head,8,,,
-with the head fluted so it whistles through the air,17,,,

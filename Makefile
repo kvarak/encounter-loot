@@ -3,6 +3,7 @@
 # 100% Docker-based: the host only needs docker and make.
 # Source is bind-mounted, so code and data edits apply without a rebuild
 # (restart `make serve` after editing data files; data loads at startup).
+# `make serve` imports the source sheets at run time and keeps the last good import in .cache/.
 # Rebuild (make build) only when requirements change.
 
 .PHONY: help build build-browser serve test test-unit test-browser import-equipment import-loot shell clean
@@ -17,7 +18,7 @@ RUN = docker run --rm -v $(CURDIR):/app -w /app
 help:
 	@echo "Encounter Loot Prep (Docker-based)"
 	@echo ""
-	@echo "  make serve         - Run the app at http://localhost:$(PORT) with auto-reload"
+	@echo "  make serve         - Run the app at http://localhost:$(PORT) with auto-reload and run-time import"
 	@echo "  make test          - Run all tests (unit/API + browser)"
 	@echo "  make test-unit     - Run unit and API tests only (fast)"
 	@echo "  make test-browser  - Run Playwright browser tests only"
@@ -35,7 +36,8 @@ build-browser:
 
 serve: build
 	@echo "Serving at http://localhost:$(PORT)"
-	$(RUN) --init --name $(CONTAINER_NAME) -p $(PORT):8000 $(DOCKER_IMAGE) \
+	$(RUN) --init --name $(CONTAINER_NAME) -p $(PORT):8000 \
+		-e IMPORT_AT_RUNTIME=1 -e IMPORT_CACHE_DIR=/app/.cache $(DOCKER_IMAGE) \
 		uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 test: test-unit test-browser

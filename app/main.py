@@ -1,77 +1,27 @@
 """Web layer: FastAPI routes, Jinja2 templates and HTMX fragments.
 
-All loot logic lives in the engine and renderer. Every mutating route returns
-JSON by default and an HTML fragment for HTMX requests (HX-Request header), and
-sets `HX-Trigger: result-changed` so the Markdown preview refreshes.
+Routes return JSON by default and an HTML fragment for HTMX requests (HX-Request header).
 """
 
 import dataclasses
 import os
 import random
-import re
-import uuid
-from collections import OrderedDict
-from html import escape
 from pathlib import Path
-from typing import Literal
-from urllib.parse import quote
 
-from fastapi import FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi import FastAPI, Form, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.loaders import load_catalog
-from app.loot_engine import LootEngine, UnknownIdError
-from app.markdown_renderer import render_compact, render_full
-from app.models import Encounter, LootResult, Owner
+from app.loaders import data_dir_from_env
+from app.models import Catalog
 from app.name_templates import effect_rows
 from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_sources
+from app.runtime_import import RuntimeImporter, cache_dir_from_env, load_starting_data
 
 APP_DIR = Path(__file__).resolve().parent
-Format = Literal["full", "compact"]
-CHANGED = {"HX-Trigger": "result-changed"}
-MAX_RESULTS = 20
 SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}
-
-
-def dom_id(value: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_-]", "-", value)
-
-
-class DraftStore(OrderedDict[str, LootResult]):
-    """In-memory drafts, keeping only the most recently used ones."""
-
-    def __init__(self, limit: int = MAX_RESULTS):
-        super().__init__()
-        self.limit = limit
-
-    def put(self, result: LootResult) -> None:
-        self[result.id] = result
-        self.move_to_end(result.id)
-        while len(self) > self.limit:
-            self.popitem(last=False)
-
-    def require(self, result_id: str) -> LootResult:
-        result = self.get(result_id)
-        if result is None:
-            raise HTTPException(404, f"unknown result '{result_id}'")
-        return result
-
-
-def require_owner(result: LootResult, owner_id: str) -> Owner:
-    owner = result.owner(owner_id)
-    if owner is None:
-        raise HTTPException(404, f"unknown owner '{owner_id}'")
-    return owner
-
-
-def owner_json(result: LootResult, owner: Owner) -> dict:
-    return {
-        "owner": dataclasses.asdict(owner),
-        "entries": [dataclasses.asdict(e) for e in result.entries_for(owner.id)],
-        "warnings": result.warnings.get(owner.id, []),
-    }
 
 
 def money(value_gp: float) -> str:
@@ -94,22 +44,33 @@ def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
 
 
-def create_app(data_dir: Path | str | None = None) -> FastAPI:
-    catalog = load_catalog(data_dir)
-    engine = LootEngine(catalog)
-    results = DraftStore()
+def create_app(data_dir: Path | str | None = None, runtime_import: bool | None = None,
+               cache_dir: Path | str | None = None) -> FastAPI:
+    base = Path(data_dir) if data_dir else data_dir_from_env()
+    cache = Path(cache_dir) if cache_dir else cache_dir_from_env()
+    catalog, status = load_starting_data(base, cache)
     quick_rng = random.Random()
 
     app = FastAPI(title="Encounter Loot Prep")
+    # Routes read app.state.catalog on every request, so a run-time import can swap in new data.
     app.state.catalog = catalog
-    app.state.results = results
+    app.state.data_status = status
+
+    def use_catalog(new: Catalog) -> None:
+        app.state.catalog = new
+
+    if runtime_import is None:
+        runtime_import = os.environ.get("IMPORT_AT_RUNTIME", "").lower() in ("1", "true", "yes")
+    hours = float(os.environ.get("IMPORT_EVERY_HOURS", "24"))
+    app.state.importer = RuntimeImporter(base, use_catalog, status, hours, cache)
+    if runtime_import:
+        app.state.importer.start()  # the reload link works either way
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 
     templates = Jinja2Templates(directory=APP_DIR / "templates")
     templates.env.globals.update(
-        q=lambda value: quote(value, safe=""),
-        dom_id=dom_id,
         money=money,
+        data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,
         # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.
         goatcounter=os.environ.get("GOATCOUNTER_URL", ""),
@@ -122,53 +83,10 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         response.headers.update(SECURITY_HEADERS)
         return response
 
-    def respond(request: Request, template: str, result: LootResult, data: dict, status: int = 200, **context):
-        """HTML fragment for HTMX, JSON otherwise; both signal that the draft changed."""
-        if is_htmx(request):
-            return templates.TemplateResponse(request, template, {"result": result, **context}, headers=CHANGED)
-        return JSONResponse(data, status_code=status, headers=CHANGED)
-
-    def owner_response(request: Request, result: LootResult, owner: Owner) -> Response:
-        return respond(request, "owner.html", result, owner_json(result, owner), owner=owner)
-
-    def owners_response(request: Request, result: LootResult) -> Response:
-        return respond(request, "owners.html", result, dataclasses.asdict(result))
-
-    def require_encounter(encounter_id: str) -> Encounter:
-        encounter = catalog.encounters.get(encounter_id)
-        if encounter is None:
-            raise HTTPException(404, f"unknown encounter '{encounter_id}'")
-        return encounter
-
-    def render(result: LootResult, fmt: Format, notes: bool = False) -> str:
-        encounter = catalog.encounters.get(result.encounter_id)
-        return (render_compact if fmt == "compact" else render_full)(result, encounter, include_notes=notes)
-
-    @app.exception_handler(UnknownIdError)
-    async def unknown_id(request: Request, exc: UnknownIdError) -> JSONResponse:
-        return JSONResponse({"detail": str(exc)}, status_code=404)
-
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception) -> JSONResponse:
         # No stack traces or internals in responses; uvicorn still logs the error.
         return JSONResponse({"detail": "Internal server error"}, status_code=500, headers=SECURITY_HEADERS)
-
-    @app.get("/health")
-    def health() -> dict[str, str]:
-        return {"status": "ok"}
-
-    # --- pages ---
-
-    @app.get("/encounters", response_class=HTMLResponse)
-    def encounters_page(request: Request, encounter: str = "") -> HTMLResponse:
-        selected = catalog.encounters.get(encounter) if encounter else None
-        status = 404 if encounter and selected is None else 200
-        return templates.TemplateResponse(
-            request,
-            "index.html",
-            {"catalog": catalog, "selected": selected, "requested": encounter, "page": "encounters"},
-            status_code=status,
-        )
 
     @app.get("/", response_class=HTMLResponse)
     def quick_page(request: Request) -> HTMLResponse:
@@ -176,11 +94,9 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         return templates.TemplateResponse(
             request,
             "quick.html",
-            {"catalog": catalog, "page": "quick", "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT,
-             "sources": quick_sources(catalog)},
+            {"catalog": app.state.catalog, "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT,
+             "sources": quick_sources(app.state.catalog)},
         )
-
-    # --- quick items ---
 
     @app.post("/api/quick-items")
     def quick_items(
@@ -190,104 +106,36 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         count: int = Form(5, ge=1, le=MAX_COUNT),
         source: list[str] | None = Form(None),
     ) -> Response:
-        # No `source` field means every file; the page always sends one (an empty value), so none ticked means nothing.
+        # No `source` field means every kind; the page always sends one (an empty value), so none ticked means nothing.
         sources = None if source is None else {s for s in source if s}
-        items = generate(catalog, quick_rng, kind, WEALTH[wealth], count, sources)
+        items = generate(app.state.catalog, quick_rng, kind, WEALTH[wealth], count, sources)
         if is_htmx(request):
-            context = {"items": items, "kind": kind, "wealth": WEALTH[wealth] if kind == "mundane" else None, "count": count}
+            context = {"items": items, "kind": kind, "wealth": WEALTH[wealth] if kind == "mundane" else None}
             return templates.TemplateResponse(request, "quick_batch.html", context)
         body = {"kind": kind, "items": [dataclasses.asdict(i) for i in items]}
         if kind == "mundane":
             body["wealth"] = WEALTH[wealth]
         return JSONResponse(body)
 
-    # --- encounters ---
-
-    @app.get("/api/encounters")
-    def list_encounters() -> list[dict]:
-        return [{"id": e.id, "name": e.name} for e in catalog.encounters.values()]
-
-    @app.get("/api/encounters/{encounter_id}")
-    def get_encounter(encounter_id: str) -> dict:
-        return dataclasses.asdict(require_encounter(encounter_id))
-
-    @app.post("/api/encounters/{encounter_id}/roll")
-    def roll(request: Request, encounter_id: str) -> Response:
-        require_encounter(encounter_id)
-        if catalog.errors:
-            raise HTTPException(409, "fix the data errors before rolling loot")
-        result = engine.roll_encounter(encounter_id, result_id=uuid.uuid4().hex)
-        results.put(result)
-        return respond(request, "result.html", result, dataclasses.asdict(result), status=201)
-
-    # --- results ---
-
-    @app.post("/api/results/{result_id}/reroll")
-    def reroll_all(request: Request, result_id: str) -> Response:
-        result = results.require(result_id)
-        engine.reroll_all_unpinned(result)
-        return owners_response(request, result)
-
-    @app.post("/api/results/{result_id}/reset")
-    def reset(request: Request, result_id: str) -> Response:
-        result = engine.reset_draft(results.require(result_id))
-        results.put(result)
-        return owners_response(request, result)
-
-    @app.post("/api/results/{result_id}/groups/{group_id}/reroll")
-    def reroll_group(request: Request, result_id: str, group_id: str) -> Response:
-        result = results.require(result_id)
-        engine.reroll_group(result, group_id)
-        return owners_response(request, result)
-
-    @app.post("/api/results/{result_id}/owners/{owner_id}/reroll")
-    def reroll_owner(request: Request, result_id: str, owner_id: str) -> Response:
-        result = results.require(result_id)
-        owner = require_owner(result, owner_id)
-        engine.reroll_owner(result, owner_id)
-        return owner_response(request, result, owner)
-
-    @app.post("/api/results/{result_id}/owners/{owner_id}/pin")
-    def pin_owner(
-        request: Request, result_id: str, owner_id: str, state: Literal["on", "off"] = Query()
-    ) -> Response:
-        result = results.require(result_id)
-        owner = require_owner(result, owner_id)
-        engine.set_pins_for_owner(result, owner_id, state == "on")
-        return owner_response(request, result, owner)
-
-    @app.post("/api/results/{result_id}/entries/{entry_id}/pin")
-    def toggle_pin(request: Request, result_id: str, entry_id: str) -> Response:
-        result = results.require(result_id)
-        entry = engine.toggle_pin(result, entry_id)
-        return owner_response(request, result, require_owner(result, entry.owner_id))
-
-    @app.delete("/api/results/{result_id}/entries/{entry_id}")
-    def delete_entry(request: Request, result_id: str, entry_id: str) -> Response:
-        result = results.require(result_id)
-        entry = result.entry(entry_id)
-        engine.delete_entry(result, entry_id)  # 404 via UnknownIdError if entry is None
-        return owner_response(request, result, require_owner(result, entry.owner_id))
-
-    # --- markdown ---
-
-    @app.get("/api/results/{result_id}/markdown")
-    def markdown(request: Request, result_id: str, format: Format = "full", notes: bool = False) -> Response:
-        text = render(results.require(result_id), format, notes)
+    def status_response(request: Request) -> Response:
         if is_htmx(request):
-            return HTMLResponse(escape(text))
-        return PlainTextResponse(text, media_type="text/markdown; charset=utf-8")
+            return templates.TemplateResponse(request, "data_status.html", {})
+        body = jsonable_encoder(dataclasses.asdict(app.state.data_status))
+        return JSONResponse(body, headers={"Cache-Control": "no-store"})
 
-    @app.get("/api/results/{result_id}/markdown/download")
-    def download(result_id: str, format: Format = "full", notes: bool = False) -> Response:
-        result = results.require(result_id)
-        suffix = "-compact" if format == "compact" else ""
-        filename = f"{result.encounter_id}-loot{suffix}.md"
-        return Response(
-            render(result, format, notes),
-            media_type="text/markdown; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-        )
+    @app.get("/api/data-status")
+    def data_status(request: Request) -> Response:
+        return status_response(request)
+
+    @app.post("/api/data/reload")
+    def reload_data(request: Request) -> Response:
+        """Import the sheets again now (in the background); ignored while running or just after an attempt."""
+        app.state.importer.reload_soon()
+        return status_response(request)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
 
     return app
 

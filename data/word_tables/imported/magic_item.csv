@@ -1,7 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-Candle [magic_candle],9,,,
-Oil,15,,,
-Other [magic_other],26,,,
-Potion [magic_potion],26,,,
-Powder [magic_powder],10,,,
-[magic_scrolls_and_books],14,,,

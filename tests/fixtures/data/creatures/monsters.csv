@@ -1,3 +1,0 @@
-id,name,cr,size,creature_type,armor_class,hit_points,speed,strength,dexterity,constitution,intelligence,wisdom,charisma,proficiencies,tags,notes
-wolf,Wolf,0.25,Medium,beast,13,11,40,12,15,12,3,12,6,,beast,
-mite,Mite,0.25,Small,fey,13,9,30,8,14,10,8,12,8,simple weapons,fey;mite;armed,Vermin fey
