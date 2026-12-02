@@ -12,6 +12,7 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 - All files in a folder are merged; how records are split over files is up to you.
 - Item ids and word table ids must be unique.
 - Each kind folder holds one file per source, and the prefix says which: `dnd_` files come from the dnd site (the equipment sheet and the rules pages), `import_` files and `word_tables/imported/` from the loot generator sheets and `created_` files are hand-written. Only the hand-written files are committed; the imported ones are fetched at run time (see [deployment.md](deployment.md#run-time-import)) and replaced on every import, so put your own items in `created_` files.
+- `created_open5e.csv` files and `word_tables/open5e/` were converted once from Open5e (see [OPEN5E.md](../data/OPEN5E.md) for sources and licenses). Magic items are words in one table per kind (`open5e_weapons`, `open5e_wondrous` and so on) behind one template item per kind (`[open5e_wondrous]`), so together they make up about a third of magic picks; attunement and the source book are in the notes. Duplicates of names already in the data were left out.
 - Hand-written data can refer to imported data (`[category=weapon]` needs the imported weapons). Until the first import has run, such records show as errors and are left out.
 - Put an item in the folder of what it is, magic or not: a magic sword goes in `weapons/`, a magic ring in `jewelry_and_art/`. CSV files directly in `items/` also work and count as their own kind.
 

@@ -23,6 +23,7 @@ The items are imported from their sources while the app runs:
 - `dnd_` items come from the dnd site: the Varlyn equipment sheet and the alchemical, herbal and poison rules pages.
 - `import_` items and the word tables in `word_tables/imported/` come from the loot generator sheets (pocket loot, nonmagical loot, magic items, quirks, things of wonder and extra equipment).
 - `created_` items and the other word tables are hand-written and live in this repository under `data/`.
+- `created_open5e` items and the word tables in `word_tables/open5e/` were converted once from [Open5e](https://open5e.com): about 1,200 magic items from the 5e SRD, Level Up A5e, Vault of Magic, Tome of Heroes and Tal'Dorei, plus a few SRD gear items Varlyn lacks. They are committed like hand-written data; see [data/OPEN5E.md](data/OPEN5E.md) for sources and licenses.
 
 The app imports the sheets soon after start and then once a day, and the **reload** link at the top right imports them on demand. New data is used only if it loads without errors. The last good import is kept in a cache (a Docker volume in production, `.cache/` with `make serve`), so a restart starts on it right away. Without a cache, only the hand-written items are available until the first import finishes (under a minute).
 
@@ -50,7 +51,7 @@ Problems in the data never crash the app: broken records are left out and listed
 
 ```text
 app/        Python: dice, loaders, name templates, quick items, importers (app/importers), run-time import, FastAPI + Jinja2 + HTMX web layer
-data/       hand-written items (created_*.csv) and word tables; imported files are not committed
+data/       hand-written and Open5e items (created_*.csv) and word tables; imported files are not committed
 docs/       usage, data, API, development and deployment
 tests/      unit, API and Playwright browser tests (with their own fixture data)
 tools/      command-line wrappers for the importers
