@@ -2,7 +2,7 @@
 {% block title %}Quick items - Encounter Loot Prep{% endblock %}
 {% block content %}
 {% set generators = [
-  ("magic", "✦", "Magic items", "Lasting magic items; wealth shifts the rarity."),
+  ("magic", "✦", "Magic items", "Any lasting magic item."),
   ("mundane", "⚒", "Mundane items", "Gear, tools, herbs, poisons, trade goods and art; wealth sets the value."),
 ] %}
 <section class="quick-controls" aria-label="Generate quick items">
@@ -14,12 +14,16 @@
   {% for kind, icon, name, help in generators %}
   <div class="generator {{ kind }}">
     <button class="primary" hx-post="/api/quick-items" hx-vals='{"kind": "{{ kind }}"}'
-            hx-include="#quick-count, #{{ kind }}-wealth, #quick-sources" hx-target="#quick-results" hx-swap="afterbegin"
+            hx-include="#quick-count, #quick-sources{% if kind == 'mundane' %}, #mundane-wealth{% endif %}" hx-target="#quick-results" hx-swap="afterbegin"
             title="{{ help }}">{{ icon }} {{ name }}</button>
+    {% if kind == "mundane" %}
     <input type="range" id="{{ kind }}-wealth" name="wealth" min="0" max="{{ wealth|length - 1 }}" value="2"
-           aria-label="{{ name }} wealth" data-labels='{{ wealth|tojson }}' data-hints='{{ hints[kind]|tojson }}'>
+           aria-label="{{ name }} wealth" data-labels='{{ wealth|tojson }}' data-hints='{{ hints|tojson }}'>
     <div class="scale" aria-hidden="true"><span>Poor</span><span>Rich</span></div>
-    <output for="{{ kind }}-wealth" class="wealth-label"><strong>Average</strong> · {{ hints[kind][2] }}</output>
+    <output for="{{ kind }}-wealth" class="wealth-label"><strong>Average</strong> · {{ hints[2] }}</output>
+    {% else %}
+    <p class="generator-hint">{{ help }}</p>
+    {% endif %}
   </div>
   {% endfor %}
 

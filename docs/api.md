@@ -8,7 +8,7 @@ All routes return JSON by default. When called by HTMX (`HX-Request: true`) the 
 |---|---|---|---|---|
 | `GET` | `/` | | 200 HTML (quick items) | |
 | `GET` | `/encounters` | `encounter` (optional) | 200 HTML | 404 unknown encounter |
-| `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2), `count=1..20` (default 5), `source` (repeatable item file name such as `magic_weapons`; omitted = all files, empty values are ignored) | 200 `{kind, wealth, items: [{text, value_gp, notes, category, rarity}]}` | 422 |
+| `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2; mundane only), `count=1..20` (default 5), `source` (repeatable item file name such as `magic_weapons`; omitted = all files, empty values are ignored) | 200 `{kind, wealth (mundane only), items: [{text, value_gp, notes, category}]}` | 422 |
 | `GET` | `/health` | | 200 `{"status": "ok"}` | |
 | `GET` | `/api/encounters` | | 200 list of `{id, name}` | |
 | `GET` | `/api/encounters/{encounter_id}` | | 200 encounter | 404 |

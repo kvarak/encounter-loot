@@ -17,19 +17,15 @@ def by_text(catalog):
     return {item.name: item for item in catalog.items.values()}
 
 
-@pytest.mark.parametrize(("wealth", "allowed"), [("poor", {"common", "uncommon"}), ("rich", {"uncommon", "rare", "very_rare"})])
-def test_magic_items_are_lasting_magic_items_of_the_wealth_rarities(catalog, wealth, allowed):
+def test_magic_items_are_any_lasting_magic_item_whatever_the_wealth(catalog):
     rng = random.Random(1)
-    items = [i for _ in range(30) for i in generate(catalog, rng, "magic", wealth, 3)]
+    magic = {i.id for i in catalog.items.values() if i.category == "magic_item"}
+    names = by_text(catalog)
 
-    assert items and all(i.category == "magic_item" and i.rarity in allowed for i in items)
+    items = [i for wealth in WEALTH for _ in range(20) for i in generate(catalog, rng, "magic", wealth, 3)]
 
-
-def test_poor_magic_is_mostly_common(catalog):
-    rng = random.Random(1)
-    rarities = [i.rarity for _ in range(100) for i in generate(catalog, rng, "magic", "poor", 1)]
-
-    assert rarities.count("common") > 70
+    assert items and all(i.category == "magic_item" for i in items)
+    assert {names[i.text].id for i in items} == magic  # common and uncommon alike
 
 
 @pytest.mark.parametrize("wealth", WEALTH)
@@ -52,10 +48,10 @@ def test_a_batch_does_not_repeat_items_when_it_can_avoid_it(catalog):
         assert len({i.text for i in items}) == 3
 
 
-def test_hints_describe_the_wealth_level():
-    assert describe_wealth("magic", "poor") == "mostly common"
-    assert describe_wealth("mundane", "average") == "5 to 50 gp"
-    assert describe_wealth("mundane", "rich") == "100 gp and up"
+def test_hints_describe_the_value_band():
+    assert describe_wealth("poor") == "0 to 1 gp"
+    assert describe_wealth("average") == "5 to 50 gp"
+    assert describe_wealth("rich") == "100 gp and up"
 
 
 def test_sources_are_item_files_that_feed_a_generator(catalog):
@@ -76,20 +72,16 @@ def test_generation_only_picks_from_chosen_sources(catalog):
     assert generate(catalog, rng, "magic", "average", 3, {"weapons_armor"}) == []
 
 
-def test_templates_outweigh_fixed_items_and_tiny_rarities_join_the_one_below(catalog):
+def test_templates_outweigh_fixed_items(catalog):
     from dataclasses import replace
 
     from app.quick_items import _magic
 
     base = catalog.items["cloak_protection"]
-    template = replace(base, id="many_cloaks", rarity="rare")
-    fixed = replace(base, id="one_ring", rarity="rare")
-    tiny = replace(base, id="lone_very_rare", rarity="very_rare")
-    weights = {"many_cloaks": 20, "one_ring": 1, "lone_very_rare": 1}
+    template, fixed = replace(base, id="many_cloaks"), replace(base, id="one_ring")
+    weights = {"many_cloaks": 20, "one_ring": 1}
     rng = random.Random(1)
 
-    picks = Counter(_magic([template, fixed, tiny], rng, "rich", lambda i: weights[i.id]).id for _ in range(2000))
+    picks = Counter(_magic([template, fixed], rng, "poor", lambda i: weights[i.id]).id for _ in range(2000))
 
-    # very rare (weight 1) is under a tenth of rare (21), so it is rolled among the rare items
-    assert picks["many_cloaks"] > 15 * picks["lone_very_rare"]
-    assert picks["one_ring"] > 0 and picks["lone_very_rare"] > 0
+    assert picks["many_cloaks"] > 10 * picks["one_ring"] > 0

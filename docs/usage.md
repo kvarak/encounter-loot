@@ -28,10 +28,10 @@ The server keeps the 20 most recent drafts in memory. Refreshing the page or res
 For a handful of items without an encounter, for example a shop shelf, a pickpocket's haul or a chest you did not prepare.
 
 1. Set **Number of items** (1 to 20).
-2. Move the slider under **Magic items** or **Mundane items** from Poor to Rich. The text under it says what that means:
-   - Magic items: lasting magic items only; wealth shifts the rarity, from mostly common (poor) to mostly rare and very rare (rich).
+2. **Magic items** has no slider; for **Mundane items**, move the slider from Poor to Rich. The text under it says what that means:
+   - Magic items: any lasting magic item, no one-use items. Rarity is not used or shown, since it can never be judged well for every item.
    - Mundane items: everything that is not magic or a plot item; wealth sets the value band, from 1 gp and less (poor) to 100 gp and up (rich). Categories get a share by the square root of their size, so a band full of poisons still gives varied results.
-   - Both: items are weighted by how many different names they can roll, so a template such as "[prefix] [weapon] [suffix]" comes up more often than one fixed item. A rarity with very little in it (only two fixed very rare items, say) is rolled together with the rarity below it.
+   - Both: items are weighted by how many different names they can roll, so a template such as "[prefix] [weapon] [suffix]" comes up more often than one fixed item.
 3. Optionally untick some **Include** pills to the right of the buttons. Each pill is an item file (✦ feeds magic items, ⚒ mundane items); all are ticked by default. Double-click a pill to tick only that one; double-click it again to tick all. With none ticked for a kind, its card says No items match.
 4. Click the button. A card with the items appears at the top of the results; older cards move down. Items do not repeat within one card when there are enough to choose from.
 5. ✕ removes one item or a whole card. **Clear** removes everything.

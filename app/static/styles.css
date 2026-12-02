@@ -141,6 +141,7 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8em; }
 .wealth-label { color: var(--muted); text-align: center; }
 .wealth-label strong { color: var(--text); }
+.generator-hint { margin: .2rem 0 0; color: var(--muted); text-align: center; }
 .quick-controls .clear { align-self: flex-start; }
 
 .quick-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .5rem; align-items: start; }
@@ -153,11 +154,6 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .quick-item .value { color: var(--muted); font-size: .85em; white-space: nowrap; }
 .quick-item .notes { margin: .1rem 0 0; color: var(--muted); font-size: .85em; }
 .tag.category { background: var(--border); }
-.tag.rarity.common { background: #3a3e46; }
-.tag.rarity.uncommon { background: #1f4a2a; }
-.tag.rarity.rare { background: #1f3f6f; }
-.tag.rarity.very_rare { background: #4a2a6a; }
-.tag.rarity.legendary { background: #6a4a1a; }
 @media (max-width: 760px) { .generator { width: 100%; } .quick-controls .clear { margin-left: 0; } }
 
 /* Quick item sources */

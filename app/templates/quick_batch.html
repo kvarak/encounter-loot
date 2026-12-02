@@ -1,4 +1,4 @@
-{% set heading = ("Magic" if kind == "magic" else "Mundane") ~ " items (" ~ wealth ~ ")" %}
+{% set heading = ("Magic items" if kind == "magic" else "Mundane items (" ~ wealth ~ ")") %}
 <article class="owner quick-batch {{ kind }}">
   <div class="owner-head">
     <h3>{{ "✦" if kind == "magic" else "⚒" }} {{ heading }}</h3>
@@ -11,8 +11,7 @@
     <li class="entry quick-item">
       <div class="text">
         <span class="name">{{ item.text }}</span>
-        {% if kind == "magic" %}<span class="tag rarity {{ item.rarity }}">{{ item.rarity.replace("_", " ") }}</span>
-        {% else %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
+        {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
         <span class="value">{{ money(item.value_gp) }}</span>
         {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
       </div>

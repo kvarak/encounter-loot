@@ -433,8 +433,8 @@ def test_quick_items_json(client):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["kind"] == "magic" and body["wealth"] == "poor" and len(body["items"]) == 3
-    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "rarity"}
+    assert body["kind"] == "magic" and "wealth" not in body and len(body["items"]) == 3
+    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category"}
 
 
 def test_quick_items_htmx_fragment(client):
@@ -452,7 +452,7 @@ def test_quick_items_rejects_bad_input(client, data):
 def test_quick_page(client):
     page = client.get("/").text
 
-    assert 'aria-label="Magic items wealth"' in page and 'aria-label="Mundane items wealth"' in page
+    assert 'aria-label="Mundane items wealth"' in page and 'aria-label="Magic items wealth"' not in page
     assert '<a href="/" aria-current="page">Quick items</a>' in page
 
 

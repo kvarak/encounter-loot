@@ -170,7 +170,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def quick_page(request: Request) -> HTMLResponse:
-        hints = {kind: [describe_wealth(kind, w) for w in WEALTH] for kind in ("magic", "mundane")}
+        hints = [describe_wealth(w) for w in WEALTH]
         return templates.TemplateResponse(
             request,
             "quick.html",
@@ -184,7 +184,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     def quick_items(
         request: Request,
         kind: Kind = Form(),
-        wealth: int = Form(2, ge=0, le=len(WEALTH) - 1),
+        wealth: int = Form(2, ge=0, le=len(WEALTH) - 1),  # mundane items only
         count: int = Form(5, ge=1, le=MAX_COUNT),
         source: list[str] | None = Form(None),
     ) -> Response:
@@ -192,9 +192,12 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         sources = None if source is None else {s for s in source if s}
         items = generate(catalog, quick_rng, kind, WEALTH[wealth], count, sources)
         if is_htmx(request):
-            context = {"items": items, "kind": kind, "wealth": WEALTH[wealth], "count": count}
+            context = {"items": items, "kind": kind, "wealth": WEALTH[wealth] if kind == "mundane" else None, "count": count}
             return templates.TemplateResponse(request, "quick_batch.html", context)
-        return JSONResponse({"kind": kind, "wealth": WEALTH[wealth], "items": [dataclasses.asdict(i) for i in items]})
+        body = {"kind": kind, "items": [dataclasses.asdict(i) for i in items]}
+        if kind == "mundane":
+            body["wealth"] = WEALTH[wealth]
+        return JSONResponse(body)
 
     # --- encounters ---
 

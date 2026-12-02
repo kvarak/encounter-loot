@@ -216,12 +216,15 @@ def test_quick_items(page: Page, base_url):
     page.goto(f"{base_url}/")
     batches = page.locator(".quick-batch")
 
-    page.locator("#magic-wealth").fill("4")
-    expect(page.locator('output[for="magic-wealth"]')).to_have_text("Rich · mostly rare")
+    expect(page.locator("#magic-wealth")).to_have_count(0)
+    page.locator("#mundane-wealth").fill("0")
+    expect(page.locator('output[for="mundane-wealth"]')).to_have_text("Poor · 0 to 1 gp")
+    page.locator("#mundane-wealth").fill("2")
     page.locator("#quick-count").fill("3")
     page.get_by_role("button", name="✦ Magic items").click()
     expect(page.locator(".quick-batch.magic .quick-item")).to_have_count(3)
-    expect(batches.first.locator("h3")).to_contain_text("Magic items (rich)")
+    expect(batches.first.locator("h3")).to_have_text("✦ Magic items")
+    expect(page.locator(".quick-batch.magic .tag")).to_have_count(0)  # rarity is not shown
 
     page.get_by_role("button", name="⚒ Mundane items").click()
     expect(batches).to_have_count(2)
