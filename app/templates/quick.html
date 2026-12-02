@@ -14,7 +14,7 @@
   {% for kind, icon, name, help in generators %}
   <div class="generator {{ kind }}">
     <button class="primary" hx-post="/api/quick-items" hx-vals='{"kind": "{{ kind }}"}'
-            hx-include="#quick-count, #quick-sources{% if kind == 'mundane' %}, #mundane-wealth{% endif %}" hx-target="#quick-results" hx-swap="afterbegin"
+            hx-include="#quick-count, #quick-sources, #quick-origins{% if kind == 'mundane' %}, #mundane-wealth{% endif %}" hx-target="#quick-results" hx-swap="afterbegin"
             title="{{ help }}">{{ icon }} {{ name }}</button>
     {% if kind == "mundane" %}
     <input type="range" id="{{ kind }}-wealth" name="wealth" min="0" max="{{ wealth|length - 1 }}" value="2"
@@ -39,6 +39,17 @@
   </fieldset>
 
   <button type="button" id="quick-clear" class="clear">Clear</button>
+
+  <fieldset id="quick-origins" class="sources origins">
+    <legend>Sources</legend>
+    <input type="hidden" name="origin" value="">
+    {% for o in origins %}
+    <label class="pill" title="{{ o.description }}. Double-click to select only this one.">
+      <input type="checkbox" name="origin" value="{{ o.id }}" checked>
+      <span>{{ o.label }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
 </section>
 
 <div id="quick-results" class="quick-results" aria-live="polite"></div>

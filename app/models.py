@@ -32,7 +32,9 @@ class Item:
     usage_die: str = ""  # max usage die for stacks and kits, e.g. "d12"
     flask: bool = False  # can be bought in a flask
     source: str = ""  # kind folder under items/ (e.g. "weapons"), or the file name for top-level files
+    origin: str = ""  # file name without .csv (e.g. "dnd_equipment"); says where the item comes from
     effects: str = ""  # word table listing all its effects (a Deck of Many Things), shown in full
+    pick_weight: float = 0.0  # fixed chance in random picks instead of the variety (may be a fraction); 0 = use the variety
 
 
 
@@ -60,11 +62,12 @@ class Catalog:
     items: dict[str, Item] = field(default_factory=dict)
     word_tables: dict[str, WordTable] = field(default_factory=dict)
     issues: list[ValidationIssue] = field(default_factory=list)
-    item_weights: dict[str, int] = field(default_factory=dict)  # item id -> variety, set by the loader
+    item_weights: dict[str, float] = field(default_factory=dict)  # item id -> pick_weight or variety, set by the loader
 
     def pick_weight(self, item: Item) -> int:
-        """Chance of an item in random picks: templates that roll many names count for more."""
-        return self.item_weights.get(item.id, 1)
+        """Chance of an item in random picks: templates that roll many names count for more.
+        In hundredths, so fractional pick_weight values work with integer weighted choice."""
+        return max(1, round(100 * self.item_weights.get(item.id, 1)))
 
     @property
     def errors(self) -> list[ValidationIssue]:

@@ -111,19 +111,23 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 @media (max-width: 760px) { .generator { width: 100%; } .quick-controls .clear { margin-left: 0; } }
 
 /* Quick item sources */
-.sources { flex: 1 1 20rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sources { flex: 1 1 20rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .2rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .sources legend { float: left; width: 100%; margin-bottom: .1rem; padding: 0; color: var(--muted); }
 .sources .hint { font-size: .85em; opacity: .8; }
-.pill { position: relative; display: inline-flex; cursor: pointer; user-select: none; }
+.pill { position: relative; display: inline-flex; cursor: pointer; user-select: none; font-size: .75em; }
 .pill input { position: absolute; opacity: 0; pointer-events: none; }
 .pill span {
-  padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 1rem;
+  padding: .05rem .4rem; border: 1px solid var(--border); border-radius: 1rem;
   color: var(--muted); text-decoration: line-through; transition: background .1s, color .1s;
 }
 .pill input:checked + span { background: #2c3440; border-color: var(--accent); color: var(--text); text-decoration: none; }
 .pill.mundane:not(.magic) input:checked + span { background: #3a3222; border-color: var(--warn); }
 .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pill:hover span { border-color: var(--text); }
+/* Origins: at the far right of the controls */
+.origins { flex: 0 1 13rem; margin-left: auto; justify-content: flex-end; }
+.origins legend { text-align: right; }
+@media (max-width: 760px) { .origins { flex-basis: 100%; margin-left: 0; justify-content: flex-start; } .origins legend { text-align: left; } }
 
 .effects { margin-top: .2rem; font-size: .85em; }
 .effects summary { color: var(--accent); cursor: pointer; }

@@ -232,7 +232,7 @@ def test_variety_counts_distinct_names_and_is_capped(data_dir):
     assert variety(catalog.items["plain_ring"], catalog) == 1
     assert variety(catalog.items["metal_ring"], catalog) == 4
     assert variety(catalog.items["any_blade"], catalog) == VARIETY_CAP
-    assert catalog.pick_weight(catalog.items["metal_ring"]) == 4
+    assert catalog.pick_weight(catalog.items["metal_ring"]) == 4 * 100  # in hundredths
 
 
 def test_an_item_carries_its_whole_effects_table(data_dir):

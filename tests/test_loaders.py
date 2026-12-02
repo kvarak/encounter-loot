@@ -137,3 +137,10 @@ def test_items_in_kind_folders_take_the_folder_as_source(data_dir):
 
     assert catalog.items["flame_blade"].source == "weapons"
     assert catalog.items["dagger"].source == "weapons_armor"  # files at the top level keep their name
+
+
+def test_bad_pick_weight_is_an_error(data_dir):
+    write(data_dir / "items/weighted.csv", "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,"
+          "usable_by,tags,pick_weight\norb,Orb,magic_item,wondrous,rare,0,false,false,any,,0\n")
+
+    assert_issue(load_catalog(data_dir), "'pick_weight' must be 0.01 or more", source="items/weighted.csv:2")

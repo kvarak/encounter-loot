@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 
 from app.loaders import load_catalog
-from app.quick_items import VALUE_BANDS, WEALTH, describe_wealth, generate, quick_sources
+from app.quick_items import VALUE_BANDS, WEALTH, describe_wealth, generate, quick_origins, quick_sources
 from tests.conftest import DATA
 
 
@@ -117,3 +117,38 @@ def test_one_use_magic_items_come_with_magic_items_and_follow_their_pill(data_di
     assert "Potion of flying" in with_it
     assert "Potion of flying" not in without
     assert {s.id: s.kinds for s in quick_sources(catalog)}["potions_and_consumables"] == ["magic"]
+
+
+def write_magic(path, *rows, header="id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(header + "\n" + "".join(f"{r},magic_item,wondrous,rare,0,false,false,any,\n" for r in rows))
+
+
+def test_origins_come_from_the_file_name_and_can_be_left_out(data_dir):
+    write_magic(data_dir / "items/wondrous/created_open5e_vom.csv", "vom_orb,Vault orb")
+    write_magic(data_dir / "items/wondrous/dnd_rules.csv", "varlyn_orb,Varlyn orb")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(1)
+
+    origins = [o.id for o in quick_origins(catalog)]
+    only_vom = {i.text for _ in range(30) for i in generate(catalog, rng, "magic", "average", 3, origins={"vom"})}
+    without_vom = {i.text for _ in range(60) for i in generate(catalog, rng, "magic", "average", 3,
+                                                               origins=set(origins) - {"vom"})}
+
+    assert origins == ["varlyn", "vom", "hand_written"]  # in a fixed order; files without a prefix are hand-written
+    assert only_vom == {"Vault orb"}
+    assert "Vault orb" not in without_vom and "Varlyn orb" in without_vom
+
+
+def test_pick_weight_replaces_the_variety_and_may_be_a_fraction(data_dir):
+    (data_dir / "items/weighted.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags,pick_weight\n"
+        "common_orb,Common orb,magic_item,wondrous,rare,0,false,false,any,,\n"
+        "rare_orb,Rare orb,magic_item,wondrous,rare,0,false,false,any,,0.25\n")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(2)
+
+    picks = Counter(i.text for _ in range(1000) for i in generate(catalog, rng, "magic", "average", 1, {"weighted"}))
+
+    assert catalog.errors == []
+    assert 3 < picks["Common orb"] / picks["Rare orb"] < 5.5  # 1 to 0.25

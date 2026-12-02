@@ -17,7 +17,7 @@ ITEM_COLUMNS = (
     "id", "name", "category", "subtype", "rarity", "value_gp",
     "requires_attunement", "equippable", "usable_by", "tags",
 )
-ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask", "effects")
+ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask", "effects", "pick_weight")
 WORD_COLUMNS = ("text", "weight")
 WORD_OPTIONAL = ("value_gp", "value_multiplier", "notes")
 
@@ -54,6 +54,13 @@ def _int(value: str, column: str) -> int:
         return int(value)
     except ValueError:
         raise ValueError(f"'{column}' must be an integer, got {value!r}") from None
+
+
+def _positive(value: str, column: str) -> float:
+    number = _float(value, column)
+    if number < 0.01:
+        raise ValueError(f"'{column}' must be 0.01 or more, got {value!r}")
+    return number
 
 
 def _float(value: str, column: str, default: float | None = None) -> float:
@@ -100,7 +107,7 @@ class _Loader:
         self.load_csv_folder("items", ITEM_COLUMNS, ITEM_OPTIONAL, self.parse_item, self.catalog.items)
         self.load_word_tables()
         self.check_placeholders()
-        self.catalog.item_weights = {i.id: variety(i, self.catalog) for i in self.catalog.items.values()}
+        self.catalog.item_weights = {i.id: i.pick_weight or variety(i, self.catalog) for i in self.catalog.items.values()}
         return self.catalog
 
     def read_csv(self, path: Path, required: tuple[str, ...], optional: tuple[str, ...]) -> list[tuple[str, dict]]:
@@ -148,6 +155,7 @@ class _Loader:
                     continue
                 if isinstance(record, Item):
                     record.source = group  # the kind folder (items/weapons/...), or the file name at the top level
+                    record.origin = path.stem
                 target[record.id] = record
                 sources[record.id] = source
 
@@ -173,6 +181,7 @@ class _Loader:
             usage_die=(_usage_dice(row["usage_die"], "usage_die") or [""])[0] if row.get("usage_die") else "",
             flask=_bool(row["flask"], "flask") if row.get("flask") else False,
             effects=row.get("effects", ""),
+            pick_weight=_positive(row["pick_weight"], "pick_weight") if row.get("pick_weight") else 0.0,
         )
 
     # --- word tables and [placeholders] ---

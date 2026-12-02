@@ -12,7 +12,8 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 - All files in a folder are merged; how records are split over files is up to you.
 - Item ids and word table ids must be unique.
 - Each kind folder holds one file per source, and the prefix says which: `dnd_` files come from the dnd site (the equipment sheet and the rules pages), `import_` files and `word_tables/imported/` from the loot generator sheets and `created_` files are hand-written. Only the hand-written files are committed; the imported ones are fetched at run time (see [deployment.md](deployment.md#run-time-import)) and replaced on every import, so put your own items in `created_` files.
-- `created_open5e.csv` files and `word_tables/open5e/` were converted once from Open5e and the Black Flag Reference Document (see [OPEN5E.md](../data/OPEN5E.md) for sources and licenses). Magic items are words in one table per kind (`open5e_weapons`, `open5e_wondrous` and so on) behind one template item per kind (`[open5e_wondrous]`), so together they make up about a third of magic picks; attunement and the source book are in the notes. Duplicates of names already in the data were left out.
+- `created_open5e_<book>.csv` files (`srd`, `a5e`, `vom`, `bfrd`, `toh`, `taldorei`) and `word_tables/open5e/` were converted once from Open5e and the Black Flag Reference Document (see [OPEN5E.md](../data/OPEN5E.md) for sources and licenses). Magic items are words in one table per book and kind (`open5e_vom_wondrous` and so on) behind one template item each (`[open5e_vom_wondrous]`). The templates' `pick_weight` shares 20 per kind by how many items each book has, so together they make up about a third of magic picks; attunement and the source book are in the notes. Duplicates of names already in the data were left out.
+- The file name also says where an item comes from, which quick items offers as source pills: `dnd_` Varlyn, `import_` the loot sheets, `created_open5e_<book>` one pill per book, `created_5epub` The Pub and any other file hand-written.
 - `created_5epub.csv` files hold 14 homebrew magic items from The Pub (5e.pub, public domain under CC0), converted once from archived pages; they are plain rows with the source in the notes.
 - Hand-written data can refer to imported data (`[category=weapon]` needs the imported weapons). Until the first import has run, such records show as errors and are left out.
 - Put an item in the folder of what it is, magic or not: a magic sword goes in `weapons/`, a magic ring in `jewelry_and_art/`. CSV files directly in `items/` also work and count as their own kind.
@@ -46,6 +47,7 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 | `notes` | no | text | shown under the item |
 | `usage_die` | no | die | full die of a stack or kit (Varlyn usage dice) |
 | `flask` | no | boolean | can be bought in a flask (Varlyn flasks); kept from the sources, not used |
+| `pick_weight` | no | number, 0.01 or more | fixed chance in random picks instead of the variety (a template rolling 20 names counts 20, a plain item 1); used to share a chance between several templates |
 | `effects` | no | word table id | the item's whole effect table (a Deck of Many Things, a Chaos Weapon): every word, in order, is shown with the item |
 
 Items tagged `plot_item` are never picked as mundane items.

@@ -4,7 +4,7 @@ Magic items are any magic item, lasting or one use; mundane items come from a va
 poor to rich. Items are weighted by their variety (a template that rolls many names counts for
 more than one fixed item). Mundane categories get a share by the square root of their size, so a
 band full of poisons still gives varied results without a one-item category taking over. Both can
-be limited to some item files (sources).
+be limited to some kinds (item folders) and some origins (where the items come from, by file name).
 """
 
 import random
@@ -29,6 +29,38 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
 }
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
 LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets and junk"}
+
+
+# Where items come from, by file name prefix (first match wins): (prefix, id, label, description).
+ORIGINS = [
+    ("dnd_", "varlyn", "Varlyn", "Varlyn equipment sheet and the alchemical, herbal and poison rules pages on dnd.rigo.nu"),
+    ("import_", "loot_sheets", "Loot sheets", "The loot generator sheets: pocket loot, nonmagical loot, magic items, quirks and things of wonder"),
+    ("created_open5e_srd", "srd", "SRD", "5e System Reference Document 5.1 and 5.2 (via Open5e)"),
+    ("created_open5e_a5e", "a5e", "Level Up A5e", "Level Up Advanced 5e by EN Publishing (via Open5e)"),
+    ("created_open5e_vom", "vom", "Vault of Magic", "Vault of Magic by Kobold Press (via Open5e)"),
+    ("created_open5e_bfrd", "black_flag", "Black Flag", "Black Flag Reference Document by Kobold Press (bfrd.net)"),
+    ("created_open5e_toh", "toh", "Tome of Heroes", "Tome of Heroes by Kobold Press (via Open5e)"),
+    ("created_open5e_taldorei", "taldorei", "Tal'Dorei", "Critical Role: Tal'Dorei Campaign Setting by Green Ronin (via Open5e)"),
+    ("created_5epub", "the_pub", "The Pub", "Homebrew magic items from The Pub (5e.pub)"),
+    ("", "hand_written", "Hand-written", "Items written for this app"),
+]
+
+
+@dataclass
+class QuickOrigin:
+    id: str
+    label: str
+    description: str
+
+
+def origin_of(item: Item) -> str:
+    return next(oid for prefix, oid, _, _ in ORIGINS if item.origin.startswith(prefix))
+
+
+def quick_origins(catalog: Catalog) -> list[QuickOrigin]:
+    """Origins that feed a generator, in the order of ORIGINS."""
+    found = {origin_of(i) for i in catalog.items.values() if is_magic(i) or is_mundane(i)}
+    return [QuickOrigin(oid, label, text) for _, oid, label, text in ORIGINS if oid in found]
 
 
 @dataclass
@@ -74,11 +106,13 @@ def describe_wealth(wealth: str) -> str:
 
 
 def generate(
-    catalog: Catalog, rng: random.Random, kind: Kind, wealth: str, count: int, sources: set[str] | None = None
+    catalog: Catalog, rng: random.Random, kind: Kind, wealth: str, count: int, sources: set[str] | None = None,
+    origins: set[str] | None = None,
 ) -> list[QuickItem]:
-    """`sources` limits the item files to pick from; None means all."""
+    """`sources` limits the kinds (item folders) and `origins` where items come from; None means all."""
     pick = _magic if kind == "magic" else _mundane
-    candidates = [i for i in catalog.items.values() if sources is None or i.source in sources]
+    candidates = [i for i in catalog.items.values()
+                  if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)]
     results: list[QuickItem] = []
     for _ in range(count):
         # Templates roll a new item every time, so only the same name counts as a repeat.

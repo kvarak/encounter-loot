@@ -17,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 from app.loaders import data_dir_from_env
 from app.models import Catalog
 from app.name_templates import effect_rows
-from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_sources
+from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_origins, quick_sources
 from app.runtime_import import RuntimeImporter, cache_dir_from_env, load_starting_data
 
 APP_DIR = Path(__file__).resolve().parent
@@ -42,6 +42,11 @@ def goatcounter_script(url: str) -> str:
 
 def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
+
+
+def static_url(name: str) -> str:
+    """A static file's URL with its modification time, so browsers fetch it again after a change."""
+    return f"/static/{name}?v={int((APP_DIR / 'static' / name).stat().st_mtime)}"
 
 
 def create_app(data_dir: Path | str | None = None, runtime_import: bool | None = None,
@@ -69,6 +74,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
 
     templates = Jinja2Templates(directory=APP_DIR / "templates")
     templates.env.globals.update(
+        static_url=static_url,
         money=money,
         data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,
@@ -95,7 +101,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
             request,
             "quick.html",
             {"catalog": app.state.catalog, "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT,
-             "sources": quick_sources(app.state.catalog)},
+             "sources": quick_sources(app.state.catalog), "origins": quick_origins(app.state.catalog)},
         )
 
     @app.post("/api/quick-items")
@@ -105,10 +111,13 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         wealth: int = Form(2, ge=0, le=len(WEALTH) - 1),  # mundane items only
         count: int = Form(5, ge=1, le=MAX_COUNT),
         source: list[str] | None = Form(None),
+        origin: list[str] | None = Form(None),
     ) -> Response:
-        # No `source` field means every kind; the page always sends one (an empty value), so none ticked means nothing.
+        # No `source` (`origin`) field means every kind (origin); the page always sends one (an empty value),
+        # so none ticked means nothing.
         sources = None if source is None else {s for s in source if s}
-        items = generate(app.state.catalog, quick_rng, kind, WEALTH[wealth], count, sources)
+        origins = None if origin is None else {o for o in origin if o}
+        items = generate(app.state.catalog, quick_rng, kind, WEALTH[wealth], count, sources, origins)
         if is_htmx(request):
             context = {"items": items, "kind": kind, "wealth": WEALTH[wealth] if kind == "mundane" else None}
             return templates.TemplateResponse(request, "quick_batch.html", context)

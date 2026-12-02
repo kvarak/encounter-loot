@@ -63,3 +63,17 @@ def test_double_click_selects_only_one_source_and_again_selects_all(page: Page, 
 
     pill.dblclick()
     expect(checked).to_have_count(total)
+
+
+def test_double_click_works_on_the_source_pills_too(page: Page, base_url):
+    page.goto(f"{base_url}/")
+    pill = page.locator("#quick-origins label.pill").first
+    checked = page.locator("#quick-origins input:checked")
+    total = page.locator("#quick-origins input[type=checkbox]").count()
+
+    pill.dblclick()
+    expect(checked).to_have_count(1)
+    expect(page.locator("#quick-sources input[type=checkbox]:not(:checked)")).to_have_count(0)  # the kind pills are left alone
+
+    pill.dblclick()
+    expect(checked).to_have_count(total)

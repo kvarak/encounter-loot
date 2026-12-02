@@ -20,6 +20,7 @@ def test_health(client):
 def test_static_files_are_served(client):
     assert client.get("/static/htmx.min.js").status_code == 200
     assert "wealthLabel" in client.get("/static/app.js").text
+    assert '/static/app.js?v=' in client.get("/").text  # versioned, so browsers fetch a changed file
 
 
 def test_errors_and_warnings_are_shown_separately(data_dir):
@@ -122,3 +123,12 @@ def test_quick_magic_items_have_no_price_but_mundane_items_do(client):
 
     assert 'class="value"' not in magic
     assert 'class="value"' in mundane
+
+
+def test_quick_items_origins(client):
+    hand_written = client.post("/api/quick-items", data={"kind": "magic", "origin": ["", "hand_written"]}).json()["items"]
+    none_ticked = client.post("/api/quick-items", data={"kind": "magic", "origin": [""]}).json()["items"]
+    page = client.get("/").text
+
+    assert hand_written and none_ticked == []
+    assert 'id="quick-origins"' in page and 'name="origin" value="hand_written"' in page
