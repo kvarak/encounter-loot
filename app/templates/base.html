@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/htmx.min.js" defer></script>
   <script src="/static/app.js" defer></script>
+  {% if goatcounter_script %}
+  <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
+  <script data-goatcounter="{{ goatcounter }}" async src="{{ goatcounter_script }}"></script>
+  {% endif %}
 </head>
 <body>
   <div id="error-banner" class="banner error" role="alert" hidden></div>

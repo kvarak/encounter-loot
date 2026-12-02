@@ -1,5 +1,7 @@
 # Encounter Loot Prep
 
+Live at **https://loot.kvarak.net**.
+
 A small local-first web app that prepares loot for a D&D 5e (Varlyn rules) encounter. Pick an encounter, roll, curate the result with pins, rerolls and deletes, and copy it as clean Markdown into your notes or VTT.
 
 The main page is **Quick items**: pick a number, slide from poor to rich and generate magic or mundane items. Prepared encounters are on the **Encounters** page (`/encounters`).
@@ -71,6 +73,7 @@ Every action in the UI is also a JSON API (roll, pin, reroll, delete, Markdown).
 - [docs/data.md](docs/data.md): data formats and authoring
 - [docs/api.md](docs/api.md): API routes and examples
 - [docs/development.md](docs/development.md): make targets, setup without Docker and tests
+- [docs/deployment.md](docs/deployment.md): how https://loot.kvarak.net is built and kept up to date
 
 ## Project layout
 

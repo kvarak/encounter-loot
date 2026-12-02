@@ -9,3 +9,9 @@ __pycache__
 .DS_Store
 Makefile
 README.md
+# Tests, tools and docs run from the mounted repo (make test, make import-*), not from the image.
+tests
+tools
+docs
+deploy
+.github

@@ -6,6 +6,7 @@ sets `HX-Trigger: result-changed` so the Markdown preview refreshes.
 """
 
 import dataclasses
+import os
 import random
 import re
 import uuid
@@ -81,6 +82,13 @@ def money(value_gp: float) -> str:
     return f"{value_gp:,.2f} gp" if value_gp else "worthless"
 
 
+def goatcounter_script(url: str) -> str:
+    """The count.js URL for a GoatCounter endpoint such as https://stats.example.com/count, or "" when off."""
+    if not url.startswith("https://") or not url.endswith("/count"):
+        return ""
+    return url + ".js"
+
+
 def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
 
@@ -101,6 +109,9 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         q=lambda value: quote(value, safe=""),
         dom_id=dom_id,
         money=money,
+        # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.
+        goatcounter=os.environ.get("GOATCOUNTER_URL", ""),
+        goatcounter_script=goatcounter_script(os.environ.get("GOATCOUNTER_URL", "")),
     )
 
     @app.middleware("http")

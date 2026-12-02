@@ -463,3 +463,19 @@ def test_quick_items_sources(client):
     assert len(only_magic) == 5
     assert none_ticked == []
     assert 'name="source" value="magic_items" checked' in client.get("/").text
+
+
+def test_goatcounter_is_off_by_default_and_on_with_an_https_endpoint(monkeypatch):
+    assert "goatcounter" not in TestClient(create_app(DATA)).get("/").text
+
+    monkeypatch.setenv("GOATCOUNTER_URL", "https://stats.example.com/count")
+    page = TestClient(create_app(DATA)).get("/").text
+
+    assert 'data-goatcounter="https://stats.example.com/count"' in page
+    assert 'src="https://stats.example.com/count.js"' in page
+
+
+def test_goatcounter_ignores_an_endpoint_that_is_not_https(monkeypatch):
+    monkeypatch.setenv("GOATCOUNTER_URL", "http://stats.example.com/count")
+
+    assert "data-goatcounter" not in TestClient(create_app(DATA)).get("/").text
