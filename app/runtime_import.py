@@ -34,8 +34,8 @@ IMPORTED_ITEMS = ("dnd_*.csv", "import_*.csv")
 IMPORTED_WORDS = Path("word_tables") / "imported"
 STAMP = "imported_at"
 
-# The sheets the data is imported from: the dnd site's equipment sheet and the loot generator sheets.
-SHEET_SOURCES = [equipment.SHEET_TITLE, *loot.SHEET_TITLES.values()]
+# The loot generator's Google Sheets, counted in the data status (the Varlyn equipment sheet is the Varlyn source).
+SHEET_SOURCES = list(loot.SHEET_TITLES.values())
 
 
 @dataclass
@@ -43,7 +43,7 @@ class DataStatus:
     source: str  # "repository", "cache" or "live import"
     loaded_at: datetime
     items: int
-    sources: list[str] = field(default_factory=lambda: list(SHEET_SOURCES))  # sheet names
+    sources: list[str] = field(default_factory=lambda: list(SHEET_SOURCES))  # loot sheet names
     last_attempt: datetime | None = None
     last_error: str = ""
     running: bool = False

@@ -19,7 +19,7 @@ Quick items are not saved anywhere; refreshing the page clears them.
 
 ## Data status
 
-The top right of the page shows where the data comes from, for example "Data: 7 sources, 677 items, loaded 2 Dec 14:29 UTC · reload". Hover over the sources to see the sheet names.
+The top right of the page shows where the data comes from, for example "Loot sheets: 6 sources, 722 items, loaded 2 Dec 14:29 UTC · reload". Hover over the sources to see the sheet names.
 
 - **reload** imports the sheets again in the background and shows "reloading…" until done; reload the page to use the new data.
 - Clicks while an import runs, or within 5 minutes of the last attempt, are ignored.

@@ -28,7 +28,7 @@ The items are imported from their sources while the app runs:
 
 The app imports the sheets soon after start and then once a day, and the **reload** link at the top right imports them on demand. New data is used only if it loads without errors. The last good import is kept in a cache (a Docker volume in production, `.cache/` with `make serve`), so a restart starts on it right away. Without a cache, only the committed items (custom, Open5e and 5e.pub) are available until the first import finishes (under a minute).
 
-The top right of every page says where the data comes from: "Data: 7 sources, 677 items, loaded 2 Dec 14:29 UTC · reload".
+The top right of every page says where the data comes from: "Loot sheets: 6 sources, 722 items, loaded 2 Dec 14:29 UTC · reload"; the count is the loot generator's Google Sheets.
 
 ## How items are generated
 

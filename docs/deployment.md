@@ -43,7 +43,7 @@ The app fetches its imported data itself. The compose file sets `IMPORT_AT_RUNTI
 - A background job imports the equipment sheet, the rules pages (downloaded from GitHub) and the loot generator sheets into a scratch copy in `/tmp` (a tmpfs), then loads it. It runs soon after start, or when the cached import gets `IMPORT_EVERY_HOURS` old, and then every `IMPORT_EVERY_HOURS`.
 - The new data is used, and saved to the cache, only if it loads without errors. Otherwise the current data stays and the reason is shown.
 - Only imported files are cached, so a new image with new custom data still uses it.
-- Every page shows where its data came from at the top right ("Data: 7 sources, 677 items, loaded 2 Dec 14:23 UTC · reload"); hover for the source names. `GET /api/data-status` returns the same as JSON, with `source` set to `repository`, `cache` or `live import`.
+- Every page shows where its data came from at the top right ("Loot sheets: 6 sources, 722 items, loaded 2 Dec 14:23 UTC · reload"); hover for the source names. `GET /api/data-status` returns the same as JSON, with `source` set to `repository`, `cache` or `live import`.
 - The **reload** link starts an import right away. It shows "reloading…" until done; reload the page to use the new data. Clicks while an import runs, or within 5 minutes of the last attempt, are ignored, since anyone can click it.
 
 A full import takes under a minute on a laptop; expect a few minutes on the Pi. To start over, remove the volume (`docker compose down -v`).
