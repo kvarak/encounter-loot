@@ -92,3 +92,42 @@ def test_broken_braces_are_repaired_without_losing_references():
     assert repair_braces("contains ([a];the book - {[b];[c]}}. {; The [d].}") == "contains {[a];the book - {[b];[c]}}. {; The [d].}"
     assert repair_braces("a stray } and an open { brace") == "a stray  and an open  brace"
     assert repair_braces("a [lost bracket and [b]") == "a lost bracket and [b]"
+
+
+def test_descriptions_are_found_whatever_the_source_column_says():
+    tab = grid(
+        ["", "", "", "2", "", "", "Ring", "", "Att."],
+        ["", "1", "-", "1", "1", "1", "Ring of Vision", "UA", "Yes", "You can see in all directions at once."],
+        ["", "2", "-", "2", "1", "1", "Ring of Echoes", "XGtE", "-", "Your voice repeats itself a moment later."],
+    )
+
+    ring, = find_blocks("magic", "Jewelery", tab)
+
+    assert [(e.text, e.desc, e.att) for e in ring.entries] == [
+        ("Ring of Vision", "You can see in all directions at once.", True),
+        ("Ring of Echoes", "Your voice repeats itself a moment later.", False)]
+
+
+def test_magic_extras_chain_the_quirk_tables_per_kind_of_item():
+    magic = grid(
+        ["", "", "", "100", "", "", "Extra"],
+        ["", "1", "-", "50", "50", "1", "Requires [Sacrifice]"],
+        ["", "51", "-", "100", "50", "1", "[Type specific table]"],
+        ["", "", "", "", "", "", ""],
+        ["", "", "", "2", "", "", "Belt", "", "Att."],
+        ["", "1", "-", "1", "1", "1", "Belt of Strength", "Here", "Yes", "Your Strength score becomes 19."],
+        ["", "2", "-", "2", "1", "1", "Belt of Holding", "Here", "-", "It holds far more than a belt should."],
+    )
+    quirk = grid(
+        ["", "", "", "2", "", "", "Sacrifice", "", "", "", "", "2", "", "", "Intervall", "", "", "", "", "2", "", "", "Armor Extra"],
+        ["", "1", "-", "2", "2", "1", "sacrifice a gold coin", "", "", "1", "-", "2", "2", "1", "once per day", "", "", "1", "-", "2", "2", "1", "Absorbent"],
+    )
+    tabs = {"magic": [("Items", magic[:3]), ("Armor", magic[3:])], "quirk": [("Start", quirk)]}
+
+    word_tables, items, _ = build(tabs, set())
+
+    armor, = items["armor/import_magic_finds.csv"]
+    assert armor[1] == "[magic_armor_any][magic_extra_armor]"
+    notes = [w[4] for w in word_tables["magic_extra_armor"]]
+    assert notes[0] == "Requires [quirk_sacrifice] [quirk_intervall]."
+    assert notes[1] == "Quirk: {[quirk_armor_extra];[quirk_armor_extra];(Shield Extra)}."  # no Shield Extra table here

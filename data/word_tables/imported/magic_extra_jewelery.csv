@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+,20,,,Quirk: [quirk_quirk].
+,3,,,Limited use: [quirk_intermittent_use]
+,2,,,Requires [quirk_sacrifice] [quirk_intervall].
+,10,,,
+,20,,,Bonus power: [quirk_table]
+,2,,,"Corruption, [quirk_corruption] [quirk_corruption_effects]"
+,3,,,Curse: [quirk_curse]
+,10,,,[magic_extra_jewelery_once] [magic_extra_jewelery_once]
+,30,,,

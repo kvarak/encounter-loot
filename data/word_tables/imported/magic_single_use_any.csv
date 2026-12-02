@@ -1,6 +1,7 @@
 text,weight,value_gp,value_multiplier,notes
 [magic_candle],16,,,
 [magic_oils_salves_and_liquids],27,,,
+[magic_other],56,,,
 [magic_potion],42,,,
 [magic_powder],20,,,
 [magic_scrolls_and_books],27,,,

@@ -1,2 +1,2 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,effects
-magic_find_weapon,[magic_weapon_any][magic_extra],,magic_item,weapon,uncommon,400,0,false,false,any,,,
+magic_find_weapon,[magic_weapon_any][magic_extra_weapon],,magic_item,weapon,uncommon,400,0,false,false,any,,,

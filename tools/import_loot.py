@@ -46,7 +46,7 @@ SHEETS = {
 NUM = re.compile(r"^\d+$")
 REF = re.compile(r"\[([^\[\]]+)\]")
 ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5"}
-SOURCES = {"here", "dmg", "xanatar", "xgte", "tasha", "-"}
+SOURCE_LENGTH = 15  # columns with shorter texts on average are sources ("Here", "DMG") or labels, not descriptions
 
 # {keyword}s the sheets use for repeated choices.
 KEYWORDS = {
@@ -84,6 +84,7 @@ FALLBACKS = {
     "liquid": "water;wine;oil;ink;blood;milk;honey;vinegar",
     "sound": "a low hum;a bell;whispering;laughter;a wolf's howl;thunder;a heartbeat;singing",
     "deity": "a forgotten god;the god of the dead;a sea goddess;a trickster god;the sun god;a nature spirit",
+    "randomword": "moon;ember;thistle;oath;hollow;quill;marrow;lantern;frost;whisper;cinder;willow",
 }
 # References that name a table differently from its header: reference key -> (sheet, tab slug, header).
 ALIASES = {
@@ -105,8 +106,9 @@ ALIASES = {
     "textsubject": ("loot", "text", "Book subject"),
     "textwriting": ("loot", "text", "Writing implements"),
     "wanddecorated": ("loot", "magicitems", "Wand - Description"),
+    "spellbook": ("magic", "wondrous", "Spellbook magic"),
 }
-NOT_TABLES = {"typespecifictable", "xx"}  # references to tables that are not in the shared sheets
+NOT_TABLES = {"xx", "typespecifictable"}  # not tables in the shared sheets (type-specific quirks: see TYPE_QUIRKS)
 OWN_TABLES = {"damage_type"}  # app word tables the keywords map to
 CATEGORY_VALUES = {"armor": 10, "clothing": 1, "container": 1, "jewelery": 10, "text": 2, "weapon": 5, "other": 1}
 # Items go to data/items/<kind>/, so a quick-items pill covers one kind of item from every source.
@@ -125,6 +127,30 @@ OUTPUT_FILES = ("import_pocket_finds.csv", "import_found.csv", "import_magic_fin
                 "import_more_equipment.csv")
 
 
+EQUIPMENT_TABS = {
+    "Adventuring gear": ("gear", ""), "Books, Paper & Writing": ("gear", "book"), "Clothing": ("clothing", ""),
+    "Containers, furniture & trade goods": ("gear", "container"), "Tools": ("tool", ""),
+    "Religion & Arcana": ("gear", "holy"),
+}
+# The magic sheet's Extra table names quirk tables; these notes chain them the way the sheet means:
+# a sacrifice comes with how often, a corruption with what sets it off and what it does.
+ROLL_TWICE = "roll twice"
+EXTRA_NOTES = {
+    "quirk": "Quirk: [Quirk].",
+    "intermittentuse": "Limited use: [Intermittent Use]",
+    "requiressacrifice": "Requires [Sacrifice] [Intervall].",
+    "bonuspower": "Bonus power: [Bonus power]",
+    "corruption": "Corruption, [Corruption] [Corruption effects]",
+    "curse": "Curse: [Curse]",
+    "rolltwice": ROLL_TWICE,
+}
+TYPE_QUIRKS = {  # magic sheet tab -> its "type specific" quirk tables in the quirk sheet
+    "armor": "{[Armor Extra];[Armor Extra];[Shield Extra]}",
+    "weapon": "{[Weapon Quirk All];[Weapon Quirk All];[Metal weapon quirks];[Ranged weapon quirks]}",
+    "rod_staff_wand": "{[StaffQuirk];[WandQuirk]}",
+}
+
+
 def wonder_folder(name: str) -> str:
     words = set(re.findall(r"[a-z]+", name.lower()))
     for folder, hints in (("weapons", {"weapon", "bow"}), ("armor", {"armor", "shield"}), ("clothing", {"coat"}),
@@ -132,11 +158,6 @@ def wonder_folder(name: str) -> str:
         if words & hints:
             return folder
     return "wondrous"
-EQUIPMENT_TABS = {
-    "Adventuring gear": ("gear", ""), "Books, Paper & Writing": ("gear", "book"), "Clothing": ("clothing", ""),
-    "Containers, furniture & trade goods": ("gear", "container"), "Tools": ("tool", ""),
-    "Religion & Arcana": ("gear", "holy"),
-}
 
 
 def key(text: str) -> str:
@@ -258,13 +279,14 @@ def _block(sheet: str, tab: str, rows: list[list[str]], t: int, start: int, end:
     if att is None:
         att = next((c for c in columns[1:] if any(row[c] == "Yes" for row in run)
                     and all(row[c] in ("Yes", "-", "") for row in run)), None)
-    rest = [c for c in columns if c != att and not all(row[c].lower() in SOURCES or not row[c] for row in run)]
+    rest = [c for c in columns if c != att]
     name = rest[0] if rest else first
-    desc = next((c for c in rest[1:] if sum(bool(row[c]) for row in run) >= len(run) / 2), None)
+    desc = _description_column(run, rest[1:])
     header = ""
     for h in range(start - 1, -1, -1):  # the nearest short label above the entries
         cells = [rows[h][c] for c in [name, *range(t + 2, first + 5)]]
-        label = next((c for c in cells if re.search(r"[A-Za-z]", c) and len(c) < 60 and not c.lower().startswith("att")), "")
+        label = next((c for c in cells if re.search(r"[A-Za-z]", c) and len(c) < 60
+                      and not c.lower().startswith("att")), "")
         if label:
             header = label
             break
@@ -275,6 +297,15 @@ def _block(sheet: str, tab: str, rows: list[list[str]], t: int, start: int, end:
             entries.append(Entry(int(row[t]) - low + 1, row[name], row[desc] if desc else "",
                                  att is not None and row[att] == "Yes", start + offset))
     return Block(sheet, tab, header, entries, start, end - 1)
+
+
+def _description_column(run: list[list[str]], columns: list[int]) -> int | None:
+    """The column with the longest texts, if most rows fill it; short columns ("Here", "DMG", "Table A") are sources."""
+    filled = [c for c in columns if sum(bool(row[c]) for row in run) >= len(run) / 2]
+    if not filled:
+        return None
+    best = max(filled, key=lambda c: sum(len(row[c]) for row in run))
+    return best if sum(len(row[best]) for row in run) / len(run) > SOURCE_LENGTH else None
 
 
 def wonder_blocks(tab: str, raw: list[list[str]]) -> list[tuple[str, str, list[str]]]:
@@ -335,7 +366,8 @@ class Resolver:
         for variant in (k, k.rstrip("s"), k + "s", k.removesuffix("es")):
             matches = self.by_key.get(variant, [])
             if matches:
-                return min(matches, key=lambda b: (b.tab != tab, b.sheet != sheet))
+                # Same tab first, then same sheet; of two tables with one name, the larger is the list.
+                return min(matches, key=lambda b: (b.tab != tab, b.sheet != sheet, -len(b.entries)))
         return None
 
 
@@ -431,96 +463,150 @@ def words_for(block: Block, resolver: Resolver, report: Report, headers: dict[st
 
 def item(item_id: str, name: str, category: str, rarity: str, value: float, notes: str, tags: str = "",
          subtype: str = "imported", attunement: bool = False, effects: str = "") -> list:
-    return [item_id, name, "", category, subtype, rarity, value, 0, str(attunement).lower(), "false", "any", tags, notes,
-            effects]
+    return [item_id, name, "", category, subtype, rarity, value, 0, str(attunement).lower(), "false", "any", tags,
+            notes, effects]
 
 
-def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: set[str]) -> tuple[dict, dict, Report]:
+Tabs = dict[str, list[tuple[str, list[list[str]]]]]
+WordTables = dict[str, list[list]]
+Items = dict[str, list[list]]  # path under data/items -> item rows
+
+
+@dataclass
+class Sheets:
+    """Everything parsed from the table sheets, shared by the per-sheet item builders."""
+
+    tabs: Tabs
+    blocks: list[Block]
+    resolver: Resolver
+    report: Report
+    word_tables: WordTables = field(default_factory=dict)
+    items: Items = field(default_factory=dict)
+
+    def find(self, sheet: str, tab: str, header: str) -> Block | None:
+        return next((b for b in self.blocks if b.sheet == sheet and key(b.tab) == key(tab)
+                     and key(b.header) == key(header)), None)
+
+    def add(self, path: str, row: list) -> None:
+        self.items.setdefault(path, []).append(row)
+
+    def convert(self, text: str, sheet: str, tab: str) -> str:
+        return convert(text, Block(sheet, tab, "", []), self.resolver, self.report)
+
+
+def build(tabs: Tabs, existing_names: set[str]) -> tuple[WordTables, Items, Report]:
     report = Report()
     blocks = [b for sheet in ("pockets", "loot", "magic", "quirk") for tab, raw in tabs.get(sheet, [])
               for b in find_blocks(sheet, tab, raw) if b.entries]
-    resolver = Resolver(blocks, report)
-    headers = {(b.sheet, b.tab, key(b.header)): b for b in blocks if b.header}
+    sheets = Sheets(tabs, blocks, Resolver(blocks, report), report)
+    sheets.word_tables = {b.id: words_for(b, sheets.resolver, report, _headers(blocks)) for b in blocks}
+    for name, words in FALLBACKS.items():
+        sheets.word_tables[f"sheet_{name}"] = [[w, 1, "", "", ""] for w in words.split(";")]
+    _pocket_items(sheets)
+    _found_items(sheets)
+    _magic_items(sheets)
+    _wonder_items(sheets)
+    _equipment_items(sheets, existing_names)
+    return sheets.word_tables, sheets.items, report
+
+
+def _headers(blocks: list[Block]) -> dict[tuple[str, str, str], Block]:
+    """Tables by (sheet, tab, header key). Two tables with one name in a tab: the larger one is the list."""
+    headers: dict[tuple[str, str, str], Block] = {}
+    for b in sorted(blocks, key=lambda b: len(b.entries)):
+        if b.header:
+            headers[(b.sheet, b.tab, key(b.header))] = b
     for b in blocks:  # "Ring" names "Ring (1d1000)", "Staff" names "Staffs"
         for k in (key(re.sub(r"\(.*\)", "", b.header)), key(b.header).rstrip("s")):
             headers.setdefault((b.sheet, b.tab, k), b)
-    word_tables: dict[str, list[list]] = {b.id: words_for(b, resolver, report, headers) for b in blocks}
-    for name, words in FALLBACKS.items():
-        word_tables[f"sheet_{name}"] = [[w, 1, "", "", ""] for w in words.split(";")]
-    items: dict[str, list[list]] = {}
+    return headers
 
-    def find(sheet: str, tab: str, header: str) -> Block | None:
-        return next((b for b in blocks if b.sheet == sheet and key(b.tab) == key(tab) and key(b.header) == key(header)), None)
 
-    # Pockets: one item per kind of person.
-    pockets = []
+def _pocket_items(sheets: Sheets) -> None:
+    """One item per kind of person whose pockets are searched."""
     for header, item_id, value in (("Poor / Common People", "pocket_find_poor", 0.1),
                                    ("Rich / Important people", "pocket_find_rich", 1),
                                    ("Savage", "pocket_find_savage", 0.1)):
-        if block := find("pockets", "Loot", header):
-            pockets.append(item(item_id, f"[{block.id}]", "pocket_find", "standard", value,
-                                f"Found in the pockets of {header.split(' / ')[0].lower()} people.", "trinket"))
-    items["trinkets_and_junk/import_pocket_finds.csv"] = pockets
+        if block := sheets.find("pockets", "Loot", header):
+            sheets.add("trinkets_and_junk/import_pocket_finds.csv", item(
+                item_id, f"[{block.id}]", "pocket_find", "standard", value,
+                f"Found in the pockets of {header.split(' / ')[0].lower()} people.", "trinket"))
 
-    # Nonmagical loot: one item per loot type.
-    if type_block := find("loot", "Loot", "Type"):
-        for entry in type_block.entries:
-            kind = key(entry.text)
-            if (target := resolver.find(entry.text.strip("[]"), "loot", "Loot")) and kind in FOUND_KINDS:
-                folder, category = FOUND_KINDS[kind]
-                items.setdefault(f"{folder}/import_found.csv", []).append(item(
-                    f"found_{kind}", f"[{target.id}]", category, "standard", CATEGORY_VALUES.get(kind, 1),
-                    "Found loot: odd, specific and usually worth little.", "found"))
 
-    # Magic items: per tab, any table that lists named items with descriptions, plus a chance of an extra quirk.
-    extra = find("magic", "Items", "Extra")
-    if extra:
-        rows = []
-        for word in word_tables[extra.id]:
-            text = word[0]
-            if text.lower() == "roll twice":
-                rows.append(["", word[1], "", "", f"[{extra.id}_once] [{extra.id}_once]"])
-            elif text.lower() == "none" or not REF.search(text):
-                rows.append(["", word[1], "", "", ""])
-            else:
-                rows.append(["", word[1], "", "", f"Quirk: {text}."])
-        word_tables[f"{extra.id}_once"] = [r for r in rows if "_once]" not in r[4]]
-        word_tables[extra.id] = rows
-    for tab, raw in tabs.get("magic", []):
-        if key(tab) in ("items",):
+def _found_items(sheets: Sheets) -> None:
+    """Nonmagical loot: one item per loot type, in the folder of its kind."""
+    type_block = sheets.find("loot", "Loot", "Type")
+    for entry in type_block.entries if type_block else []:
+        kind = key(entry.text)
+        target = sheets.resolver.find(entry.text.strip("[]"), "loot", "Loot")
+        if target and kind in FOUND_KINDS:
+            folder, category = FOUND_KINDS[kind]
+            sheets.add(f"{folder}/import_found.csv", item(
+                f"found_{kind}", f"[{target.id}]", category, "standard", CATEGORY_VALUES.get(kind, 1),
+                "Found loot: odd, specific and usually worth little.", "found"))
+
+
+def _magic_items(sheets: Sheets) -> None:
+    """Per magic tab: any of its lists of named items, plus a chance of an extra quirk, power or curse."""
+    for tab, _ in sheets.tabs.get("magic", []):
+        slug = tab_slug(tab)
+        if slug == "items":
             continue
         # Lists of named magic items: most entries have a real description.
-        leaves = [b for b in blocks if b.sheet == "magic" and b.tab == tab and b.entries and key(b.header) != "type"
+        leaves = [b for b in sheets.blocks if b.sheet == "magic" and b.tab == tab and key(b.header) != "type"
                   and sum(len(e.desc) > 25 for e in b.entries) >= len(b.entries) / 2]
         if not leaves:
             continue
-        any_id = f"magic_{tab_slug(tab)}_any"
-        word_tables[any_id] = [[f"[{b.id}]", len(b.entries), "", "", ""] for b in leaves]
-        consumable = "single" in key(tab)
-        items.setdefault(f"{MAGIC_TABS.get(tab_slug(tab), 'wondrous')}/import_magic_finds.csv", []).append(item(f"magic_find_{tab_slug(tab)}", f"[{any_id}]" + (f"[{extra.id}]" if extra and not consumable else ""),
-                          "magic_consumable" if consumable else "magic_item", "uncommon", 100 if consumable else 400,
-                          "", "", tab_slug(tab)))
+        any_id = f"magic_{slug}_any"
+        sheets.word_tables[any_id] = [[f"[{b.id}]", len(b.entries), "", "", ""] for b in leaves]
+        consumable = slug == "single_use"
+        extra = "" if consumable else _extra_table(sheets, slug)
+        sheets.add(f"{MAGIC_TABS.get(slug, 'wondrous')}/import_magic_finds.csv", item(
+            f"magic_find_{slug}", f"[{any_id}]" + (f"[{extra}]" if extra else ""),
+            "magic_consumable" if consumable else "magic_item", "uncommon", 100 if consumable else 400, "", "", slug))
 
-    # Things of wonder: the item, its description and its whole effects table.
-    wonder = []
-    for tab, raw in tabs.get("wonder", []):
+
+def _extra_table(sheets: Sheets, slug: str) -> str:
+    """The magic sheet's Extra table for one kind of item, as notes-only words; returns its id."""
+    extra = sheets.find("magic", "Items", "Extra")
+    if extra is None:
+        return ""
+    type_quirks = TYPE_QUIRKS.get(slug, "")
+    rows = []
+    for entry in extra.entries:
+        note = EXTRA_NOTES.get(key(entry.text), "")
+        if key(entry.text) == "typespecifictable":
+            note = f"Quirk: {type_quirks}." if type_quirks else ""
+        rows.append(["", max(1, entry.weight), "", "", sheets.convert(note, "quirk", "Start") if note else ""])
+    table_id = f"magic_extra_{slug}"
+    once = [r for r in rows if r[4] != ROLL_TWICE]
+    sheets.word_tables[f"{table_id}_once"] = once
+    twice = f"[{table_id}_once] [{table_id}_once]"
+    sheets.word_tables[table_id] = [r if r[4] != ROLL_TWICE else ["", r[1], "", "", twice] for r in rows]
+    return table_id
+
+
+def _wonder_items(sheets: Sheets) -> None:
+    """Things of wonder: the item, its description and its whole effects table."""
+    wonder_names = []
+    for tab, raw in sheets.tabs.get("wonder", []):
         for name, desc, effects in wonder_blocks(tab, raw):
             table_id = f"wonder_{snake(name)}"[:60]
-            block = Block("wonder", tab, name, [])
-            word_tables[table_id] = [[convert(e, block, resolver, report), 1, "", "", ""] for e in effects]
-            notes = _plain(short(convert(desc, block, resolver, report))) if desc else ""
-            row = item(table_id, clean(name), "magic_item", "rare", 2000, notes, "wonder", "wondrous", effects=table_id)
-            wonder.append(row)
-            items.setdefault(f"{wonder_folder(name)}/import_things_of_wonder.csv", []).append(row)
+            sheets.word_tables[table_id] = [[sheets.convert(e, "wonder", tab), 1, "", "", ""] for e in effects]
+            notes = _plain(short(sheets.convert(desc, "wonder", tab))) if desc else ""
+            sheets.add(f"{wonder_folder(name)}/import_things_of_wonder.csv", item(
+                table_id, clean(name), "magic_item", "rare", 2000, notes, "wonder", "wondrous", effects=table_id))
+            wonder_names.append(set(re.findall(r"[a-z]+", name.lower())) - {"of", "set", "the"})
     # The magic sheet repeats some of them with only "See Table of Wonder for effects"; keep the full ones.
-    wonder_names = [set(re.findall(r"[a-z]+", row[1].lower())) - {"of", "set", "the"} for row in wonder]
-    for table_id, rows in word_tables.items():
+    for table_id, rows in sheets.word_tables.items():
         if table_id.startswith("magic_"):
-            word_tables[table_id] = [r for r in rows if not ("Wonder" in r[4] and any(
+            sheets.word_tables[table_id] = [r for r in rows if not ("Wonder" in r[4] and any(
                 names <= set(re.findall(r"[a-z]+", r[0].lower())) for names in wonder_names))]
 
-    # Extra equipment: rows with a name and a price that the equipment list does not have yet.
-    for tab, raw in tabs.get("equipment", []):
+
+def _equipment_items(sheets: Sheets, existing_names: set[str]) -> None:
+    """Extra equipment: rows with a name and a price that the other item files do not have yet."""
+    for tab, raw in sheets.tabs.get("equipment", []):
         category, tag = EQUIPMENT_TABS.get(_tab_name(tab), (None, ""))
         if category is None:
             continue
@@ -532,9 +618,9 @@ def build(tabs: dict[str, list[tuple[str, list[list[str]]]]], existing_names: se
             if not natural or price is None or base_name(natural) in existing_names:
                 continue
             existing_names.add(base_name(natural))
-            items.setdefault(f"{CATEGORY_FOLDERS[category]}/import_more_equipment.csv", []).append([f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
-                              parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note, ""])
-    return word_tables, items, report
+            sheets.add(f"{CATEGORY_FOLDERS[category]}/import_more_equipment.csv", [
+                f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
+                parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note, ""])
 
 
 def _plain(text: str) -> str:
