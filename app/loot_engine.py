@@ -26,7 +26,7 @@ from app.models import (
     SceneCache,
     Usability,
 )
-from app.name_templates import fill, has_placeholders
+from app.name_templates import fill, is_template
 from app.validation import can_use, compatibility_warnings
 
 GP_PER_COIN = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}  # also the display order
@@ -84,7 +84,7 @@ def describe_item(
 ) -> ItemDescription:
     """One generated item: placeholders filled, usage dice and flasks applied."""
     filled = fill(item, catalog, rng)
-    plural = "" if has_placeholders(item.name) else item.plural
+    plural = "" if is_template(item.name) else item.plural
     die = None
     if flask:
         # A flask holds an uncertain number of doses, tracked with a usage die (Varlyn Flasks).

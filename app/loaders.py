@@ -29,7 +29,7 @@ from app.models import (
     Word,
     WordTable,
 )
-from app.name_templates import TABLE_ID, has_placeholders, matching_items, references
+from app.name_templates import TABLE_ID, check_dice, is_template, matching_items, references
 from app.validation import ValidationIssue, average_damage, compatibility_warnings, is_ranged
 
 ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
@@ -338,6 +338,7 @@ class _Loader:
     def placeholder_problem(self, text: str) -> str | None:
         try:
             parsed = references(text)
+            check_dice(text)
         except ValueError as exc:
             return str(exc)
         for reference in parsed:
@@ -345,7 +346,7 @@ class _Loader:
                 return f"unknown word table '{reference.table}'"
             if reference.filters and not matching_items(self.catalog, reference):
                 filters = " ".join(f"{k}={v}" for k, v in reference.filters)
-                return f"no items without placeholders match [{filters}]"
+                return f"no plain items (without placeholders or dice) match [{filters}]"
         return None
 
     def check_placeholders(self) -> None:
@@ -367,13 +368,13 @@ class _Loader:
                     del tables[table.id]
                     changed = True
         for item in list(self.catalog.items.values()):
-            if not has_placeholders(item.name):
+            if not is_template(item.name):
                 continue
             if problem := self.placeholder_problem(item.name):
                 self.error(f"items/{item.id}", problem)
                 del self.catalog.items[item.id]
             elif item.plural:
-                self.warning(f"items/{item.id}", "plural is ignored for names with placeholders")
+                self.warning(f"items/{item.id}", "plural is ignored for names with placeholders or dice")
 
     def word_table_loops(self) -> set[str]:
         tables = self.catalog.word_tables

@@ -4,18 +4,22 @@
 `weapon_suffix` and inserts the longsword item. A placeholder is either a word table id or item
 filters (`id=`, `category=`, `tag=`, space-separated, all must match). Every part adds its value
 and notes to the item; word multipliers apply last.
+
+Dice in a name are rolled too: `Barley (1d4 lb)` becomes `Barley (3 lb)`, and `value_gp` counts per
+unit, so the value is multiplied by the roll (at least 1).
 """
 
 import random
 import re
 from dataclasses import dataclass, field
 
-from app.dice import weighted_choice
+from app.dice import parse_dice, roll_dice, weighted_choice
 from app.models import Catalog, Item
 
 PLACEHOLDER = re.compile(r"\[([^\[\]]*)\]")
 FILTER_KEYS = ("id", "category", "tag")
 TABLE_ID = re.compile(r"[a-z0-9_]+")
+NAME_DICE = re.compile(r"\b\d+d\d+(?:\s*[+-]\s*\d+)?\b")
 
 
 @dataclass(frozen=True)
@@ -26,6 +30,17 @@ class Reference:
 
 def has_placeholders(text: str) -> bool:
     return bool(PLACEHOLDER.search(text))
+
+
+def is_template(text: str) -> bool:
+    """A name that changes per roll: placeholders or dice."""
+    return has_placeholders(text) or bool(NAME_DICE.search(text))
+
+
+def check_dice(text: str) -> None:
+    """Raise ValueError for dice in a name that cannot be rolled (too many dice or sides)."""
+    for expression in NAME_DICE.findall(text):
+        parse_dice(expression)
 
 
 def references(text: str) -> list[Reference]:
@@ -48,13 +63,13 @@ def parse_reference(text: str) -> Reference:
 
 
 def matching_items(catalog: Catalog, reference: Reference) -> list[Item]:
-    """Items an item-filter placeholder can insert. Only plain names, so items never nest."""
+    """Items an item-filter placeholder can insert. Only plain names, so items never nest and dice are never rolled twice."""
     def matches(item: Item) -> bool:
         return all(
             item.id == value if key == "id" else item.category == value if key == "category" else value in item.tags
             for key, value in reference.filters
         )
-    return sorted((i for i in catalog.items.values() if not has_placeholders(i.name) and matches(i)), key=lambda i: i.id)
+    return sorted((i for i in catalog.items.values() if not is_template(i.name) and matches(i)), key=lambda i: i.id)
 
 
 @dataclass
@@ -72,13 +87,21 @@ class _Parts:
 
 
 def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
-    """The item's name, value and notes with all placeholders rolled. Plain items are returned as they are."""
-    if not has_placeholders(item.name):
+    """The item's name, value and notes with all placeholders and dice rolled. Plain items are returned as they are."""
+    if not is_template(item.name):
         return FilledName(item.name, item.value_gp, item.notes)
     parts = _Parts(notes=[item.notes] if item.notes else [])
-    name = _tidy(_fill_text(item.name, catalog, rng, parts))
+    name = _fill_text(item.name, catalog, rng, parts)
+
+    def roll(match: re.Match) -> str:
+        amount = max(1, roll_dice(match.group(0), rng))
+        parts.multiplier *= amount
+        return str(amount)
+
+    name = _tidy(NAME_DICE.sub(roll, name))
     value = (item.value_gp + parts.added_gp) * parts.multiplier
-    return FilledName(name, value, " ".join(_sentence(n) for n in parts.notes))
+    notes = parts.notes[0] if len(parts.notes) == 1 else " ".join(_sentence(n) for n in parts.notes)
+    return FilledName(name, value, notes)
 
 
 def _fill_text(text: str, catalog: Catalog, rng: random.Random, parts: _Parts) -> str:

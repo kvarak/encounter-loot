@@ -213,8 +213,20 @@ UNITS = {
     "price / ounce": ("1 oz", "the ounce"), "price / lb": ("1 lb", "the pound"), "1 lb.": ("1 lb", "the pound"),
     "20 lbs.": ("20 lb", "the 20-pound sack"), "1 sq. yard": ("1 sq. yard", "the square yard"),
 }
+# Food and spices are found in random amounts; the price stays per unit (see app/name_templates.py).
+FOOD_AMOUNTS = {"1 lb": "1d4 lb", "1 oz": "1d8 oz", "per day": "for 1d6 days"}
 CATEGORY_NOTES = {"gear": "Adventuring gear", "tool": "Tool or kit", "clothing": "Clothing", "food": "Food",
                   "spice": "Spice", "trade_goods": "Trade good"}
+
+
+def gear_name(name: str, description: str, item_category: str) -> str:
+    """Natural name plus the unit the price covers; food and spices get a dice amount, e.g. 'Barley (1d4 lb)'."""
+    unit = UNITS[description][0] if description in UNITS else ""
+    name = natural_name(name)
+    if item_category in ("food", "spice"):
+        name = name.replace("(per day)", f"({FOOD_AMOUNTS['per day']})")
+        unit = FOOD_AMOUNTS.get(unit, unit)
+    return f"{name} ({unit})" if unit else name
 
 
 def gear_notes(item_category: str, sheet_category: str, description: str, price: float, price_note: str, weight: float) -> str:
@@ -329,7 +341,7 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
             notes = gear_notes(item_category, category, description, price, price_note, weight)
             add(file, item_row(
                 id=GEAR_IDS.get(name, slug(name)),
-                name=natural_name(name) + (f" ({UNITS[description][0]})" if description in UNITS else ""),
+                name=gear_name(name, description, item_category),
                 category=item_category, usage_die=GEAR_USAGE_DICE.get(name, ""), subtype=slug(category),
                 value_gp=price, weight_lb=parse_weight(r.get("Weight")), tags=";".join(tags), notes=notes))
         else:

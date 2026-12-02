@@ -1,4 +1,5 @@
 import random
+import re
 
 import pytest
 
@@ -84,7 +85,7 @@ def test_rolled_loot_uses_the_filled_name(data_dir):
     ("name", "fragment"),
     [
         ("[missing] [id=dagger]", "unknown word table 'missing'"),
-        ("[category=spaceship]", "no items without placeholders match [category=spaceship]"),
+        ("[category=spaceship]", "no plain items (without placeholders or dice) match [category=spaceship]"),
         ("[colour=red]", "'colour=red' must be one of id=..., category=..., tag=..."),
         ("[Bad Table]", "must be a word table id or item filters"),
     ],
@@ -124,3 +125,38 @@ def test_combined_filters_only_insert_items_matching_all(data_dir):
     names = {fill(catalog.items["finesse_blade"], catalog, rng).name.lower() for _ in range(50)}
 
     assert names <= finesse and len(names) > 1
+
+
+def food(item_id, name, value_gp=2):
+    return f"{item_id},{name},,food,food,standard,{value_gp},1,false,false,any,food,Sold by the pound"
+
+
+def test_dice_in_a_name_are_rolled_and_the_value_is_per_unit(data_dir):
+    catalog = setup(data_dir, {}, [food("barley", "Barley (1d4 lb)")])
+    rng = random.Random(1)
+
+    for _ in range(20):
+        filled = fill(catalog.items["barley"], catalog, rng)
+        amount = int(re.fullmatch(r"Barley \((\d) lb\)", filled.name).group(1))
+        assert 1 <= amount <= 4 and filled.value_gp == 2 * amount
+        assert filled.notes == "Sold by the pound"
+
+
+def test_dice_names_are_rolled_in_loot_and_are_never_inserted_by_filters(data_dir):
+    catalog = setup(data_dir, {}, [food("barley", "Barley (1d4 - 1 lb)"), item("sack", "[category=food]")])
+    write_table(data_dir, "grain", 1, ['weight = 1\ntype = "item"\nitem_id = "barley"\nquantity = 2'])
+    use_table_for_bandits(data_dir, "grain")
+
+    result = LootEngine(load_catalog(data_dir), random.Random(1)).roll_encounter("bandit_roadblock")
+    entry = next(e for e in result.entries_for("bandits#1") if e.item_id == "barley")
+
+    amount = int(re.fullmatch(r"2 x Barley \((\d) lb\)", entry.text).group(1))
+    assert 1 <= amount <= 3 and entry.value_gp == 2 * amount * 2  # a roll of 0 counts as 1
+    assert_issue(catalog, "no plain items (without placeholders or dice) match [category=food]", source="items/sack")
+
+
+def test_dice_that_cannot_be_rolled_drop_the_item(data_dir):
+    catalog = setup(data_dir, {}, [food("silo", "Grain (1d5000 lb)")])
+
+    assert "silo" not in catalog.items
+    assert_issue(catalog, "1000", source="items/silo")

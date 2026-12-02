@@ -1,6 +1,6 @@
 import pytest
 
-from tools.import_equipment import clean, convert, convert_poisons, convert_rule_items, natural_name, parse_price
+from tools.import_equipment import clean, convert, gear_name, convert_poisons, convert_rule_items, natural_name, parse_price
 
 
 @pytest.mark.parametrize(
@@ -171,3 +171,16 @@ def test_long_notes_end_at_a_sentence():
 )
 def test_clean_drops_the_oxford_comma(text, expected):
     assert clean(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("name", "description", "category", "expected"),
+    [
+        ("Barley", "price / lb", "food", "Barley (1d4 lb)"),
+        ("Saffron", "price / ounce", "spice", "Saffron (1d8 oz)"),
+        ("Animal feed (per day)", "", "food", "Animal feed (for 1d6 days)"),
+        ("Glass", "1 lb.", "trade_goods", "Glass (1 lb)"),
+    ],
+)
+def test_food_and_spices_get_a_dice_amount(name, description, category, expected):
+    assert gear_name(name, description, category) == expected
