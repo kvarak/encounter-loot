@@ -1,0 +1,16 @@
+text,weight,value_gp,value_multiplier,notes
+statuette,3,,,"A small figure of a dancer, a beast or a god."
+chalice,3,,,A drinking cup made for feasts or temple rites.
+ewer,2,,,A tall water jug with a curved handle and spout.
+bracelet,3,,,A bracelet sized for a slim wrist.
+ring,3,,,A ring heavy enough to be noticed across a table.
+brooch,3,,,A cloak pin shaped like a flower or a running beast.
+comb,2,,,A hair comb with long fine teeth.
+hand mirror,2,,,A small mirror of polished metal with a decorated back.
+mask,2,,,A ceremonial mask with empty eyes and a calm face.
+idol,2,,,A small idol of a half-forgotten deity.
+candlestick,2,,,A candlestick from a shrine or a rich table.
+censer,1,,,A swinging censer that still smells faintly of incense.
+jewelry box,2,,,A small lidded box lined with faded cloth.
+holy symbol,2,,,A holy symbol made to hang from a chain.
+crown,1,,1.5,"A circlet shaped like a crown, made for a minor lord or a ceremony."

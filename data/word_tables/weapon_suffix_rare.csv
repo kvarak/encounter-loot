@@ -1,0 +1,6 @@
+text,weight,value_gp,value_multiplier,notes
+of flame,3,,,"Bonus action command word: flames erupt from it, dealing an extra 2d6 fire damage on a hit and shedding bright light for 40 feet."
+of wounding,2,,,"Hit points lost to this weapon can only be regained by a short or long rest. Once per turn on a hit, the target takes 1d4 necrotic damage at the start of each of its turns until healed."
+of venom,2,,,"Once per day, coat it in thick black poison for 1 minute: on a hit, DC 15 Constitution save or 2d10 poison damage and poisoned for 1 minute."
++2,3,,,+2 bonus to attack and damage rolls made with this magic weapon.
+of [creature_kind] slaying,1,,,"Deals an extra 3d6 damage to creatures of the named kind."

@@ -23,17 +23,10 @@ count = "2d4"
 value_each_gp = 50
 
 [[entries]]
-id = "ivory"
-weight = 6
+id = "art_fine"
+weight = 11
 type = "item"
-item_id = "ivory_statuette"
-quantity = 1
-
-[[entries]]
-id = "robe"
-weight = 5
-type = "item"
-item_id = "silk_robe"
+item_id = "art_object_fine"
 quantity = 1
 
 [[entries]]

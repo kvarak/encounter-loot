@@ -1,0 +1,8 @@
+text,weight,value_gp,value_multiplier,notes
+copper,3,,0.8,
+brass,3,,0.9,
+bronze,3,,,
+pewter,2,,0.8,
+carved bone,2,,,
+painted wood,1,,0.6,
+silvered,2,,1.4,

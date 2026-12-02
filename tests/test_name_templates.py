@@ -1,0 +1,126 @@
+import random
+
+import pytest
+
+from app.loaders import load_catalog
+from app.loot_engine import LootEngine
+from app.name_templates import fill
+from tests.test_loaders import assert_issue, messages
+from tests.test_loot_engine import use_table_for_bandits, write_table
+
+ITEM_HEADER = "id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes\n"
+
+
+def setup(data_dir, tables, items):
+    """Write word tables ({id: "text,weight,value_gp,value_multiplier,notes" rows}) and templated items."""
+    (data_dir / "word_tables").mkdir(exist_ok=True)
+    for table_id, rows in tables.items():
+        (data_dir / "word_tables" / f"{table_id}.csv").write_text("text,weight,value_gp,value_multiplier,notes\n" + rows)
+    (data_dir / "items/templated.csv").write_text(ITEM_HEADER + "".join(row + "\n" for row in items))
+    return load_catalog(data_dir)
+
+
+def item(item_id, name, plural=""):
+    return f"{item_id},{name},{plural},magic_item,weapon,uncommon,100,3,false,true,any,usable,Magic weapon"
+
+
+WORDS = {
+    "prefix": "silver,1,50,1,Counts as silver\n",
+    "suffix": "of [element],1,0,2,\n",
+    "element": "embers,1,10,1,Deals 1d4 extra fire damage\n",
+}
+
+
+def test_templated_item_loads_without_issues(data_dir):
+    catalog = setup(data_dir, WORDS, [item("fancy_blade", "[prefix] [id=dagger] [suffix]")])
+
+    assert catalog.issues == []
+    assert set(catalog.word_tables) == {"prefix", "suffix", "element"}
+    assert "fancy_blade" in catalog.items
+
+
+def test_fill_rolls_words_and_items_into_name_value_and_notes(data_dir):
+    catalog = setup(data_dir, WORDS, [item("fancy_blade", "[prefix] [id=dagger] [suffix]")])
+
+    filled = fill(catalog.items["fancy_blade"], catalog, random.Random(1))
+
+    assert filled.name == "Silver dagger of embers"
+    # (item 100 + silver 50 + dagger 2 + embers 10) x 2 from the suffix
+    assert filled.value_gp == 324
+    assert filled.notes == "Magic weapon. Counts as silver. 1d4 piercing. Deals 1d4 extra fire damage."
+
+
+def test_empty_words_leave_no_gaps_and_the_name_is_capitalized(data_dir):
+    catalog = setup(data_dir, {"prefix": ",1,,,\n", "suffix": ",1,,,\n"}, [item("plain", '"[prefix] [id=dagger] [suffix], notched"')])
+
+    assert fill(catalog.items["plain"], catalog, random.Random(1)).name == "Dagger, notched"
+
+
+def test_plain_items_are_unchanged(data_dir):
+    catalog = load_catalog(data_dir)
+    dagger = catalog.items["dagger"]
+
+    filled = fill(dagger, catalog, random.Random(1))
+
+    assert (filled.name, filled.value_gp, filled.notes) == (dagger.name, dagger.value_gp, dagger.notes)
+
+
+def test_rolled_loot_uses_the_filled_name(data_dir):
+    setup(data_dir, WORDS, [item("fancy_blade", "[prefix] [id=dagger] [suffix]", plural="ignored")])
+    write_table(data_dir, "blades", 1, ['weight = 1\ntype = "item"\nitem_id = "fancy_blade"\nquantity = 2'])
+    use_table_for_bandits(data_dir, "blades")
+    catalog = load_catalog(data_dir)
+
+    result = LootEngine(catalog, random.Random(1)).roll_encounter("bandit_roadblock")
+    entry = next(e for e in result.entries_for("bandits#1") if e.item_id == "fancy_blade")
+
+    assert entry.text == "2 x Silver dagger of embers"
+    assert entry.value_gp == 648
+    assert entry.notes.startswith("Magic weapon. Counts as silver.")
+    assert_issue(catalog, "plural is ignored", level="warning", source="items/fancy_blade")
+
+
+@pytest.mark.parametrize(
+    ("name", "fragment"),
+    [
+        ("[missing] [id=dagger]", "unknown word table 'missing'"),
+        ("[category=spaceship]", "no items without placeholders match [category=spaceship]"),
+        ("[colour=red]", "'colour=red' must be one of id=..., category=..., tag=..."),
+        ("[Bad Table]", "must be a word table id or item filters"),
+    ],
+)
+def test_unfillable_item_is_dropped(data_dir, name, fragment):
+    catalog = setup(data_dir, WORDS, [item("broken", name)])
+
+    assert "broken" not in catalog.items
+    assert_issue(catalog, fragment, source="items/broken")
+
+
+def test_word_tables_in_a_loop_are_dropped_with_everything_using_them(data_dir):
+    tables = {**WORDS, "ping": "[pong],1,,,\n", "pong": "[ping],1,,,\n"}
+    catalog = setup(data_dir, tables, [item("echo", "[ping] [id=dagger]"), item("fine", "[prefix] [id=dagger]")])
+
+    assert "ping" not in catalog.word_tables and "pong" not in catalog.word_tables
+    assert_issue(catalog, "refers back to itself", source="word_tables/ping.csv")
+    assert "echo" not in catalog.items and "fine" in catalog.items
+
+
+def test_bad_words_are_dropped_and_an_empty_table_is_an_error(data_dir):
+    tables = {**WORDS, "prefix": "silver,0,,,\n[missing],1,,,\n"}
+    catalog = setup(data_dir, tables, [item("blade", "[prefix] [id=dagger]")])
+
+    assert_issue(catalog, "'weight' must be a positive integer", source="word_tables/prefix.csv:2")
+    assert_issue(catalog, "unknown word table 'missing'", source="word_tables/prefix.csv:3")
+    assert_issue(catalog, "word table has no usable words", source="word_tables/prefix.csv")
+    assert "blade" not in catalog.items
+    assert len(messages(catalog, "error")) == 4
+
+
+def test_combined_filters_only_insert_items_matching_all(data_dir):
+    catalog = setup(data_dir, WORDS, [item("finesse_blade", "[category=weapon tag=finesse]")])
+    finesse = {i.name.lower() for i in catalog.items.values() if i.category == "weapon" and "finesse" in i.tags}
+    rng = random.Random(1)
+
+    names = {fill(catalog.items["finesse_blade"], catalog, rng).name.lower() for _ in range(50)}
+
+    assert names <= finesse and len(names) > 1

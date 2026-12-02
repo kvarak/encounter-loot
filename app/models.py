@@ -54,6 +54,23 @@ class Item:
 
 
 @dataclass
+class Word:
+    """One weighted choice in a word table; `text` may be empty and may hold [placeholders] itself."""
+
+    text: str
+    weight: int
+    value_gp: float = 0.0  # added to the item's value
+    value_multiplier: float = 1.0  # applied after all additions
+    notes: str = ""
+
+
+@dataclass
+class WordTable:
+    id: str
+    words: list[Word]
+
+
+@dataclass
 class AmmunitionTemplate:
     item_id: str
     quantity: Quantity
@@ -200,6 +217,7 @@ class LootResult:
 class Catalog:
     creatures: dict[str, Creature] = field(default_factory=dict)
     items: dict[str, Item] = field(default_factory=dict)
+    word_tables: dict[str, WordTable] = field(default_factory=dict)
     equipment_templates: dict[str, EquipmentTemplate] = field(default_factory=dict)
     loot_tables: dict[str, LootTable] = field(default_factory=dict)
     encounters: dict[str, Encounter] = field(default_factory=dict)

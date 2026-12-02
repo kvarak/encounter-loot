@@ -25,6 +25,7 @@ from app.models import (
     SceneCache,
     Usability,
 )
+from app.name_templates import fill, has_placeholders
 from app.validation import can_use, compatibility_warnings
 
 GP_PER_COIN = {"pp": 10.0, "gp": 1.0, "ep": 0.5, "sp": 0.1, "cp": 0.01}  # also the display order
@@ -41,12 +42,12 @@ class UnknownIdError(LookupError):
     """An encounter, owner, group or entry id that does not exist."""
 
 
-def item_text(item: Item, quantity: int) -> str:
+def item_text(name: str, plural: str, quantity: int) -> str:
     if quantity == 1:
-        return item.name
-    if item.plural:
-        return f"{quantity} {item.plural}"
-    return f"{quantity} x {item.name}"
+        return name
+    if plural:
+        return f"{quantity} {plural}"
+    return f"{quantity} x {name}"
 
 
 def lower_first(text: str) -> str:
@@ -248,18 +249,20 @@ class LootEngine:
         usage_die: list[str] | None = None,
     ) -> GeneratedEntry:
         tags = list(entry_tags) if entry_tags else list(item.tags)
+        filled = fill(item, self.catalog, self.rng)
+        plural = "" if has_placeholders(item.name) else item.plural
         die = None
         if flask:
             # A flask holds an uncertain number of doses, tracked with a usage die (Varlyn Flasks).
             die = self._usage_die(usage_die, "d12")
-            text, value, quantity = f"Flask of {lower_first(item.name)} (usage die {die})", item.value_gp * FLASK_COST[die], 1
+            text, value, quantity = f"Flask of {lower_first(filled.name)} (usage die {die})", filled.value_gp * FLASK_COST[die], 1
         elif item.usage_die:
             # Stacks and kits: the price buys a full usage die; a smaller die is worth fewer uses.
             die = self._usage_die(usage_die, item.usage_die)
-            value = item.value_gp * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
-            text, quantity = f"{item.name} (usage die {die})", 1
+            value = filled.value_gp * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
+            text, quantity = f"{filled.name} (usage die {die})", 1
         else:
-            text, value = item_text(item, quantity), item.value_gp * quantity
+            text, value = item_text(filled.name, plural, quantity), filled.value_gp * quantity
         return self._new_entry(
             result,
             owner,
@@ -272,7 +275,7 @@ class LootEngine:
             quantity=quantity,
             slot=slot,
             usage_die=die,
-            notes=item.notes,
+            notes=filled.notes,
         )
 
     def _usage_die(self, requested: list[str] | None, max_die: str) -> str:

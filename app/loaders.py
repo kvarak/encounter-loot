@@ -26,7 +26,10 @@ from app.models import (
     LootTableEntry,
     Quantity,
     SceneCache,
+    Word,
+    WordTable,
 )
+from app.name_templates import TABLE_ID, has_placeholders, matching_items, references
 from app.validation import ValidationIssue, average_damage, compatibility_warnings, is_ranged
 
 ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
@@ -38,6 +41,8 @@ ITEM_COLUMNS = (
     "requires_attunement", "equippable", "usable_by", "tags",
 )
 ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask")
+WORD_COLUMNS = ("text", "weight")
+WORD_OPTIONAL = ("value_gp", "value_multiplier", "notes")
 
 ENTRY_TYPES = ("coins", "item", "magic_item", "random_item", "gems", "none")
 EQUIPMENT_TEMPLATES_FILE = "equipment_templates.toml"
@@ -182,6 +187,8 @@ class _Loader:
 
         self.load_csv_folder("creatures", CREATURE_COLUMNS, CREATURE_OPTIONAL, self.parse_creature, self.catalog.creatures)
         self.load_csv_folder("items", ITEM_COLUMNS, ITEM_OPTIONAL, self.parse_item, self.catalog.items)
+        self.load_word_tables()
+        self.check_placeholders()
         self.check_usable_by()
         self.load_equipment_templates()
         for path in sorted((self.data_dir / "loot_tables").glob("*.toml")):
@@ -202,43 +209,49 @@ class _Loader:
 
     # --- CSV catalogs ---
 
+    def read_csv(self, path: Path, required: tuple[str, ...], optional: tuple[str, ...]) -> list[tuple[str, dict]]:
+        """Rows of one CSV file as (source, row) with stripped values; bad files and rows are reported."""
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            header = [c.strip() for c in reader.fieldnames or []]
+            reader.fieldnames = header
+            missing = [c for c in required if c not in header]
+            if missing:
+                self.error(self.rel(path), f"invalid CSV header, missing columns: {', '.join(missing)}")
+                return []
+            unknown = [c for c in header if c not in required and c not in optional]
+            if unknown:
+                self.warning(self.rel(path), f"unknown column(s) ignored: {', '.join(unknown)}")
+            try:
+                rows = list(reader)
+            except csv.Error as exc:
+                self.error(self.rel(path), f"malformed CSV: {exc}")
+                return []
+        result = []
+        for line, row in enumerate(rows, start=2):
+            source = f"{self.rel(path)}:{line}"
+            if None in row or None in row.values():
+                self.error(source, "wrong number of columns")
+                continue
+            result.append((source, {key: value.strip() for key, value in row.items()}))
+        return result
+
     def load_csv_folder(
         self, folder: str, required: tuple[str, ...], optional: tuple[str, ...], parse_row, target: dict
     ) -> None:
         sources: dict[str, str] = {}
         for path in sorted((self.data_dir / folder).glob("*.csv")):
-            with path.open(newline="", encoding="utf-8-sig") as f:
-                reader = csv.DictReader(f)
-                header = [c.strip() for c in reader.fieldnames or []]
-                reader.fieldnames = header
-                missing = [c for c in required if c not in header]
-                if missing:
-                    self.error(self.rel(path), f"invalid CSV header, missing columns: {', '.join(missing)}")
-                    continue
-                unknown = [c for c in header if c not in required and c not in optional]
-                if unknown:
-                    self.warning(self.rel(path), f"unknown column(s) ignored: {', '.join(unknown)}")
+            for source, row in self.read_csv(path, required, optional):
                 try:
-                    rows = list(reader)
-                except csv.Error as exc:
-                    self.error(self.rel(path), f"malformed CSV: {exc}")
+                    record = parse_row(row)
+                except ValueError as exc:
+                    self.error(source, str(exc))
                     continue
-                for line, row in enumerate(rows, start=2):
-                    source = f"{self.rel(path)}:{line}"
-                    if None in row or None in row.values():
-                        self.error(source, "wrong number of columns")
-                        continue
-                    row = {key: value.strip() for key, value in row.items()}
-                    try:
-                        record = parse_row(row)
-                    except ValueError as exc:
-                        self.error(source, str(exc))
-                        continue
-                    if record.id in target:
-                        self.error(source, f"duplicate id '{record.id}' (first defined in {sources[record.id]})")
-                        continue
-                    target[record.id] = record
-                    sources[record.id] = source
+                if record.id in target:
+                    self.error(source, f"duplicate id '{record.id}' (first defined in {sources[record.id]})")
+                    continue
+                target[record.id] = record
+                sources[record.id] = source
 
     @staticmethod
     def parse_creature(row: dict[str, str]) -> Creature:
@@ -287,6 +300,98 @@ class _Loader:
             unknown = [tag for tag in item.usable_by if tag not in known]
             if unknown:
                 self.warning(f"items/{item.id}", f"usable_by has tags no creature uses: {', '.join(unknown)}")
+
+    # --- word tables and [placeholders] ---
+
+    def load_word_tables(self) -> None:
+        self.word_sources: dict[int, str] = {}
+        for path in sorted((self.data_dir / "word_tables").glob("*.csv")):
+            table_id = path.stem
+            if not TABLE_ID.fullmatch(table_id):
+                self.error(self.rel(path), "word table file names may only use a-z, 0-9 and _")
+                continue
+            table = WordTable(id=table_id, words=[])
+            for source, row in self.read_csv(path, WORD_COLUMNS, WORD_OPTIONAL):
+                try:
+                    word = self.parse_word(row)
+                except ValueError as exc:
+                    self.error(source, str(exc))
+                    continue
+                table.words.append(word)
+                self.word_sources[id(word)] = source
+            self.catalog.word_tables[table_id] = table
+
+    @staticmethod
+    def parse_word(row: dict[str, str]) -> Word:
+        weight = _int(row["weight"], "weight")
+        if weight < 1:
+            raise ValueError(f"'weight' must be a positive integer, got {weight}")
+        references(row["text"])
+        return Word(
+            text=row["text"],
+            weight=weight,
+            value_gp=_float(row.get("value_gp", ""), "value_gp", default=0.0),
+            value_multiplier=_float(row.get("value_multiplier", ""), "value_multiplier", default=1.0),
+            notes=row.get("notes", ""),
+        )
+
+    def placeholder_problem(self, text: str) -> str | None:
+        try:
+            parsed = references(text)
+        except ValueError as exc:
+            return str(exc)
+        for reference in parsed:
+            if reference.table and reference.table not in self.catalog.word_tables:
+                return f"unknown word table '{reference.table}'"
+            if reference.filters and not matching_items(self.catalog, reference):
+                filters = " ".join(f"{k}={v}" for k, v in reference.filters)
+                return f"no items without placeholders match [{filters}]"
+        return None
+
+    def check_placeholders(self) -> None:
+        """Drop words and items whose placeholders cannot be filled; loops between word tables are errors."""
+        tables = self.catalog.word_tables
+        for table_id in sorted(self.word_table_loops()):
+            self.error(f"word_tables/{table_id}.csv", "word table refers back to itself through its placeholders")
+            del tables[table_id]
+        changed = True
+        while changed:  # removing a table can break words in other tables
+            changed = False
+            for table in list(tables.values()):
+                for word in list(table.words):
+                    if problem := self.placeholder_problem(word.text):
+                        self.error(self.word_sources[id(word)], problem)
+                        table.words.remove(word)
+                if not table.words:
+                    self.error(f"word_tables/{table.id}.csv", "word table has no usable words")
+                    del tables[table.id]
+                    changed = True
+        for item in list(self.catalog.items.values()):
+            if not has_placeholders(item.name):
+                continue
+            if problem := self.placeholder_problem(item.name):
+                self.error(f"items/{item.id}", problem)
+                del self.catalog.items[item.id]
+            elif item.plural:
+                self.warning(f"items/{item.id}", "plural is ignored for names with placeholders")
+
+    def word_table_loops(self) -> set[str]:
+        tables = self.catalog.word_tables
+        links = {
+            table.id: {r.table for w in table.words for r in references(w.text) if r.table in tables}
+            for table in tables.values()
+        }
+        looped = set()
+        for start in links:
+            seen, todo = set(), list(links[start])
+            while todo:
+                current = todo.pop()
+                if current not in seen:
+                    seen.add(current)
+                    todo.extend(links[current])
+            if start in seen:
+                looped.add(start)
+        return looped
 
     def require_item(self, item_id: str) -> None:
         if item_id not in self.catalog.items:

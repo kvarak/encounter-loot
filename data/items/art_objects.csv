@@ -1,11 +1,4 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-silver_ewer,Silver ewer,silver ewers,treasure,art,standard,25,2,false,false,any,valuable,A tall silver water jug with an engraved handle. Art object worth 25 gp.
-bone_statuette,Carved bone statuette,carved bone statuettes,treasure,art,standard,25,1,false,false,any,valuable,"A small figure carved from bone, polished smooth by many hands. Art object worth 25 gp."
-gold_bracelet,Small gold bracelet,small gold bracelets,treasure,art,standard,25,0,false,false,any,valuable,A thin gold bracelet with a simple twisted pattern. Art object worth 25 gp.
-copper_chalice,Copper chalice with silver filigree,copper chalices with silver filigree,treasure,art,standard,25,1,false,false,any,valuable,A copper drinking cup with fine silver filigree around the rim. Art object worth 25 gp.
-bloodstone_ring,Gold ring set with bloodstones,gold rings set with bloodstones,treasure,art,standard,250,0,false,false,any,valuable,A heavy gold ring set with dark green bloodstones flecked with red. Art object worth 250 gp.
-ivory_statuette,Carved ivory statuette,carved ivory statuettes,treasure,art,standard,250,1,false,false,any,valuable,"A finely carved ivory figure of a dancer, a beast or a god. Art object worth 250 gp."
-silk_robe,Silk robe with gold embroidery,silk robes with gold embroidery,treasure,art,standard,250,4,false,false,any,valuable,"A silk robe heavy with gold embroidery, fit for a noble or a high priest. Art object worth 250 gp."
-bronze_crown,Bronze crown,bronze crowns,treasure,art,standard,250,3,false,false,any,valuable,"A bronze circlet shaped like a crown, made for a minor lord or a ceremony. Art object worth 250 gp."
-moonstone_chalice,Silver chalice set with moonstones,silver chalices set with moonstones,treasure,art,standard,750,1,false,false,any,valuable,A silver chalice set with milky moonstones that shimmer in candlelight. Art object worth 750 gp.
-gold_idol,Small gold idol,small gold idols,treasure,art,standard,750,2,false,false,any,valuable,"A small idol of solid gold, depicting a forgotten deity. Art object worth 750 gp."
+art_object_minor,[art_material_common] [art_form] [art_decoration_minor],,treasure,art,standard,25,1,false,false,any,valuable,Art object.
+art_object_fine,[art_material_precious] [art_form] [art_decoration_fine],,treasure,art,standard,250,1,false,false,any,valuable,Art object.
+art_object_grand,[art_material_rare] [art_form] [art_decoration_grand],,treasure,art,standard,750,1,false,false,any,valuable,Art object.

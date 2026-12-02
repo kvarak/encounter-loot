@@ -1,0 +1,12 @@
+text,weight,value_gp,value_multiplier,notes
+,20,,,
+well-worn,4,,0.8,Old but cared for; the grip is shaped by a previous owner's hand.
+notched,3,,0.7,The edge or head is notched from hard use.
+bloodied,3,,,Stained dark with old blood that will not wash out.
+bronze,3,,0.8,"Made of bronze rather than steel, in an old style."
+silvered,2,100,,Silvered: counts as silver for overcoming resistances.
+cold iron,1,100,,Cold iron: counts as cold iron for overcoming resistances.
+quick,2,,1.2,"Light and well balanced, it feels fast in the hand."
+weighted,2,,,Heavier than usual and slower to recover after a swing.
+engraved,3,10,,Engraved with a name or motto in an old script.
+ornate,2,50,,"Decorated with inlay and fine metalwork, made for show as much as for use."

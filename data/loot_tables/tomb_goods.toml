@@ -16,24 +16,17 @@ type = "coins"
 amount = "3d10 ep"
 
 [[entries]]
-id = "bracelet"
+id = "art_minor"
 weight = 8
 type = "item"
-item_id = "gold_bracelet"
+item_id = "art_object_minor"
 quantity = 1
 
 [[entries]]
-id = "ring"
-weight = 4
+id = "art_fine"
+weight = 8
 type = "item"
-item_id = "bloodstone_ring"
-quantity = 1
-
-[[entries]]
-id = "crown"
-weight = 4
-type = "item"
-item_id = "bronze_crown"
+item_id = "art_object_fine"
 quantity = 1
 
 [[entries]]

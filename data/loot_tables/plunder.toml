@@ -51,10 +51,10 @@ category = "armor"
 max_value_gp = 100
 
 [[entries]]
-id = "ewer"
+id = "art_minor"
 weight = 5
 type = "item"
-item_id = "silver_ewer"
+item_id = "art_object_minor"
 quantity = 1
 
 [[entries]]

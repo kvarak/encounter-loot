@@ -23,17 +23,10 @@ count = "1d4"
 value_each_gp = 25
 
 [[entries]]
-id = "ewer"
-weight = 8
+id = "art_minor"
+weight = 13
 type = "item"
-item_id = "silver_ewer"
-quantity = 1
-
-[[entries]]
-id = "statuette"
-weight = 5
-type = "item"
-item_id = "bone_statuette"
+item_id = "art_object_minor"
 quantity = 1
 
 [[entries]]

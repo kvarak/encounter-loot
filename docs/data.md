@@ -8,6 +8,7 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 |---|---|---|
 | `creatures/*.csv` | CSV | row |
 | `items/*.csv` | CSV | row |
+| `word_tables/*.csv` | CSV | file (the table id is the file name), one word per row |
 | `equipment_templates.toml` | TOML | `[equipment_templates.<id>]` table |
 | `loot_tables/*.toml` | TOML | file (`[table]` plus `[[entries]]`) |
 | `encounters/*.toml` | TOML | file (`[encounter]` plus `[[creature_groups]]` and `[[scene_caches]]`) |
@@ -74,6 +75,31 @@ Tags with a meaning:
 | `ranged` | on a weapon: ranged kind; without it a weapon counts as melee |
 
 `magic_item` entries only pick items with category `magic_item`.
+
+## Word tables and name templates
+
+An item `name` can contain placeholders in square brackets. They are filled in every time the item is generated.
+
+| Placeholder | Inserts |
+|---|---|
+| `[table_id]` | one weighted word from `word_tables/table_id.csv` |
+| `[key=value ...]` | the name of a random item matching all filters; keys are `id`, `category` and `tag`, separated by spaces |
+
+Word table columns:
+
+| Column | Required | Type | Meaning |
+|---|---|---|---|
+| `text` | yes | text | the word or phrase; may be empty and may contain placeholders |
+| `weight` | yes | positive integer | relative chance |
+| `value_gp` | no | number | added to the item's value |
+| `value_multiplier` | no | number | multiplies the item's value, default 1 |
+| `notes` | no | text | added to the item's notes |
+
+- Value: (item `value_gp` + every word's `value_gp` + every inserted item's `value_gp`) x every word's `value_multiplier`.
+- Notes: the item's `notes`, then the notes of each word and inserted item in the order they appear.
+- Inserted item names start lowercase; the finished name starts uppercase. Empty words leave no extra spaces.
+- Item filters only insert items without placeholders. `plural` is ignored for names with placeholders.
+- Other columns (category, rarity, tags, `usable_by` and so on) come from the item row, not from the inserted item.
 
 ## Equipment templates
 
@@ -160,5 +186,5 @@ Problems never crash the app; they are listed at the top of the page.
 
 | Level | Cause | Effect |
 |---|---|---|
-| Error | missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair | the record and anything depending on it is left out; rolling is disabled |
-| Warning | unknown field, unused `usable_by` tag, template item a creature cannot use or that needs attunement, backup weapon not weaker, empty rarity, empty encounter | loaded as is; rolling works |
+| Error | missing required field, malformed file, bad number, boolean or dice, duplicate or unknown id, bad weight or count, incomplete or same-kind weapon pair, unfillable placeholder (unknown word table, filter matching no items, word tables that refer back to themselves) | the record and anything depending on it is left out; rolling is disabled |
+| Warning | unknown field, unused `usable_by` tag, template item a creature cannot use or that needs attunement, backup weapon not weaker, empty rarity, empty encounter, `plural` on a name with placeholders | loaded as is; rolling works |

@@ -23,10 +23,10 @@ count = "1d4"
 value_each_gp = 10
 
 [[entries]]
-id = "chalice"
+id = "art_minor"
 weight = 10
 type = "item"
-item_id = "copper_chalice"
+item_id = "art_object_minor"
 quantity = 1
 
 [[entries]]

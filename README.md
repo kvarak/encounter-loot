@@ -37,6 +37,7 @@ encounter
 
 - **Loot tables** make weighted picks: coins, specific items, random items by category or tag, magic items by rarity, gems or nothing. All coins of one creature are merged (`9 gp, 3 sp`).
 - **Ammunition, kits and flasks** use Varlyn usage dice (`Arrows (usage die d8)`, `Flask of antitoxin (usage die d6)`).
+- **Name templates:** item names can hold `[placeholders]` that roll word tables or insert another item, so `[weapon_prefix] [id=longsword] [weapon_suffix_uncommon]` becomes `Bloodied longsword of sparks`, with value and notes added up.
 - **Plot items** never appear twice on the same creature or cache.
 - **Compatibility checks** (usable by, proficiency, attunement) only produce warnings; the GM decides.
 - **Markdown** comes in full or compact form, optionally with item notes.
@@ -50,10 +51,11 @@ encounter
 | `data/equipment_templates.toml` | what each kind of creature wears and wields, by role |
 | `data/loot_tables/` | weighted loot tables, named by wealth and context (`pocket_poor` ... `treasure_hoard`) |
 | `data/items/` | about 640 items; most are imported from the Varlyn equipment sheet and rules pages, the rest (magic items, art, plot hooks, junk) are hand-written |
+| `data/word_tables/` | weighted word lists that fill `[placeholders]` in item names (weapon prefixes and suffixes, art materials and decorations) |
 
 Problems in the data never crash the app: errors and warnings are shown at the top of the page, and rolling is disabled while there are errors.
 
-See **[docs/data.md](docs/data.md)** for the file formats and how to add encounters, creatures, items, templates and loot tables.
+See **[docs/data.md](docs/data.md)** for the file formats and how to add encounters, creatures, items, templates, loot tables and word tables.
 
 ## API
 
@@ -70,7 +72,7 @@ Every action in the UI is also a JSON API (roll, pin, reroll, delete, Markdown).
 
 ```text
 app/        Python: dice, loaders, loot engine, Markdown renderer, FastAPI + Jinja2 + HTMX web layer
-data/       encounters, creatures, templates, loot tables and items
+data/       encounters, creatures, templates, loot tables, items and word tables
 docs/       data and API reference
 tests/      unit, API and Playwright browser tests (with their own fixture data)
 tools/      import_equipment.py, the Varlyn equipment importer

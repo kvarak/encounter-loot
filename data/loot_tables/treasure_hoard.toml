@@ -23,24 +23,17 @@ count = "2d6"
 value_each_gp = 100
 
 [[entries]]
-id = "idol"
-weight = 4
+id = "art_grand"
+weight = 8
 type = "item"
-item_id = "gold_idol"
+item_id = "art_object_grand"
 quantity = 1
 
 [[entries]]
-id = "chalice"
+id = "art_fine"
 weight = 4
 type = "item"
-item_id = "moonstone_chalice"
-quantity = 1
-
-[[entries]]
-id = "crown"
-weight = 4
-type = "item"
-item_id = "bronze_crown"
+item_id = "art_object_fine"
 quantity = 1
 
 [[entries]]
