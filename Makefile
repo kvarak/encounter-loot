@@ -55,8 +55,10 @@ import-equipment: build
 import-loot: build
 	$(RUN) $(DOCKER_IMAGE) python tools/import_loot.py
 
+# Waits until the container is gone too (--rm removes it just after it stops), so serve can reuse the name.
 stop:
 	@docker stop $(CONTAINER_NAME) >/dev/null 2>&1 && echo "Stopped $(CONTAINER_NAME)" || true
+	@while docker inspect --type container $(CONTAINER_NAME) >/dev/null 2>&1; do sleep 0.2; done
 
 shell: build
 	$(RUN) -it $(DOCKER_IMAGE) bash

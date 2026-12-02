@@ -6,7 +6,7 @@ See the [README](../README.md) for an overview.
 
 | Target | Does |
 |---|---|
-| `make serve` | Run the app at http://localhost:8040 with auto-reload (`make serve PORT=9000` to change the port). It imports the sheets at run time and keeps the last good import in `.cache/` (gitignored), so later starts use it right away; delete `.cache/` to start over |
+| `make serve` | Stop a running app container, then run the app at http://localhost:8040 with auto-reload (`make serve PORT=9000` to change the port). It imports the sheets at run time and keeps the last good import in `.cache/` (gitignored), so later starts use it right away; delete `.cache/` to start over |
 | `make test` | `test-unit` and `test-browser` |
 | `make test-unit` | Unit and API tests in the `python:3.12-slim` image (about 3 s) |
 | `make test-browser` | Playwright browser tests in the `mcr.microsoft.com/playwright/python` image |
@@ -14,6 +14,7 @@ See the [README](../README.md) for an overview.
 | `make import-equipment` | Import the `dnd_` items from the Varlyn equipment sheet and the rules pages in your local `../dnd` (`VARLYN_REPO`), for checking rules edits before they are pushed; same precedence as above |
 | `make build` | Build the app image (only needed after changing `requirements.txt`) |
 | `make shell` | Shell in the app container |
+| `make stop` | Stop the running app container |
 | `make clean` | Stop the container and remove the images |
 
 Code edits reload automatically. Data is read at startup, so restart `make serve` (or touch a `.py` file) after editing `data/`. Without Docker, set `IMPORT_AT_RUNTIME=1` and `IMPORT_CACHE_DIR=.cache` to get the same import and cache.
