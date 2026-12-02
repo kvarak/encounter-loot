@@ -2,7 +2,8 @@
 
 Wealth runs from poor to rich. For magic items it shifts the rarity weights; for
 mundane items it picks a value band. Mundane picks choose a category first, so a
-band full of poisons or gear still gives varied results.
+band full of poisons or gear still gives varied results. Both can be limited to
+some item files (sources).
 """
 
 import random
@@ -33,6 +34,33 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
     "rich": (100, float("inf")),
 }
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
+LABELS = {"weapons_armor": "Weapons and armor"}
+
+
+@dataclass
+class QuickSource:
+    id: str  # item file name without .csv
+    label: str
+    kinds: list[str]  # generators it feeds: "magic" and/or "mundane"
+
+
+def is_magic(item: Item) -> bool:
+    return item.category == "magic_item"
+
+
+def is_mundane(item: Item) -> bool:
+    return item.category not in NOT_MUNDANE and "plot_item" not in item.tags
+
+
+def quick_sources(catalog: Catalog) -> list[QuickSource]:
+    """Item files that feed a generator: magic sources first, then by label."""
+    kinds: dict[str, set[str]] = {}
+    for item in catalog.items.values():
+        for kind, eligible in (("magic", is_magic), ("mundane", is_mundane)):
+            if eligible(item):
+                kinds.setdefault(item.source, set()).add(kind)
+    found = [QuickSource(s, LABELS.get(s, s.replace("_", " ").capitalize()), sorted(k)) for s, k in kinds.items()]
+    return sorted(found, key=lambda s: ("magic" not in s.kinds, s.label))
 
 
 @dataclass
@@ -54,12 +82,16 @@ def describe_wealth(kind: Kind, wealth: str) -> str:
     return f"{low:g} gp and up" if high == float("inf") else f"{low:g} to {high:g} gp"
 
 
-def generate(catalog: Catalog, rng: random.Random, kind: Kind, wealth: str, count: int) -> list[QuickItem]:
+def generate(
+    catalog: Catalog, rng: random.Random, kind: Kind, wealth: str, count: int, sources: set[str] | None = None
+) -> list[QuickItem]:
+    """`sources` limits the item files to pick from; None means all."""
     pick = _magic if kind == "magic" else _mundane
+    candidates = [i for i in catalog.items.values() if sources is None or i.source in sources]
     items: list[Item] = []
     for _ in range(count):
         for _ in range(RETRIES):
-            item = pick(catalog, rng, wealth)
+            item = pick(candidates, rng, wealth)
             if item is None or item not in items:
                 break
         if item:
@@ -67,8 +99,8 @@ def generate(catalog: Catalog, rng: random.Random, kind: Kind, wealth: str, coun
     return [_quick(item, catalog, rng) for item in items]
 
 
-def _magic(catalog: Catalog, rng: random.Random, wealth: str) -> Item | None:
-    pools = {r: _sorted(i for i in catalog.items.values() if i.category == "magic_item" and i.rarity == r)
+def _magic(candidates: list[Item], rng: random.Random, wealth: str) -> Item | None:
+    pools = {r: _sorted(i for i in candidates if is_magic(i) and i.rarity == r)
              for r in RARITY_WEIGHTS[wealth]}
     rarities = [r for r in pools if pools[r]]
     if not rarities:
@@ -77,12 +109,9 @@ def _magic(catalog: Catalog, rng: random.Random, wealth: str) -> Item | None:
     return rng.choice(pools[rarity])
 
 
-def _mundane(catalog: Catalog, rng: random.Random, wealth: str) -> Item | None:
+def _mundane(candidates: list[Item], rng: random.Random, wealth: str) -> Item | None:
     low, high = VALUE_BANDS[wealth]
-    pool = _sorted(
-        i for i in catalog.items.values()
-        if i.category not in NOT_MUNDANE and "plot_item" not in i.tags and low <= i.value_gp <= high
-    )
+    pool = _sorted(i for i in candidates if is_mundane(i) and low <= i.value_gp <= high)
     if not pool:
         return None
     category = rng.choice(sorted({i.category for i in pool}))

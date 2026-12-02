@@ -51,6 +51,7 @@ class Item:
     notes: str = ""
     usage_die: str = ""  # max usage die for stacks and kits, e.g. "d12"
     flask: bool = False  # can be bought in a flask
+    source: str = ""  # file name without .csv, e.g. "magic_weapons"; set by the loader
 
 
 @dataclass

@@ -141,7 +141,7 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8em; }
 .wealth-label { color: var(--muted); text-align: center; }
 .wealth-label strong { color: var(--text); }
-.quick-controls .clear { align-self: center; margin-left: auto; }
+.quick-controls .clear { align-self: flex-start; }
 
 .quick-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .5rem; align-items: start; }
 .quick-results:empty::before { content: "Pick a wealth level and generate some items."; color: var(--muted); font-style: italic; }
@@ -159,3 +159,18 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .tag.rarity.very_rare { background: #4a2a6a; }
 .tag.rarity.legendary { background: #6a4a1a; }
 @media (max-width: 760px) { .generator { width: 100%; } .quick-controls .clear { margin-left: 0; } }
+
+/* Quick item sources */
+.sources { flex: 1 1 20rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sources legend { float: left; width: 100%; margin-bottom: .1rem; padding: 0; color: var(--muted); }
+.sources .hint { font-size: .85em; opacity: .8; }
+.pill { position: relative; display: inline-flex; cursor: pointer; user-select: none; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill span {
+  padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 1rem;
+  color: var(--muted); text-decoration: line-through; transition: background .1s, color .1s;
+}
+.pill input:checked + span { background: #2c3440; border-color: var(--accent); color: var(--text); text-decoration: none; }
+.pill.mundane:not(.magic) input:checked + span { background: #3a3222; border-color: var(--warn); }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pill:hover span { border-color: var(--text); }

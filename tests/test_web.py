@@ -454,3 +454,12 @@ def test_quick_page(client):
 
     assert 'aria-label="Magic items wealth"' in page and 'aria-label="Mundane items wealth"' in page
     assert '<a href="/" aria-current="page">Quick items</a>' in page
+
+
+def test_quick_items_sources(client):
+    only_magic = client.post("/api/quick-items", data={"kind": "magic", "source": ["", "magic_items"]}).json()["items"]
+    none_ticked = client.post("/api/quick-items", data={"kind": "magic", "source": [""]}).json()["items"]
+
+    assert len(only_magic) == 5
+    assert none_ticked == []
+    assert 'name="source" value="magic_items" checked' in client.get("/").text

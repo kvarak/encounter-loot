@@ -1,3 +1,4 @@
 id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-shiny_junk,Pile of worthless shiny junk,piles of worthless shiny junk,treasure,junk,standard,0,5,false,false,any,junk,"Glass, mica, bent nails"
-trinket,Trinket,trinkets,treasure,junk,standard,0.1,0,false,false,any,junk,"A button, bead or carved die"
+shiny_junk,[junk_holder] [shiny_bits],,treasure,junk,standard,0,3,false,false,any,junk,
+trinket,[trinket_thing] [trinket_detail],,treasure,junk,standard,0.1,0,false,false,any,junk,
+secret_stash,"Secret stash: [trinket_thing] and [trinket_thing], with [shiny_bits]",,treasure,junk,standard,0,2,false,false,any,junk,"Hidden under a loose stone, in a hollow tree or behind a bed. Somebody loves this collection very much and will come looking for it."

@@ -71,3 +71,9 @@ weight = 5
 type = "random_item"
 category = "magic_consumable"
 max_value_gp = 500
+
+[[entries]]
+id = "hook_letter"
+weight = 6
+type = "item"
+item_id = "mysterious_letter"

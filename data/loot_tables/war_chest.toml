@@ -80,3 +80,15 @@ id = "one_use_magic"
 weight = 5
 type = "random_item"
 category = "magic_consumable"
+
+[[entries]]
+id = "magic_armor"
+weight = 4
+type = "item"
+item_id = "armor_uncommon"
+
+[[entries]]
+id = "hook_letter"
+weight = 4
+type = "item"
+item_id = "mysterious_letter"

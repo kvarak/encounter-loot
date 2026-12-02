@@ -56,3 +56,9 @@ weight = 5
 type = "item"
 item_id = "sealed_letter"
 quantity = 1
+
+[[entries]]
+id = "wondrous_trinket"
+weight = 4
+type = "item"
+item_id = "wondrous_trinket"

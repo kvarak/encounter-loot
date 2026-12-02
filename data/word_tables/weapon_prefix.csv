@@ -1,12 +1,21 @@
 text,weight,value_gp,value_multiplier,notes
-,20,,,
-well-worn,4,,0.8,Old but cared for; the grip is shaped by a previous owner's hand.
-notched,3,,0.7,The edge or head is notched from hard use.
-bloodied,3,,,Stained dark with old blood that will not wash out.
-bronze,3,,0.8,"Made of bronze rather than steel, in an old style."
-silvered,2,100,,Silvered: counts as silver for overcoming resistances.
-cold iron,1,100,,Cold iron: counts as cold iron for overcoming resistances.
-quick,2,,1.2,"Light and well balanced, it feels fast in the hand."
-weighted,2,,,Heavier than usual and slower to recover after a swing.
-engraved,3,10,,Engraved with a name or motto in an old script.
-ornate,2,50,,"Decorated with inlay and fine metalwork, made for show as much as for use."
+rune-etched,2,25,,Covered in runes that nobody alive can read. Scholars would pay to copy them.
+obsidian,2,,0.9,"Black volcanic glass, razor sharp. On a natural 1 it cracks and must be repaired."
+dwarf-forged,2,,1.5,Dwarven work: it cannot be broken by mundane means.
+elf-made,2,,1.5,Elven work: it weighs half as much as it should.
+barbed,2,,,Barbed: pulling it free from a creature deals 1 extra damage.
+gilded,2,50,,"Covered in thin gold leaf, more for show than for fighting."
+rusted,3,,0.5,"Rusted and pitted. It still works, mostly."
+bone-handled,2,5,,The grip is carved from the bone of something large.
+singing,1,20,,"It hums a clear note when swung, which makes sneaking with it drawn very hard."
+ancestral,2,30,,"It carries a family crest that someone, somewhere, will recognize."
+captured,2,,,Taken from a fallen enemy; the previous owner's mark has been scratched out.
+glass,1,,2,"Made of enchanted glass, as hard as steel and almost invisible in water."
+living-wood,1,,1.5,Grown rather than made. In spring it sprouts small leaves.
+meteoric iron,1,200,,Forged from a fallen star. It is always cold to the touch.
+ceremonial,1,40,,Made for parades. -1 to attack rolls until a smith rebalances it.
+pirate's,1,,,"Notched with tally marks, one for each ship taken."
+oversized,1,,1.1,Comically large for its owner. It looks fearsome and handles badly.
+mirror-polished,2,15,,"Polished so bright you could shave in it, or signal across a valley."
+blackened,2,,,Blackened with soot and oil so it does not catch the light.
+blessed,1,25,,Blessed by a temple; undead seem to dislike looking at it.

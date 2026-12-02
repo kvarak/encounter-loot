@@ -1,0 +1,17 @@
+text,weight,value_gp,value_multiplier,notes
+that points to the nearest tavern,2,,,"On command, it points toward the nearest place that sells alcohol."
+that is always warm,2,,,"It stays pleasantly warm, even in a blizzard. Your hands never go numb while you hold it."
+that tells the time,2,,,"Ask it the time and it whispers the hour, rounded generously."
+that cannot get wet,2,,,Water beads off it; anything wrapped in it stays dry.
+of comforting smells,2,,,It smells of whatever its holder finds most comforting.
+that remembers one song,2,,,On command it plays or hums one song it has heard. Teaching it a new song makes it forget the old one.
+that returns when thrown away,1,,,Discard it and it turns up in your pack by morning. Getting rid of it takes remove curse.
+that glows near gold,2,,,Sheds dim light in a 5-foot radius while within 10 feet of 10 gp or more in gold.
+of the sulking spirit,1,,,A minor spirit lives in it and sighs loudly when ignored for more than a day.
+that changes color with your mood,2,,,Its color shifts with the holder's mood. Lying to someone who knows the colors is hard.
+that is always found first,1,,,"Whenever you search your pack for anything, you find this first."
+that predicts rain,2,,,It rattles softly an hour before rain.
+that shows a stranger's face,1,,,"Once per day it shows, for a moment, the face of someone who is thinking about you right now."
+that keeps flies away,2,,,No insects come within 5 feet of it. Rations near it never spoil from flies.
+that tastes of honey,1,,,"Anything eaten or drunk from it, or near it, tastes faintly of honey."
+that laughs at jokes,1,,,"It giggles at any joke told within 10 feet, however bad."

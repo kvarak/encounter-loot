@@ -98,3 +98,21 @@ id = "one_use_magic"
 weight = 5
 type = "random_item"
 category = "magic_consumable"
+
+[[entries]]
+id = "wondrous_marvel"
+weight = 4
+type = "item"
+item_id = "wondrous_marvel"
+
+[[entries]]
+id = "named_weapon"
+weight = 2
+type = "item"
+item_id = "named_weapon"
+
+[[entries]]
+id = "curious_book"
+weight = 3
+type = "item"
+item_id = "curious_book"

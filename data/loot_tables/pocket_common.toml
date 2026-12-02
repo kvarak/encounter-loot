@@ -47,3 +47,9 @@ quantity = 1
 id = "nothing"
 weight = 20
 type = "none"
+
+[[entries]]
+id = "curio"
+weight = 6
+type = "random_item"
+category = "curiosity"

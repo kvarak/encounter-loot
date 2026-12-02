@@ -250,6 +250,8 @@ class _Loader:
                 if record.id in target:
                     self.error(source, f"duplicate id '{record.id}' (first defined in {sources[record.id]})")
                     continue
+                if isinstance(record, Item):
+                    record.source = path.stem
                 target[record.id] = record
                 sources[record.id] = source
 

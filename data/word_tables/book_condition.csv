@@ -1,0 +1,10 @@
+text,weight,value_gp,value_multiplier,notes
+,6,,,
+water-stained,2,,0.5,Water-stained; some pages are unreadable.
+leather-bound,3,,1.5,
+annotated,2,5,,"The margins are full of notes by a previous owner, some of them useful."
+half-burned,1,,0.3,Half-burned. The ending is missing.
+illuminated,1,,10,Illuminated in gold and lapis by a master scribe.
+pocket-sized,2,,,
+forbidden,1,,3,"Owning it is illegal somewhere, and someone knows you have it."
+chained,1,,,A length of library chain is still attached to the spine.

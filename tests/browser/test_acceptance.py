@@ -236,3 +236,21 @@ def test_quick_items(page: Page, base_url):
     expect(batches).to_have_count(0)
     assert page.locator(".markdown").count() == 0
     assert errors == []
+
+
+def test_quick_items_sources_can_be_deselected(page: Page, base_url):
+    page.goto(f"{base_url}/")
+    pills = page.locator("#quick-sources input[type=checkbox]")
+    expect(pills.first).to_be_checked()
+    for n in range(pills.count()):
+        if pills.nth(n).get_attribute("value") != "weapons_armor":
+            page.locator("#quick-sources label").nth(n).click()
+    expect(page.locator("#quick-sources input:checked")).to_have_count(1)
+
+    page.get_by_role("button", name="⚒ Mundane items").click()
+    expect(page.locator(".quick-batch .tag.category").first).to_be_visible()
+    categories = set(page.locator(".quick-batch .tag.category").all_text_contents())
+    assert categories <= {"weapon", "armor"}
+
+    page.get_by_role("button", name="✦ Magic items").click()
+    expect(page.locator(".quick-batch.magic .entry.empty")).to_have_text("No items match.")

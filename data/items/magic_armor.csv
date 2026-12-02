@@ -1,0 +1,4 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+armor_common,[armor_prefix] [category=armor] [armor_suffix_common],,magic_item,armor,common,100,0,false,true,humanoid;armed,armor;usable,Common magic armor.
+armor_uncommon,[armor_prefix] [category=armor] [armor_suffix_uncommon],,magic_item,armor,uncommon,500,0,false,true,humanoid;armed,armor;usable,Uncommon magic armor.
+armor_rare,[armor_prefix] [category=armor] [armor_suffix_rare],,magic_item,armor,rare,2500,0,false,true,humanoid;armed,armor;usable,Rare magic armor.

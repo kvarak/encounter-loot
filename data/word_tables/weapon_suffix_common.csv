@@ -1,6 +1,13 @@
 text,weight,value_gp,value_multiplier,notes
-of moonlight,3,,,"In darkness, it sheds moonlight-like dim light in a 15-foot radius."
-of whispers,2,,,"Faint whispers come from it at night, never quite clear enough to understand."
-of the cold hearth,2,,,It always feels pleasantly warm in the hand.
-that never dulls,2,,,It never needs sharpening or oiling and cannot rust.
-of the night watch,2,,,It hums softly when a creature comes within 5 feet of the sleeping wielder.
+that smells of fresh bread,2,,,"It always smells faintly of fresh bread, which makes guard dogs friendly."
+that floats,2,,,It floats in water and bobs back up if dropped in a river.
+of the dramatic entrance,2,,,"When drawn, it catches the light dramatically no matter where the light is."
+of tidy wounds,2,,,Wounds it deals never fester or become infected.
+that attracts cats,2,,,Every cat within a hundred feet wants to sit on it.
+that cannot be lost,2,,,"If lost, it turns up within 1d4 days somewhere you have just searched."
+of minor insults,2,,,"When pointed at a creature, it whispers mild insults about it in Common."
+that glows near cheese,1,,,It sheds dim light in a 5-foot radius while within 30 feet of cheese.
+that weeps,1,,,It weeps a drop of clear water each time it kills.
+of the steady hand,2,,,It never slips from a wet or bloody grip.
+of the cold morning,2,,,"Frost forms on it at dawn, even in summer. Handy for cooling drinks."
+that keeps count,1,,,A number on the blade or haft goes up by one every time it draws blood. It is currently at 1d100.

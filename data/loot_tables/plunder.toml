@@ -70,3 +70,15 @@ weight = 5
 type = "random_item"
 category = "alchemical"
 max_value_gp = 25
+
+[[entries]]
+id = "curious_book"
+weight = 4
+type = "item"
+item_id = "curious_book"
+
+[[entries]]
+id = "wondrous_trinket"
+weight = 3
+type = "item"
+item_id = "wondrous_trinket"

@@ -24,7 +24,7 @@ from app.loaders import load_catalog
 from app.loot_engine import LootEngine, UnknownIdError
 from app.markdown_renderer import render_compact, render_full
 from app.models import Encounter, LootResult, Owner
-from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate
+from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_sources
 
 APP_DIR = Path(__file__).resolve().parent
 Format = Literal["full", "compact"]
@@ -163,7 +163,8 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         return templates.TemplateResponse(
             request,
             "quick.html",
-            {"catalog": catalog, "page": "quick", "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT},
+            {"catalog": catalog, "page": "quick", "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT,
+             "sources": quick_sources(catalog)},
         )
 
     # --- quick items ---
@@ -174,8 +175,11 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         kind: Kind = Form(),
         wealth: int = Form(2, ge=0, le=len(WEALTH) - 1),
         count: int = Form(5, ge=1, le=MAX_COUNT),
+        source: list[str] | None = Form(None),
     ) -> Response:
-        items = generate(catalog, quick_rng, kind, WEALTH[wealth], count)
+        # No `source` field means every file; the page always sends one (an empty value), so none ticked means nothing.
+        sources = None if source is None else {s for s in source if s}
+        items = generate(catalog, quick_rng, kind, WEALTH[wealth], count, sources)
         if is_htmx(request):
             context = {"items": items, "kind": kind, "wealth": WEALTH[wealth], "count": count}
             return templates.TemplateResponse(request, "quick_batch.html", context)

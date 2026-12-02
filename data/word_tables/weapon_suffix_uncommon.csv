@@ -1,5 +1,13 @@
 text,weight,value_gp,value_multiplier,notes
-+1,4,,,+1 bonus to attack and damage rolls made with this magic weapon.
-of warning,2,,,"Requires attunement. Advantage on initiative rolls; you and allies within 30 feet cannot be surprised."
-of the hunt,2,,,"Requires attunement. Once per day, mark a creature you can see; you know its direction for 1 hour."
-of sparks,2,,,"On a hit, deals 1 extra lightning damage, and it lights dry tinder on command."
+of the duelist,2,,,"Requires attunement. +2 to AC against one creature you choose at the start of your turn, while no other creature is within 5 feet of you."
+of thunderclaps,2,,,"Once per day on a hit, the target makes a DC 13 Constitution save or is deafened and pushed 10 feet away."
+of frostbite,2,,,"On a hit, 1d4 extra cold damage and the target's speed is reduced by 10 feet until the start of your next turn."
+of the leech,1,,,"On a critical hit, you regain hit points equal to the extra damage dealt."
+of mending,2,,,"As an action, touch it to a broken object to cast mending. It also repairs itself overnight."
+of the anchor,1,,,"While you hold it and stand on solid ground, you cannot be moved against your will."
+of hidden depths,2,,,"As a bonus action, it shrinks to the size of a hairpin or returns to its normal size."
+of the second chance,2,,,"Once per day, reroll a missed attack with this weapon."
+of the tavern brawl,1,,,Advantage on checks to start or stop a fight in a tavern. Damage it deals can always be nonlethal.
+of the hungry dark,1,,,In darkness it deals 1d4 extra necrotic damage; in bright light it deals 1 less damage.
+that bleeds for you,1,,,"Once per day when you take damage, reduce it by 1d8. The weapon then drips blood and cannot be used until the next dawn."
+of [damage_type],3,,,"On a hit, deals 1d4 extra damage of the named type."

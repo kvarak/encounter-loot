@@ -1,0 +1,2 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+curious_book,[book_condition] [book_kind] about [book_topic],,gear,book,standard,10,3,false,false,any,book,"A book. Scholars, sages and collectors may pay more."

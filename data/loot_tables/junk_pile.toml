@@ -55,3 +55,21 @@ value_each_gp = 10
 id = "nothing"
 weight = 5
 type = "none"
+
+[[entries]]
+id = "curio"
+weight = 12
+type = "random_item"
+category = "curiosity"
+
+[[entries]]
+id = "curious_book"
+weight = 3
+type = "item"
+item_id = "curious_book"
+
+[[entries]]
+id = "secret_stash"
+weight = 8
+type = "item"
+item_id = "secret_stash"

@@ -53,7 +53,7 @@ encounter
 | `data/equipment_templates.toml` | what each kind of creature wears and wields, by role |
 | `data/loot_tables/` | weighted loot tables, named by wealth and context (`pocket_poor` ... `treasure_hoard`) |
 | `data/items/` | about 640 items; most are imported from the Varlyn equipment sheet and rules pages, the rest (magic items, art, plot hooks, junk) are hand-written |
-| `data/word_tables/` | weighted word lists that fill `[placeholders]` in item names (weapon prefixes and suffixes, art materials and decorations) |
+| `data/word_tables/` | 36 weighted word lists that fill `[placeholders]` in item names: weapon and armor prefixes and suffixes, weapon names, wondrous forms and quirks, art, curiosities, junk and trinkets, books, letters, names and lost places |
 
 Problems in the data never crash the app: errors and warnings are shown at the top of the page, and rolling is disabled while there are errors.
 

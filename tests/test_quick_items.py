@@ -3,7 +3,7 @@ import random
 import pytest
 
 from app.loaders import load_catalog
-from app.quick_items import VALUE_BANDS, WEALTH, describe_wealth, generate
+from app.quick_items import VALUE_BANDS, WEALTH, describe_wealth, generate, quick_sources
 from tests.conftest import DATA
 
 
@@ -55,3 +55,21 @@ def test_hints_describe_the_wealth_level():
     assert describe_wealth("magic", "poor") == "mostly common"
     assert describe_wealth("mundane", "average") == "5 to 50 gp"
     assert describe_wealth("mundane", "rich") == "100 gp and up"
+
+
+def test_sources_are_item_files_that_feed_a_generator(catalog):
+    sources = {s.id: s.kinds for s in quick_sources(catalog)}
+
+    assert sources["magic_items"] == ["magic"]
+    assert sources["weapons_armor"] == ["mundane"]
+    assert "consumables" in sources and "plot" not in " ".join(sources)
+    assert next(iter(sources)) == "magic_items"  # magic sources first
+
+
+def test_generation_only_picks_from_chosen_sources(catalog):
+    rng = random.Random(1)
+    names = by_text(catalog)
+    items = [i for _ in range(20) for i in generate(catalog, rng, "mundane", "average", 3, {"weapons_armor"})]
+
+    assert items and all(names[i.text].source == "weapons_armor" for i in items)
+    assert generate(catalog, rng, "magic", "average", 3, {"weapons_armor"}) == []

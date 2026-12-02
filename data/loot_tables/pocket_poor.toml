@@ -41,3 +41,16 @@ max_value_gp = 0.1
 id = "nothing"
 weight = 20
 type = "none"
+
+[[entries]]
+id = "curio"
+weight = 6
+type = "random_item"
+category = "curiosity"
+max_value_gp = 1
+
+[[entries]]
+id = "secret_stash"
+weight = 3
+type = "item"
+item_id = "secret_stash"
