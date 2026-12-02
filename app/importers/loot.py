@@ -125,7 +125,7 @@ MAGIC_TABS = {  # magic sheet tab -> folder
     "rod_staff_wand": "wondrous", "wondrous": "wondrous", "single_use": "potions_and_consumables",
 }
 CATEGORY_FOLDERS = {"gear": "gear", "clothing": "clothing", "tool": "tools"}
-# Files this importer writes in the kind folders (import_; the dnd site import writes dnd_, hand-written files are created_).
+# Files this importer writes in the kind folders (import_; the dnd site import writes dnd_, custom files are created_).
 OUTPUT_FILES = ("import_pocket_finds.csv", "import_found.csv", "import_magic_finds.csv", "import_things_of_wonder.csv",
                 "import_more_equipment.csv")
 

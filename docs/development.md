@@ -42,6 +42,6 @@ Tests use their own small data set in `tests/fixtures/data`, so the shipped `dat
 - **Name templates:** placeholders, filters, choices, ranges, dice in names, notes, loops, variety and effect tables.
 - **Quick items:** wealth bands, kinds, variety weighting and no repeats.
 - **Importers:** price parsing, naming, notes, rules parsing and sheet blocks (offline).
-- **Run-time import:** the scratch copy, rejecting data with errors, the cache (used at start, combined with fresh hand-written data, a broken cache falls back), refresh timing, reload cooldown and the data status.
+- **Run-time import:** the scratch copy, rejecting data with errors, the cache (used at start, combined with fresh custom data, a broken cache falls back), refresh timing, reload cooldown and the data status.
 - **API:** every route, error codes, HTMX fragments, data errors and security headers.
 - **Browser:** quick items, kind pills and double-click.

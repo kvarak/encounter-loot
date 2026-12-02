@@ -7,7 +7,7 @@ All routes return JSON by default. When called by HTMX (`HX-Request: true`) `/ap
 | Method | Path | Input | Success | Errors |
 |---|---|---|---|---|
 | `GET` | `/` | | 200 HTML (quick items) | |
-| `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2; mundane only), `count=1..20` (default 5), `source` (repeatable kind folder such as `weapons`; omitted = all kinds, empty values are ignored), `origin` (repeatable source such as `vom` or `varlyn`, see `ORIGINS` in `app/quick_items.py`; omitted = all, empty values are ignored) | 200 `{kind, wealth (mundane only), items: [{text, value_gp, notes, category, effects}]}` | 422 |
+| `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2; mundane only), `count=1..20` (default 5), `source` (repeatable kind folder such as `weapons`; omitted = all kinds, empty values are ignored), `origin` (repeatable source: `varlyn`, `loot_sheets`, `open5e`, `5epub` or `custom`, see `ORIGINS` in `app/quick_items.py`; omitted = all, empty values are ignored) | 200 `{kind, wealth (mundane only), items: [{text, value_gp, notes, category, effects}]}` | 422 |
 | `GET` | `/api/data-status` | | 200 `{source, loaded_at, items, sources, last_attempt, last_error, running}`; `source` is `repository`, `cache` or `live import` | |
 | `POST` | `/api/data/reload` | | 200 data status; starts an import in the background unless one is running or the last attempt was under 5 minutes ago | |
 | `GET` | `/health` | | 200 `{"status": "ok"}` | |

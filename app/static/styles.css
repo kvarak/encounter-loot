@@ -72,6 +72,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
   margin-bottom: .75rem; padding: .6rem .75rem;
   background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
 }
+.count-column { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
 .count-field { display: flex; flex-direction: column; gap: .25rem; color: var(--muted); }
 .count-field input {
   width: 5rem; padding: .3rem .4rem; background: var(--bg); color: var(--text);
@@ -96,7 +97,6 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .wealth-label { color: var(--muted); text-align: center; }
 .wealth-label strong { color: var(--text); }
 .generator-hint { margin: .2rem 0 0; color: var(--muted); text-align: center; }
-.quick-controls .clear { align-self: flex-start; }
 
 .quick-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .5rem; align-items: start; }
 .quick-results:empty::before { content: "Pick a wealth level and generate some items."; color: var(--muted); font-style: italic; }
@@ -108,7 +108,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .quick-item .value { color: var(--muted); font-size: .85em; white-space: nowrap; }
 .quick-item .notes { margin: .1rem 0 0; color: var(--muted); font-size: .85em; }
 .tag.category { background: var(--border); }
-@media (max-width: 760px) { .generator { width: 100%; } .quick-controls .clear { margin-left: 0; } }
+@media (max-width: 760px) { .generator { width: 100%; } }
 
 /* Quick item sources */
 .sources { flex: 1 1 20rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .2rem; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -125,7 +125,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pill:hover span { border-color: var(--text); }
 /* Origins: at the far right of the controls */
-.origins { flex: 0 1 13rem; margin-left: auto; justify-content: flex-end; }
+.origins { flex: 0 1 9.5rem; margin-left: auto; justify-content: flex-end; }
 .origins legend { text-align: right; }
 @media (max-width: 760px) { .origins { flex-basis: 100%; margin-left: 0; justify-content: flex-start; } .origins legend { text-align: left; } }
 

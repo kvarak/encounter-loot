@@ -160,5 +160,5 @@ def test_reload_imports_in_the_background_and_is_ignored_while_busy_or_just_afte
 def test_the_status_counts_the_source_sheets():
     page = TestClient(create_app(DATA, runtime_import=False)).get("/").text
 
-    assert "External data: 7 sources," in page
+    assert "Loot sheets: 7 sources," in page
     assert "Equipment List, In the pockets of..., Loot - nonmagical" in page

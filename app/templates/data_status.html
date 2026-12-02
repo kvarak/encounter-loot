@@ -1,7 +1,7 @@
 {% set status = data_status() %}
 <div id="data-status" class="data-status"
      {% if status.running %}hx-get="/api/data-status" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
-  <span title="Imported from the sheets {{ status.sources|join(', ') }} ({{ status.source }})">External data: {{ status.sources|length }} sources,
+  <span title="Imported from the sheets {{ status.sources|join(', ') }} ({{ status.source }})">Loot sheets: {{ status.sources|length }} sources,
     {{ status.items }} items, loaded {{ status.loaded_at.strftime("%-d %b %H:%M") }} UTC</span>
   {% if status.running %}
   <span class="reloading">· reloading…</span>

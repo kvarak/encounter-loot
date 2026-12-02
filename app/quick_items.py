@@ -35,14 +35,9 @@ LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets a
 ORIGINS = [
     ("dnd_", "varlyn", "Varlyn", "Varlyn equipment sheet and the alchemical, herbal and poison rules pages on dnd.rigo.nu"),
     ("import_", "loot_sheets", "Loot sheets", "The loot generator sheets: pocket loot, nonmagical loot, magic items, quirks and things of wonder"),
-    ("created_open5e_srd", "srd", "SRD", "5e System Reference Document 5.1 and 5.2 (via Open5e)"),
-    ("created_open5e_a5e", "a5e", "Level Up A5e", "Level Up Advanced 5e by EN Publishing (via Open5e)"),
-    ("created_open5e_vom", "vom", "Vault of Magic", "Vault of Magic by Kobold Press (via Open5e)"),
-    ("created_open5e_bfrd", "black_flag", "Black Flag", "Black Flag Reference Document by Kobold Press (bfrd.net)"),
-    ("created_open5e_toh", "toh", "Tome of Heroes", "Tome of Heroes by Kobold Press (via Open5e)"),
-    ("created_open5e_taldorei", "taldorei", "Tal'Dorei", "Critical Role: Tal'Dorei Campaign Setting by Green Ronin (via Open5e)"),
-    ("created_5epub", "the_pub", "The Pub", "Homebrew magic items from The Pub (5e.pub)"),
-    ("", "hand_written", "Hand-written", "Items written for this app"),
+    ("created_open5e", "open5e", "Open5e", "Open5e: SRD 5.1 and 5.2, Level Up A5e, Vault of Magic, Black Flag, Tome of Heroes and Tal'Dorei"),
+    ("created_5epub", "5epub", "5e.pub", "Homebrew magic items from The Pub (5e.pub)"),
+    ("", "custom", "Custom", "Items written for this app"),
 ]
 
 

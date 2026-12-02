@@ -1,6 +1,6 @@
 """Run-time import: fetch the source sheets while the app runs, and keep the last good import in a cache.
 
-The data folder holds the hand-written data (created_* items, word tables). Imported data (dnd_* and
+The data folder holds the custom data (created_* items, word tables). Imported data (dnd_* and
 import_* item files, word_tables/imported) comes from the sheets:
 
 - At start, the app combines the data folder with the last good import in IMPORT_CACHE_DIR, if any.

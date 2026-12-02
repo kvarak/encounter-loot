@@ -1,6 +1,6 @@
 # Open5e content
 
-The files named `created_open5e_<book>.csv` in `items/` and the word tables in `word_tables/open5e/` were converted once from
+The files named `created_open5e.csv` in `items/` and the word tables in `word_tables/open5e/` were converted once from
 [Open5e](https://open5e.com) (`api.open5e.com`, December 2026) and the [Black Flag Reference Document](https://bfrd.net)
 (bfrd.net, December 2026). Each item's notes end with the book it comes from.
 Descriptions are shortened; names and rules text are otherwise unchanged.

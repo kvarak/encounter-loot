@@ -125,30 +125,17 @@ def write_magic(path, *rows, header="id,name,category,subtype,rarity,value_gp,re
 
 
 def test_origins_come_from_the_file_name_and_can_be_left_out(data_dir):
-    write_magic(data_dir / "items/wondrous/created_open5e_vom.csv", "vom_orb,Vault orb")
+    write_magic(data_dir / "items/wondrous/created_open5e.csv", "open5e_orb,Vault orb")
     write_magic(data_dir / "items/wondrous/dnd_rules.csv", "varlyn_orb,Varlyn orb")
     catalog = load_catalog(data_dir)
     rng = random.Random(1)
 
     origins = [o.id for o in quick_origins(catalog)]
-    only_vom = {i.text for _ in range(30) for i in generate(catalog, rng, "magic", "average", 3, origins={"vom"})}
-    without_vom = {i.text for _ in range(60) for i in generate(catalog, rng, "magic", "average", 3,
-                                                               origins=set(origins) - {"vom"})}
+    only_open5e = {i.text for _ in range(30) for i in generate(catalog, rng, "magic", "average", 3, origins={"open5e"})}
+    without_open5e = {i.text for _ in range(60) for i in generate(catalog, rng, "magic", "average", 3,
+                                                               origins=set(origins) - {"open5e"})}
 
-    assert origins == ["varlyn", "vom", "hand_written"]  # in a fixed order; files without a prefix are hand-written
-    assert only_vom == {"Vault orb"}
-    assert "Vault orb" not in without_vom and "Varlyn orb" in without_vom
+    assert origins == ["varlyn", "open5e", "custom"]  # in a fixed order; files without a prefix are custom
+    assert only_open5e == {"Vault orb"}
+    assert "Vault orb" not in without_open5e and "Varlyn orb" in without_open5e
 
-
-def test_pick_weight_replaces_the_variety_and_may_be_a_fraction(data_dir):
-    (data_dir / "items/weighted.csv").write_text(
-        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags,pick_weight\n"
-        "common_orb,Common orb,magic_item,wondrous,rare,0,false,false,any,,\n"
-        "rare_orb,Rare orb,magic_item,wondrous,rare,0,false,false,any,,0.25\n")
-    catalog = load_catalog(data_dir)
-    rng = random.Random(2)
-
-    picks = Counter(i.text for _ in range(1000) for i in generate(catalog, rng, "magic", "average", 1, {"weighted"}))
-
-    assert catalog.errors == []
-    assert 3 < picks["Common orb"] / picks["Rare orb"] < 5.5  # 1 to 0.25

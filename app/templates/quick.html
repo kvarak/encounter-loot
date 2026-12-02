@@ -6,10 +6,13 @@
   ("mundane", "⚒", "Mundane items", "Gear, tools, herbs, poisons, trade goods and art; wealth sets the value."),
 ] %}
 <section class="quick-controls" aria-label="Generate quick items">
-  <label class="count-field">
-    <span>Number of items</span>
-    <input id="quick-count" type="number" name="count" min="1" max="{{ max_count }}" value="5" inputmode="numeric">
-  </label>
+  <div class="count-column">
+    <label class="count-field">
+      <span>Number of items</span>
+      <input id="quick-count" type="number" name="count" min="1" max="{{ max_count }}" value="5" inputmode="numeric">
+    </label>
+    <button type="button" id="quick-clear" class="clear">Clear</button>
+  </div>
 
   {% for kind, icon, name, help in generators %}
   <div class="generator {{ kind }}">
@@ -37,8 +40,6 @@
     </label>
     {% endfor %}
   </fieldset>
-
-  <button type="button" id="quick-clear" class="clear">Clear</button>
 
   <fieldset id="quick-origins" class="sources origins">
     <legend>Sources</legend>

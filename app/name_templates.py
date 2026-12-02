@@ -123,7 +123,7 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     notes = [*rest, *([item.notes] if item.notes else []), *parts.notes]
     value = (item.value_gp + parts.added_gp) * parts.multiplier
     if len(notes) == 1 and notes[0] == item.notes:
-        return FilledName(name, value, item.notes)  # hand-written notes stay exactly as written
+        return FilledName(name, value, item.notes)  # the item's own notes stay exactly as written
     return FilledName(name, value, " ".join(_sentence(n) for n in notes))
 
 

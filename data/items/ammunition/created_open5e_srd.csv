@@ -1,3 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes,pick_weight
-open5e_firearm_10_bullets,Firearm (10) bullets,,ammunition,ammunition,standard,3,2,false,false,any,open5e,"Ammunition for weapons that use bullets, firearm. Comes in a pack of 10. Typically stored in a pouch. Source: 5e 2024 Rules SRD (Open5e).",
-open5e_needles_50,Needles (50),,ammunition,ammunition,standard,1,1,false,false,any,open5e,Ammunition for weapons that use needles. Comes in a pack of 50. Typically stored in a pouch. Source: 5e 2024 Rules SRD (Open5e).,

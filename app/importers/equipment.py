@@ -485,7 +485,7 @@ def convert_rules(rules_dir: Path) -> tuple[dict[str, list[dict]], list[str]]:
 
 
 # Items live in data/items/<kind>/. Files from the dnd site (this sheet and the rules pages) start with dnd_,
-# files from the loot generator sheets with import_ and hand-written ones with created_.
+# files from the loot generator sheets with import_ and custom ones with created_.
 PATHS = {
     "ammunition.csv": "ammunition/dnd_equipment.csv", "adventuring_gear.csv": "gear/dnd_equipment.csv",
     "tools.csv": "tools/dnd_equipment.csv", "clothing.csv": "clothing/dnd_equipment.csv",

@@ -1,0 +1,2 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+open5e_armor_magic,[open5e_armor],,magic_item,armor,varies,0,0,false,false,any,open5e,

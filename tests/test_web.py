@@ -126,9 +126,9 @@ def test_quick_magic_items_have_no_price_but_mundane_items_do(client):
 
 
 def test_quick_items_origins(client):
-    hand_written = client.post("/api/quick-items", data={"kind": "magic", "origin": ["", "hand_written"]}).json()["items"]
+    custom = client.post("/api/quick-items", data={"kind": "magic", "origin": ["", "custom"]}).json()["items"]
     none_ticked = client.post("/api/quick-items", data={"kind": "magic", "origin": [""]}).json()["items"]
     page = client.get("/").text
 
-    assert hand_written and none_ticked == []
-    assert 'id="quick-origins"' in page and 'name="origin" value="hand_written"' in page
+    assert custom and none_ticked == []
+    assert 'id="quick-origins"' in page and 'name="origin" value="custom"' in page
