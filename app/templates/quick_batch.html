@@ -1,0 +1,25 @@
+{% set heading = ("Magic" if kind == "magic" else "Mundane") ~ " items (" ~ wealth ~ ")" %}
+<article class="owner quick-batch {{ kind }}">
+  <div class="owner-head">
+    <h3>{{ "✦" if kind == "magic" else "⚒" }} {{ heading }}</h3>
+    <div class="actions">
+      <button type="button" class="icon remove-batch" title="Remove this batch" aria-label="Remove batch: {{ heading }}">✕</button>
+    </div>
+  </div>
+  <ul class="entries">
+    {% for item in items %}
+    <li class="entry quick-item">
+      <div class="text">
+        <span class="name">{{ item.text }}</span>
+        {% if kind == "magic" %}<span class="tag rarity {{ item.rarity }}">{{ item.rarity.replace("_", " ") }}</span>
+        {% else %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>{% endif %}
+        <span class="value">{{ money(item.value_gp) }}</span>
+        {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
+      </div>
+      <button type="button" class="icon delete remove-item" title="Remove" aria-label="Remove {{ item.text }}">✕</button>
+    </li>
+    {% else %}
+    <li class="entry empty">No items match.</li>
+    {% endfor %}
+  </ul>
+</article>

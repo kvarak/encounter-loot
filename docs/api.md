@@ -2,11 +2,13 @@
 
 See the [README](../README.md) for an overview.
 
-All routes return JSON by default. When called by HTMX (`HX-Request: true`) the result routes return HTML fragments instead. Every route that changes a draft sets `HX-Trigger: result-changed`.
+All routes return JSON by default. When called by HTMX (`HX-Request: true`) the result routes and `/api/quick-items` return HTML fragments instead. Every route that changes a draft sets `HX-Trigger: result-changed`.
 
 | Method | Path | Query | Success | Errors |
 |---|---|---|---|---|
 | `GET` | `/` | `encounter` (optional) | 200 HTML | 404 unknown encounter |
+| `GET` | `/quick` | | 200 HTML | |
+| `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2), `count=1..20` (default 5) | 200 `{kind, wealth, items: [{text, value_gp, notes, category, rarity}]}` | 422 |
 | `GET` | `/health` | | 200 `{"status": "ok"}` | |
 | `GET` | `/api/encounters` | | 200 list of `{id, name}` | |
 | `GET` | `/api/encounters/{encounter_id}` | | 200 encounter | 404 |
@@ -98,4 +100,10 @@ Errors:
 ```json
 {"detail": "unknown encounter 'nope'"}
 {"detail": [{"loc": ["query", "format"], "msg": "Input should be 'full' or 'compact'", "...": "..."}]}
+```
+
+Quick items (form-encoded, like an HTML form):
+
+```sh
+curl -X POST -d kind=magic -d wealth=3 -d count=5 http://localhost:8040/api/quick-items
 ```

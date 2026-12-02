@@ -1,11 +1,10 @@
 {% extends "base.html" %}
-{% block content %}
-<header class="page-header">
-  <h1>Encounter Loot Prep</h1>
+{% block header_extra %}
   <p class="draft-indicator" title="Nothing is saved on the server or in the browser. Copy the Markdown to keep it.">
     Unsaved working draft: refreshing or restarting loses the current result and all pins.
   </p>
-</header>
+{% endblock %}
+{% block content %}
 
 {% if catalog.errors %}
 <section class="issues errors">

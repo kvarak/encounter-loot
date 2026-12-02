@@ -10,6 +10,14 @@
 </head>
 <body>
   <div id="error-banner" class="banner error" role="alert" hidden></div>
+  <header class="page-header">
+    <h1>Encounter Loot Prep</h1>
+    <nav class="tabs" aria-label="Tools">
+      <a href="/" {% if page == "encounters" %}aria-current="page"{% endif %}>Encounters</a>
+      <a href="/quick" {% if page == "quick" %}aria-current="page"{% endif %}>Quick items</a>
+    </nav>
+    {% block header_extra %}{% endblock %}
+  </header>
   {% block content %}{% endblock %}
 </body>
 </html>

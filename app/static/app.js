@@ -46,3 +46,34 @@ function showError(message) {
 
 document.addEventListener("htmx:responseError", (event) => showError(errorMessage(event.detail.xhr)));
 document.addEventListener("htmx:sendError", () => showError("Cannot reach the server. Is it still running?"));
+
+// --- Quick items page: wealth sliders and removing batches ---
+
+function wealthLabel(slider) {
+  const output = document.querySelector(`output[for="${slider.id}"]`);
+  const labels = JSON.parse(slider.dataset.labels);
+  const hints = JSON.parse(slider.dataset.hints);
+  const name = labels[slider.value];
+  output.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = name[0].toUpperCase() + name.slice(1);
+  output.append(strong, ` · ${hints[slider.value]}`);
+  slider.style.setProperty("--fill", `${(slider.value / slider.max) * 100}%`);
+}
+
+document.addEventListener("input", (event) => {
+  if (event.target.matches('.generator input[type="range"]')) wealthLabel(event.target);
+});
+
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  if (target.matches("#quick-clear")) {
+    document.getElementById("quick-results").replaceChildren();
+  } else if (target.matches(".remove-batch")) {
+    target.closest(".quick-batch").remove();
+  } else if (target.matches(".remove-item")) {
+    target.closest(".quick-item").remove();
+  }
+});
+
+document.querySelectorAll('.generator input[type="range"]').forEach(wealthLabel);

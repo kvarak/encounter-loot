@@ -6,6 +6,7 @@ sets `HX-Trigger: result-changed` so the Markdown preview refreshes.
 """
 
 import dataclasses
+import random
 import re
 import uuid
 from collections import OrderedDict
@@ -14,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -23,6 +24,7 @@ from app.loaders import load_catalog
 from app.loot_engine import LootEngine, UnknownIdError
 from app.markdown_renderer import render_compact, render_full
 from app.models import Encounter, LootResult, Owner
+from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate
 
 APP_DIR = Path(__file__).resolve().parent
 Format = Literal["full", "compact"]
@@ -70,6 +72,15 @@ def owner_json(result: LootResult, owner: Owner) -> dict:
     }
 
 
+def money(value_gp: float) -> str:
+    """A value in the largest coin that shows it without fractions, e.g. 1,250 gp, 5 sp or 4 cp."""
+    for coin, size in (("gp", 1), ("sp", 0.1), ("cp", 0.01)):
+        amount = round(value_gp / size, 2)
+        if amount == int(amount) and amount >= 1:
+            return f"{int(amount):,} {coin}"
+    return f"{value_gp:,.2f} gp" if value_gp else "worthless"
+
+
 def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
 
@@ -78,6 +89,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     catalog = load_catalog(data_dir)
     engine = LootEngine(catalog)
     results = DraftStore()
+    quick_rng = random.Random()
 
     app = FastAPI(title="Encounter Loot Prep")
     app.state.catalog = catalog
@@ -88,6 +100,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
     templates.env.globals.update(
         q=lambda value: quote(value, safe=""),
         dom_id=dom_id,
+        money=money,
     )
 
     @app.middleware("http")
@@ -140,9 +153,33 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         return templates.TemplateResponse(
             request,
             "index.html",
-            {"catalog": catalog, "selected": selected, "requested": encounter},
+            {"catalog": catalog, "selected": selected, "requested": encounter, "page": "encounters"},
             status_code=status,
         )
+
+    @app.get("/quick", response_class=HTMLResponse)
+    def quick_page(request: Request) -> HTMLResponse:
+        hints = {kind: [describe_wealth(kind, w) for w in WEALTH] for kind in ("magic", "mundane")}
+        return templates.TemplateResponse(
+            request,
+            "quick.html",
+            {"catalog": catalog, "page": "quick", "wealth": WEALTH, "hints": hints, "max_count": MAX_COUNT},
+        )
+
+    # --- quick items ---
+
+    @app.post("/api/quick-items")
+    def quick_items(
+        request: Request,
+        kind: Kind = Form(),
+        wealth: int = Form(2, ge=0, le=len(WEALTH) - 1),
+        count: int = Form(5, ge=1, le=MAX_COUNT),
+    ) -> Response:
+        items = generate(catalog, quick_rng, kind, WEALTH[wealth], count)
+        if is_htmx(request):
+            context = {"items": items, "kind": kind, "wealth": WEALTH[wealth], "count": count}
+            return templates.TemplateResponse(request, "quick_batch.html", context)
+        return JSONResponse({"kind": kind, "wealth": WEALTH[wealth], "items": [dataclasses.asdict(i) for i in items]})
 
     # --- encounters ---
 

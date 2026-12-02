@@ -2,6 +2,10 @@
 
 See the [README](../README.md) for an overview.
 
+The app has two pages, linked at the top: **Encounters** (below) and **[Quick items](#quick-items)**.
+
+## Encounters
+
 1. **Choose an encounter** from the dropdown. Its summary, creatures and caches are shown.
 2. Click **Roll loot**. Every creature (Bandit 1, Bandit 2, ...) and scene cache gets a card with equipment, coins and loot.
 3. **Pin** entries you want to keep with ☆. Pinned entries show a filled ★ and a green edge. In each card header, ★ pins all and ☆ unpins all entries of that card. Pinning never moves an entry.
@@ -18,6 +22,19 @@ See the [README](../README.md) for an overview.
 None of the buttons ask for confirmation. Compatibility warnings (for example a creature without proficiency in its weapon) appear in orange on the card; they are never part of the Markdown.
 
 The server keeps the 20 most recent drafts in memory. Refreshing the page or restarting the app loses the current draft; copy the Markdown to keep it.
+
+## Quick items
+
+For a handful of items without an encounter, for example a shop shelf, a pickpocket's haul or a chest you did not prepare.
+
+1. Set **Number of items** (1 to 20).
+2. Move the slider under **Magic items** or **Mundane items** from Poor to Rich. The text under it says what that means:
+   - Magic items: lasting magic items only; wealth shifts the rarity, from mostly common (poor) to mostly rare and very rare (rich).
+   - Mundane items: everything that is not magic or a plot item; wealth sets the value band, from 1 gp and less (poor) to 100 gp and up (rich). Each pick chooses a category first, so results stay varied.
+3. Click the button. A card with the items appears at the top of the results; older cards move down. Items do not repeat within one card when there are enough to choose from.
+4. ✕ removes one item or a whole card. **Clear** removes everything.
+
+Quick items are not saved anywhere; refreshing the page clears them.
 
 ## Example output
 

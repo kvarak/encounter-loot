@@ -105,3 +105,57 @@ select { padding: .15rem; background: var(--panel); color: var(--text); border: 
 .segmented input { margin: 0 .2rem 0 0; vertical-align: -1px; }
 #copy-feedback { color: var(--pinned-border); }
 #md-text { margin: 0; max-height: calc(100vh - 6rem); overflow: auto; padding: .4rem .5rem; background: var(--bg); font-size: 10.5px; line-height: 1.4; white-space: pre-wrap; }
+
+/* Navigation */
+.tabs { display: flex; gap: .15rem; }
+.tabs a { padding: .1rem .6rem; border: 1px solid transparent; border-radius: 3px; color: var(--muted); text-decoration: none; }
+.tabs a:hover { color: var(--text); border-color: var(--border); }
+.tabs a[aria-current="page"] { color: var(--text); background: var(--panel); border-color: var(--border); }
+
+/* Quick items */
+.quick-controls {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.25rem;
+  margin-bottom: .75rem; padding: .6rem .75rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+}
+.count-field { display: flex; flex-direction: column; gap: .25rem; color: var(--muted); }
+.count-field input {
+  width: 5rem; padding: .3rem .4rem; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 3px; font: inherit; font-size: 1.1em; text-align: center;
+}
+.generator { display: flex; flex-direction: column; gap: .3rem; width: 13rem; }
+.generator .primary { width: 100%; padding: .4rem .9rem; font-size: 1.05em; }
+.generator.mundane .primary { background: #4a3a1f; border-color: var(--warn); }
+.generator input[type="range"] {
+  --fill: 50%; --tone: var(--accent);
+  width: 100%; height: .35rem; margin: .35rem 0 0; appearance: none; border-radius: 1rem; cursor: pointer;
+  background: linear-gradient(to right, var(--tone) var(--fill), var(--border) var(--fill));
+}
+.generator.mundane input[type="range"] { --tone: var(--warn); }
+.generator input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 1rem; height: 1rem; border-radius: 50%; background: var(--text); border: 2px solid var(--tone);
+}
+.generator input[type="range"]::-moz-range-thumb {
+  width: .8rem; height: .8rem; border-radius: 50%; background: var(--text); border: 2px solid var(--tone);
+}
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8em; }
+.wealth-label { color: var(--muted); text-align: center; }
+.wealth-label strong { color: var(--text); }
+.quick-controls .clear { align-self: center; margin-left: auto; }
+
+.quick-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .5rem; align-items: start; }
+.quick-results:empty::before { content: "Pick a wealth level and generate some items."; color: var(--muted); font-style: italic; }
+.quick-batch.magic { border-top: 2px solid var(--accent); }
+.quick-batch.mundane { border-top: 2px solid var(--warn); }
+.quick-item { align-items: flex-start; padding: .2rem .1rem; border-bottom: 1px solid var(--border); }
+.quick-item:last-child { border-bottom: none; }
+.quick-item .name { font-weight: 600; }
+.quick-item .value { color: var(--muted); font-size: .85em; white-space: nowrap; }
+.quick-item .notes { margin: .1rem 0 0; color: var(--muted); font-size: .85em; }
+.tag.category { background: var(--border); }
+.tag.rarity.common { background: #3a3e46; }
+.tag.rarity.uncommon { background: #1f4a2a; }
+.tag.rarity.rare { background: #1f3f6f; }
+.tag.rarity.very_rare { background: #4a2a6a; }
+.tag.rarity.legendary { background: #6a4a1a; }
+@media (max-width: 760px) { .generator { width: 100%; } .quick-controls .clear { margin-left: 0; } }

@@ -425,3 +425,31 @@ def test_result_has_show_notes_and_no_download_button(client):
 
     assert 'name="notes"' in html and "Show notes" in html
     assert "download" not in html.lower()
+
+
+def test_quick_items_json(client):
+    response = client.post("/api/quick-items", data={"kind": "magic", "wealth": 0, "count": 3})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kind"] == "magic" and body["wealth"] == "poor" and len(body["items"]) == 3
+    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "rarity"}
+
+
+def test_quick_items_htmx_fragment(client):
+    response = client.post("/api/quick-items", data={"kind": "mundane", "wealth": 4, "count": 2}, headers=HX)
+
+    assert "Mundane items (rich)" in response.text
+    assert response.text.count('class="entry quick-item"') == 2
+
+
+@pytest.mark.parametrize("data", [{"kind": "cursed"}, {"kind": "magic", "wealth": 5}, {"kind": "magic", "count": 21}, {"kind": "magic", "count": 0}])
+def test_quick_items_rejects_bad_input(client, data):
+    assert client.post("/api/quick-items", data=data).status_code == 422
+
+
+def test_quick_page(client):
+    page = client.get("/quick").text
+
+    assert 'aria-label="Magic items wealth"' in page and 'aria-label="Mundane items wealth"' in page
+    assert '<a href="/quick" aria-current="page">' in page

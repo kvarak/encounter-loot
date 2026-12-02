@@ -7,6 +7,7 @@ records), so lookups by id here do not need to handle missing data.
 
 import random
 import uuid
+from dataclasses import dataclass
 
 from app.dice import parse_amount, resolve_quantity, roll_dice, weighted_choice
 from app.models import (
@@ -62,6 +63,48 @@ def gems_text(count: int, value_each_gp: float) -> str:
     noun = "gem" if count == 1 else "gems"
     each = "" if count == 1 else " each"
     return f"{count} {noun} worth {value_each_gp:g} gp{each}"
+
+
+@dataclass
+class ItemDescription:
+    text: str  # including quantity or usage die, e.g. "12 arrows" or "Arrows (usage die d8)"
+    value_gp: float
+    quantity: int
+    usage_die: str | None
+    notes: str
+
+
+def describe_item(
+    item: Item,
+    quantity: int,
+    catalog: Catalog,
+    rng: random.Random,
+    flask: bool = False,
+    usage_die: list[str] | None = None,
+) -> ItemDescription:
+    """One generated item: placeholders filled, usage dice and flasks applied."""
+    filled = fill(item, catalog, rng)
+    plural = "" if has_placeholders(item.name) else item.plural
+    die = None
+    if flask:
+        # A flask holds an uncertain number of doses, tracked with a usage die (Varlyn Flasks).
+        die = _usage_die(rng, usage_die, "d12")
+        text, value, quantity = f"Flask of {lower_first(filled.name)} (usage die {die})", filled.value_gp * FLASK_COST[die], 1
+    elif item.usage_die:
+        # Stacks and kits: the price buys a full usage die; a smaller die is worth fewer uses.
+        die = _usage_die(rng, usage_die, item.usage_die)
+        value = filled.value_gp * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
+        text, quantity = f"{filled.name} (usage die {die})", 1
+    else:
+        text, value = item_text(filled.name, plural, quantity), filled.value_gp * quantity
+    return ItemDescription(text, round(value, 2), quantity, die, filled.notes)
+
+
+def _usage_die(rng: random.Random, requested: list[str] | None, max_die: str) -> str:
+    """The requested die (or one of them), else a random die up to the item's maximum."""
+    if requested:
+        return rng.choice(requested)
+    return rng.choice(USAGE_DICE[: USAGE_DICE.index(max_die) + 1])
 
 
 class LootEngine:
@@ -249,40 +292,21 @@ class LootEngine:
         usage_die: list[str] | None = None,
     ) -> GeneratedEntry:
         tags = list(entry_tags) if entry_tags else list(item.tags)
-        filled = fill(item, self.catalog, self.rng)
-        plural = "" if has_placeholders(item.name) else item.plural
-        die = None
-        if flask:
-            # A flask holds an uncertain number of doses, tracked with a usage die (Varlyn Flasks).
-            die = self._usage_die(usage_die, "d12")
-            text, value, quantity = f"Flask of {lower_first(filled.name)} (usage die {die})", filled.value_gp * FLASK_COST[die], 1
-        elif item.usage_die:
-            # Stacks and kits: the price buys a full usage die; a smaller die is worth fewer uses.
-            die = self._usage_die(usage_die, item.usage_die)
-            value = filled.value_gp * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
-            text, quantity = f"{filled.name} (usage die {die})", 1
-        else:
-            text, value = item_text(filled.name, plural, quantity), filled.value_gp * quantity
+        described = describe_item(item, quantity, self.catalog, self.rng, flask, usage_die)
         return self._new_entry(
             result,
             owner,
             source=source,
-            text=text,
+            text=described.text,
             usability=self._usability(result, owner, item, tags),
-            value_gp=round(value, 2),
+            value_gp=described.value_gp,
             tags=tags,
             item_id=item.id,
-            quantity=quantity,
+            quantity=described.quantity,
             slot=slot,
-            usage_die=die,
-            notes=filled.notes,
+            usage_die=described.usage_die,
+            notes=described.notes,
         )
-
-    def _usage_die(self, requested: list[str] | None, max_die: str) -> str:
-        """The requested die (or one of them), else a random die up to the item's maximum."""
-        if requested:
-            return self.rng.choice(requested)
-        return self.rng.choice(USAGE_DICE[: USAGE_DICE.index(max_die) + 1])
 
     def _usability(self, result: LootResult, owner: Owner, item: Item | None, tags: list[str]) -> Usability:
         if "plot_item" in tags:

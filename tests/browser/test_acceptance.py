@@ -208,3 +208,31 @@ def test_pinning_does_not_move_entries(rolled: Page):
     expect(page.locator(f"{owner} li.entry").last).to_have_class(re.compile("pinned"))
 
     assert page.locator(f"{owner} li.entry .text").all_inner_texts() == before
+
+
+def test_quick_items(page: Page, base_url):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{base_url}/quick")
+    batches = page.locator(".quick-batch")
+
+    page.locator("#magic-wealth").fill("4")
+    expect(page.locator('output[for="magic-wealth"]')).to_have_text("Rich · mostly rare")
+    page.locator("#quick-count").fill("3")
+    page.get_by_role("button", name="✦ Magic items").click()
+    expect(page.locator(".quick-batch.magic .quick-item")).to_have_count(3)
+    expect(batches.first.locator("h3")).to_contain_text("Magic items (rich)")
+
+    page.get_by_role("button", name="⚒ Mundane items").click()
+    expect(batches).to_have_count(2)
+    expect(batches.first.locator("h3")).to_contain_text("Mundane items (average)")
+
+    page.locator(".quick-batch.magic .remove-item").first.click()
+    expect(page.locator(".quick-batch.magic .quick-item")).to_have_count(2)
+    batches.first.locator(".remove-batch").click()
+    expect(batches).to_have_count(1)
+
+    page.get_by_role("button", name="Clear").click()
+    expect(batches).to_have_count(0)
+    assert page.locator(".markdown").count() == 0
+    assert errors == []
