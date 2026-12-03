@@ -489,8 +489,8 @@ PATHS = {
     "ammunition.csv": "ammunition/dnd_equipment.csv", "adventuring_gear.csv": "gear/dnd_equipment.csv",
     "tools.csv": "tools/dnd_equipment.csv", "clothing.csv": "clothing/dnd_equipment.csv",
     "food_and_spices.csv": "food_and_spices/dnd_equipment.csv", "trade_goods.csv": "trade_goods/dnd_equipment.csv",
-    "alchemical.csv": "potions_and_consumables/dnd_alchemical.csv", "herbal.csv": "potions_and_consumables/dnd_herbal.csv",
-    "poisons.csv": "potions_and_consumables/dnd_poisons.csv",
+    "alchemical.csv": "alchemical/dnd_alchemical.csv", "herbal.csv": "herbal/dnd_herbal.csv",
+    "poisons.csv": "poisons/dnd_poisons.csv",
 }
 
 

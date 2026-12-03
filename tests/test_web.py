@@ -84,7 +84,7 @@ def test_quick_items_json(client):
     assert response.status_code == 200
     body = response.json()
     assert body["kind"] == "magic" and "wealth" not in body and len(body["items"]) == 3
-    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects"}
+    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects", "unpriced"}
 
 
 def test_quick_items_htmx_fragment(client):
@@ -190,3 +190,16 @@ def test_changed_weights_apply_without_a_restart(data_dir):
     os.utime(path, (path.stat().st_atime, path.stat().st_mtime + 5))
 
     assert "0 to 2 gp" in client.get("/").text
+
+
+def test_unpriced_items_show_that_their_value_varies(data_dir):
+    (data_dir / "items/books_and_letters").mkdir()
+    (data_dir / "items/books_and_letters/letters.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+        "love_letter,Love letter,gear,text,standard,0,false,false,any,unpriced\n")
+    client = TestClient(create_app(data_dir, runtime_import=False))
+
+    page = client.post("/api/quick-items", data={"kind": "mundane", "count": 20, "source": "books_and_letters"},
+                       headers=HX).text
+
+    assert "Love letter" in page and "value varies" in page and "worthless" not in page

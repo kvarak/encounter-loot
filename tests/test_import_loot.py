@@ -264,18 +264,6 @@ def test_bonus_powers_starting_with_of_go_after_the_name():
         ["Staff [quirk_table_after][magic_rods_list_staff_looks]", 1]]
 
 
-def test_found_texts_cost_what_the_varlyn_item_they_are_costs():
-    tabs = {"loot": [("Tables", side_by_side(
-        ("range", "Text", [(1, "a nameless book containing tales."), (1, "[paper]."), (1, "a deed")]),
-        ("range", "Paper", [(1, "{2-30} sheets of parchment"), (1, "a painting")]),
-    ))]}
-
-    word_tables, _, _ = build(tabs, set(), {"book": 25, "parchmentonesheet": 0.1})
-
-    assert [w[2] for w in word_tables["loot_text"]] == [25, "", 2]
-    assert [w[2] for w in word_tables["loot_paper"]] == [1.6, 2]
-
-
 def test_wonder_descriptions_are_word_notes_so_their_keywords_are_rolled():
     tab = grid(
         ["", "", "Bag of Beans", "", "d2"],

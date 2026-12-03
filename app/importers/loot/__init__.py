@@ -17,12 +17,12 @@ context (shared build state), pockets, found, wonder, equipment and magic (one e
 type, like Robert's generator), build (build, write, run).
 """
 
-from app.importers.loot.build import build, existing_item_names, existing_item_prices, main, run, write
+from app.importers.loot.build import build, existing_item_names, main, run, write
 from app.importers.loot.common import SHEET_TITLES, SHEETS, Block, Report, base_name, key
 from app.importers.loot.context import Sheets
 from app.importers.loot.sheets import cached_tabs, fetch_tabs, find_blocks, wonder_blocks
 from app.importers.loot.text import KEYWORDS, Resolver, convert, repair_braces, words_for
 
 __all__ = ["KEYWORDS", "SHEETS", "SHEET_TITLES", "Block", "Report", "Resolver", "Sheets", "base_name", "build",
-           "cached_tabs", "convert", "existing_item_names", "existing_item_prices", "fetch_tabs", "find_blocks", "key", "main",
+           "cached_tabs", "convert", "existing_item_names", "fetch_tabs", "find_blocks", "key", "main",
            "repair_braces", "run", "wonder_blocks", "words_for", "write"]

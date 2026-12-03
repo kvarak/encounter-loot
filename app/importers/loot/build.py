@@ -18,9 +18,7 @@ from app.importers.loot.text import PLUS_WORDS, Resolver, WILD_LISTS, WILD_TABS,
 from app.importers.loot.wonder import wonder_items
 
 
-def build(tabs: Tabs, existing_names: set[str], prices: dict[str, float] | None = None
-          ) -> tuple[WordTables, Items, Report]:
-    """`prices`: Varlyn item prices by key(name), for the found texts."""
+def build(tabs: Tabs, existing_names: set[str]) -> tuple[WordTables, Items, Report]:
     report = Report()
     blocks = [b for sheet in ("pockets", "loot", "magic", "quirk") for tab, raw in tabs.get(sheet, [])
               for b in find_blocks(sheet, tab, raw) if b.entries]
@@ -32,7 +30,7 @@ def build(tabs: Tabs, existing_names: set[str], prices: dict[str, float] | None 
     sheets.word_tables["keyword_plus"] = [[text, weight, "", "", ""] for text, weight in PLUS_WORDS]
     sheets.word_tables.update(spell_tables(tabs.get("spells", [])))
     pocket_items(sheets)
-    found_items(sheets, prices or {})
+    found_items(sheets)
     magic_items(sheets)
     wonder_items(sheets)
     equipment_items(sheets, existing_names)
@@ -83,20 +81,10 @@ def existing_item_names(data: Path = DATA) -> set[str]:
     return names
 
 
-def existing_item_prices(data: Path = DATA) -> dict[str, float]:
-    """Prices of the Varlyn equipment list items (dnd_ files) by key(name)."""
-    prices = {}
-    for path in sorted((data / "items").rglob("dnd_*.csv")):
-        for row in csv.DictReader(path.open(encoding="utf-8")):
-            if row.get("value_gp"):
-                prices.setdefault(key(row["name"]), float(row["value_gp"]))
-    return prices
-
-
 def run(data: Path = DATA, cache: Path | None = None, log: Callable[[str], None] = print) -> Report:
     """Import all loot generator sheets into data (from Google, or from saved CSVs in cache)."""
     tabs = {sheet: cached_tabs(cache, sheet) if cache else fetch_tabs(sheet_id) for sheet, sheet_id in SHEETS.items()}
-    word_tables, items, report = build(tabs, existing_item_names(data), existing_item_prices(data))
+    word_tables, items, report = build(tabs, existing_item_names(data))
     write(word_tables, items, data, log)
     if report.unresolved:
         log(f"{len(report.unresolved)} references not found (left as plain words):")
