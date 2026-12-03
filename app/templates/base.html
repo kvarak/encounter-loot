@@ -18,7 +18,7 @@
     <h1>Encounter Loot Prep</h1>
     {% include "data_status.html" %}
     | <a class="credits-link" href="/credits">credits</a>
-    | <span class="app-version" title="Deployed version (git describe)">{{ app_version }}</span>
+    | <i><a href="https://github.com/kvarak/encounter-loot"><span class="app-version" title="Deployed version (git describe)">{{ app_version }}</span></a></i>
   </header>
   {% set status = data_status() %}
   {% set waiting = status.source == "repository" and (status.running or status.last_attempt) %}
