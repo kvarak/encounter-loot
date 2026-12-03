@@ -17,6 +17,8 @@ class Weights:
     variety_cap: int = 20
     wealth: dict[str, tuple[float, float]] = field(default_factory=lambda: {w: (0, math.inf) for w in WEALTH})
     any_wealth: set[str] = field(default_factory=set)
+    flask_chance: int = 0  # percent of potions (and other liquids sold in flasks) that come in a flask
+    flask_dice: dict[str, int] = field(default_factory=dict)  # flask die -> weight
 
     def origin(self, origin_id: str) -> int:
         return self.origins.get(origin_id, 100)
@@ -57,6 +59,11 @@ def load_weights(data_dir: Path) -> tuple[Weights, list[str]]:
             problems.append(f"mundane.wealth.{name} must be [lowest, highest] in gp, got {band!r}")
         else:
             weights.wealth[name] = (float(band[0]), float(band[1]))
-    for section, rest in (("", raw), ("variety.", variety), ("mundane.", mundane)):
+    flasks = raw.pop("flasks", {})
+    if (chance := whole(flasks.pop("chance", 0), "flasks.chance")) is not None:
+        weights.flask_chance = min(chance, 100)
+    weights.flask_dice = {k: v for k, w in flasks.pop("dice", {}).items()
+                          if (v := whole(w, f"flasks.dice.{k}")) is not None and v > 0}
+    for section, rest in (("", raw), ("variety.", variety), ("mundane.", mundane), ("flasks.", flasks)):
         problems += [f"unknown setting '{section}{k}'" for k in rest]
     return weights, problems

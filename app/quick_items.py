@@ -9,6 +9,7 @@ band full of poisons still gives varied results without a one-item category taki
 be limited to some kinds (item folders) and some origins (where the items come from, by file name).
 """
 
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Literal
@@ -117,7 +118,7 @@ def generate(
                     else _mundane(candidates, rng, weights, wealth, weight))
             if item is None:
                 return results
-            quick = _quick(item, catalog, rng)
+            quick = _quick(item, catalog, rng, weights.wealth[wealth][1] if kind == "mundane" else math.inf)
             if quick.text not in {r.text for r in results}:
                 break
         results.append(quick)
@@ -153,8 +154,8 @@ def _mundane(candidates: list[Item], rng: random.Random, weights: Weights, wealt
     return weighted_choice(by_category[category], rng, weight=weight)
 
 
-def _quick(item: Item, catalog: Catalog, rng: random.Random) -> QuickItem:
-    described = describe_item(item, catalog, rng)
+def _quick(item: Item, catalog: Catalog, rng: random.Random, max_value: float) -> QuickItem:
+    described = describe_item(item, catalog, rng, max_value)
     return QuickItem(described.text, described.value_gp, described.notes, item.category, described.effects)
 
 

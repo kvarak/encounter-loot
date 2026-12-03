@@ -7,6 +7,8 @@ from app.weights import Weights
 # Varlyn usage dice, smallest first, with average uses before running out (Usage Dice table).
 USAGE_DICE = ("d4", "d6", "d8", "d10", "d12", "d20")
 AVERAGE_USES = {"d4": 2, "d6": 5, "d8": 9, "d10": 14, "d12": 20, "d20": 30}
+# Varlyn flasks (Equipment rules, Flasks): flask die -> (average uses, cost as a multiple of the item's price).
+FLASKS = {"d4": (1, 1.5), "d6": (3, 3), "d8": (9, 6), "d10": (14, 10), "d12": (20, 15)}
 
 
 @dataclass

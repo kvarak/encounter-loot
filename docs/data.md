@@ -8,7 +8,7 @@ The files in `data/`.
 |---|---|---|
 | `items/<kind>/*.csv` | CSV | row; the folder is the kind of item, which quick items offer as a pill |
 | `word_tables/**/*.csv` | CSV | file (the table id is the file name, unique in all subfolders), one word per row |
-| `weights.toml` | TOML | the chances in quick items: magic kinds, origins (Varlyn, Loot sheets, Open5e, FCG, Custom), the variety cap, wealth bands and kinds found at any wealth. Explained in the file; read again when it changes, no restart needed |
+| `weights.toml` | TOML | the chances in quick items: magic kinds, origins (Varlyn, Loot sheets, Open5e, FCG, Custom), the variety cap, wealth bands, kinds found at any wealth and how often potions come in a flask. Explained in the file; read again when it changes, no restart needed |
 
 - All files in a folder are merged; item ids and word table ids must be unique.
 - Put an item in the folder of what it is, magic or not (a magic ring goes in `jewelry_and_art/`). CSV files directly in `items/` count as their own kind.
@@ -51,7 +51,7 @@ The files in `data/`.
 | `tags` | yes | list | free tags; some have a meaning (below) |
 | `notes` | no | text | shown under the item |
 | `usage_die` | no | die | full die of a stack or kit (Varlyn usage dice) |
-| `flask` | no | boolean | can be bought in a flask (Varlyn flasks); kept from the sources, not used |
+| `flask` | no | boolean | can come in a Varlyn flask, like every item named "potion" (see `[flasks]` in `weights.toml`) |
 | `effects` | no | word table id | the item's whole effect table (a Deck of Many Things, a Chaos Weapon): every word, in order, is shown with the item |
 
 Items tagged `plot_item` are never picked as mundane items.

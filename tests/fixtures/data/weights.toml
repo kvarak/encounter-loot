@@ -37,3 +37,10 @@ modest = [0.5, 10]
 average = [5, 50]
 wealthy = [25, 250]
 rich = [100, inf]
+
+# Varlyn flasks: this often (percent) a potion, or another liquid sold in flasks (antitoxin, troll oil), comes in a
+# flask instead: "Lesser potion of healing" becomes "Lesser flask (d8) of healing". The flask die is picked by these
+# weights; a flask costs 1.5 (d4) to 15 (d12) times the potion, and mundane picks only use dice that fit the wealth.
+[flasks]
+chance = 0  # off in tests that look items up by name; tests that need flasks turn it on
+dice = { d4 = 1, d6 = 2, d8 = 3, d10 = 2, d12 = 1 }

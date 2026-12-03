@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from app.models import USAGE_DICE, Catalog, Item, ValidationIssue, Word, WordTable
+from app.models import FLASKS, USAGE_DICE, Catalog, Item, ValidationIssue, Word, WordTable
 from app.name_templates import TABLE_ID, check_syntax, is_template, matching_items, references, variety
 from app.weights import FILE as WEIGHTS_FILE, load_weights
 
@@ -101,6 +101,8 @@ def apply_weights(catalog: Catalog, data_dir: Path) -> None:
     """Read data/weights.toml again into a loaded catalog (its problems replace the earlier ones)."""
     catalog.weights, problems = load_weights(data_dir)
     catalog.issues = [i for i in catalog.issues if i.source != WEIGHTS_FILE]
+    problems += [f"flasks.dice.{die}: flask dice are {', '.join(FLASKS)}" for die in catalog.weights.flask_dice
+                 if die not in FLASKS]
     catalog.issues += [ValidationIssue("error", WEIGHTS_FILE, p) for p in problems]
     catalog.item_weights = {i.id: variety(i, catalog) for i in catalog.items.values()}
 

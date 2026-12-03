@@ -191,3 +191,24 @@ def test_mistakes_in_the_weights_file_are_data_errors(data_dir):
     messages = [e.message for e in load_catalog(data_dir).errors]
 
     assert messages == ["magic_kinds.weapons must be a whole number of at least 0, got -1", "unknown setting 'variety.limit'"]
+
+
+def test_potions_can_come_in_a_flask_that_fits_the_wealth(data_dir):
+    from app.items import describe_item
+
+    (data_dir / "items/herbal_flasks.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags,flask\n"
+        "test_healing,Lesser potion of healing,herbal,potion,standard,10,false,false,any,,true\n"
+        "test_tonic,Bitter tonic,herbal,potion,standard,10,false,false,any,,true\n")
+    path = data_dir / "weights.toml"
+    path.write_text(path.read_text().replace("chance = 0", "chance = 100"))
+    catalog = load_catalog(data_dir)
+    rng = random.Random(1)
+
+    healing = describe_item(catalog.items["test_healing"], catalog, rng)
+    cheap = {describe_item(catalog.items["test_tonic"], catalog, rng, max_value=40).text for _ in range(30)}
+
+    die = healing.text.split("(")[1].split(")")[0]
+    assert healing.text == f"Lesser flask ({die}) of healing" and "roll the flask die" in healing.notes
+    assert healing.value_gp == 10 * {"d4": 1.5, "d6": 3, "d8": 6, "d10": 10, "d12": 15}[die]
+    assert cheap == {"Flask (d4) of bitter tonic", "Flask (d6) of bitter tonic"}  # 15 and 30 gp; a d8 flask is 60
