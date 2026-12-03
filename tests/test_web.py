@@ -143,3 +143,11 @@ def test_credits_page_lists_the_sources_and_license_texts(data_dir):
     assert 'href="/credits"' in client.get("/").text
     assert "Fantasy Content Generator" in page and "OPEN GAME LICENSE Version 1.0a" in page
     assert "docs.google.com/spreadsheets/d/" in page
+
+
+def test_the_version_is_shown_at_the_top(monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "0.1-31-gdae7095")
+
+    page = TestClient(create_app(DATA, runtime_import=False)).get("/").text
+
+    assert 'class="app-version"' in page and "0.1-31-gdae7095" in page

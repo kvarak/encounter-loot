@@ -14,6 +14,7 @@ CONTAINER_NAME = encounter-loot
 PORT ?= 8040
 VARLYN_REPO ?= $(CURDIR)/../dnd
 RUN = docker run --rm -v $(CURDIR):/app -w /app
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
 help:
 	@echo "Encounter Loot Prep (Docker-based)"
@@ -30,7 +31,7 @@ help:
 	@echo "  make clean         - Stop the container and remove the images"
 
 build:
-	docker build --target app -t $(DOCKER_IMAGE) .
+	docker build --target app --build-arg APP_VERSION=$(VERSION) -t $(DOCKER_IMAGE) .
 
 build-browser:
 	docker build --target browser -t $(BROWSER_IMAGE) .
@@ -38,7 +39,7 @@ build-browser:
 serve: build stop
 	@echo "Serving at http://localhost:$(PORT)"
 	$(RUN) --init --name $(CONTAINER_NAME) -p $(PORT):8000 \
-		-e IMPORT_AT_RUNTIME=1 -e IMPORT_CACHE_DIR=/app/.cache $(DOCKER_IMAGE) \
+		-e IMPORT_AT_RUNTIME=1 -e IMPORT_CACHE_DIR=/app/.cache -e APP_VERSION=$(VERSION) $(DOCKER_IMAGE) \
 		uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 test: test-unit test-browser

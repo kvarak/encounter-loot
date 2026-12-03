@@ -81,6 +81,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
     templates = Jinja2Templates(directory=APP_DIR / "templates")
     templates.env.globals.update(
         static_url=static_url,
+        app_version=os.environ.get("APP_VERSION", "dev"),
         money=money,
         data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,

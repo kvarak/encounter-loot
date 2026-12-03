@@ -8,7 +8,7 @@ The app runs at https://loot.kvarak.net on glader (a Raspberry Pi), set up like 
 2. On a push to `main`, the `app` image is published as `ghcr.io/kvarak/encounter-loot:latest` for `linux/amd64` and `linux/arm64`.
 3. On glader, cron runs `update.sh` every 15 minutes. It pulls the image and recreates the container only when the image changed.
 
-A code change is live within about 15 minutes of reaching `main`. Sheet edits need no new image: the data is imported at run time (below).
+A code change is live within about 15 minutes of reaching `main`. The top right of every page shows the deployed version (`git describe`, passed to the image as `APP_VERSION` by CI and the Makefile). Sheet edits need no new image: the data is imported at run time (below).
 
 ## Files
 

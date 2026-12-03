@@ -16,6 +16,10 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
+# Shown at the top right of every page: git describe of the build (set by CI and the Makefile).
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 

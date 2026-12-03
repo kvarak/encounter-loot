@@ -18,6 +18,7 @@
     <h1>Encounter Loot Prep</h1>
     {% include "data_status.html" %}
     | <a class="credits-link" href="/credits">credits</a>
+    | <span class="app-version" title="Deployed version (git describe)">{{ app_version }}</span>
   </header>
   {% if catalog.errors %}
   <section class="issues errors">
