@@ -2,7 +2,7 @@
 
 Magic items are any magic item, lasting or one use, picked like Robert's generator: first a kind (weapons, armor,
 potions and so on) by MAGIC_KIND_WEIGHTS, then an item of that kind; mundane items come from a value band set by wealth, from
-poor to rich. Items are weighted by their variety (a template that rolls many names counts for
+poor to rich, plus books and food, which anyone can have (ANY_WEALTH). Items are weighted by their variety (a template that rolls many names counts for
 more than one fixed item). Mundane categories get a share by the square root of their size, so a
 band full of poisons still gives varied results without a one-item category taking over. Both can
 be limited to some kinds (item folders) and some origins (where the items come from, by file name).
@@ -29,6 +29,7 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
     "rich": (100, float("inf")),
 }
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
+ANY_WEALTH = {"books_and_letters", "food_and_spices"}  # kinds (item folders) found at every wealth, whatever their price
 # How often each kind of magic item is rolled, whatever its number of items: copied from the Type table of Robert's
 # Magic Items sheet (Items tab), which his generator rolls on first. Rods, staffs and wands share wondrous (17 + 8).
 MAGIC_KIND_WEIGHTS = {"potions_and_consumables": 29, "wondrous": 25, "clothing": 16, "weapons": 12, "armor": 10,
@@ -143,7 +144,7 @@ def _magic_by_kind(candidates: list[Item], rng: random.Random, wealth: str, weig
 
 def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
     low, high = VALUE_BANDS[wealth]
-    pool = _sorted(i for i in candidates if is_mundane(i) and low <= i.value_gp <= high)
+    pool = _sorted(i for i in candidates if is_mundane(i) and (low <= i.value_gp <= high or i.source in ANY_WEALTH))
     if not pool:
         return None
     by_category: dict[str, list[Item]] = {}

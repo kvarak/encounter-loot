@@ -20,7 +20,21 @@
     | <a class="credits-link" href="/credits">credits</a>
     | <span class="app-version" title="Deployed version (git describe)">{{ app_version }}</span>
   </header>
-  {% if catalog.errors %}
+  {% set status = data_status() %}
+  {% set waiting = status.source == "repository" and (status.running or status.last_attempt) %}
+  {% if waiting %}
+  <section class="issues notice">
+    <strong>Only the {{ catalog.items|length }} items in the repository are loaded.</strong>
+    {% if status.running %}The source sheets are being imported (a few minutes on the first start or after an
+    importer update); reload the page when it is done.{% else %}The import of the source sheets failed:
+    {{ status.last_error }}{% endif %}
+    {% if catalog.errors %}
+    <details><summary>{{ catalog.errors|length }} records need imported items and are left out until then</summary>
+    <ul>{% for issue in catalog.errors %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+  {% elif catalog.errors %}
   <section class="issues errors">
     <strong>Data errors ({{ catalog.errors|length }})</strong> - the broken records are left out until these are fixed.
     <ul>{% for issue in catalog.errors %}<li><code>{{ issue.source }}</code> {{ issue.message }}</li>{% endfor %}</ul>

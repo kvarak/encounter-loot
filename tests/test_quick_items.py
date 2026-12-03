@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 
 from app.loaders import load_catalog
-from app.quick_items import VALUE_BANDS, WEALTH, describe_wealth, generate, quick_origins, quick_sources
+from app.quick_items import ANY_WEALTH, VALUE_BANDS, WEALTH, describe_wealth, generate, quick_origins, quick_sources
 from tests.conftest import DATA
 
 
@@ -38,7 +38,7 @@ def test_mundane_items_stay_in_the_value_band(catalog, wealth):
     for item in items:
         base = names[item.text] if item.text in names else None
         assert item.category not in ("magic_item", "magic_consumable")
-        if base:  # usage-die items get a die in their text
+        if base and base.source not in ANY_WEALTH:  # usage-die items get a die in their text
             assert low <= base.value_gp <= high and "plot_item" not in base.tags
 
 
@@ -152,3 +152,17 @@ def test_magic_kind_is_picked_first_by_its_weight_not_by_how_many_items_it_has(d
                     for _ in range(800) for q in generate(catalog, rng, "magic", "average", 1, {"weapons", "armor"}))
 
     assert 0.65 < kinds["armor"] / kinds["weapons"] < 1.05  # 10 to 12, although there are 30 swords and 1 armor
+
+
+def test_food_and_books_are_found_at_every_wealth(data_dir):
+    header = "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+    (data_dir / "items/food_and_spices").mkdir(parents=True, exist_ok=True)
+    (data_dir / "items/food_and_spices/dnd_food.csv").write_text(header + "bread,Bread,food,food,standard,0.02,false,false,any,\n")
+    (data_dir / "items/gear").mkdir(parents=True, exist_ok=True)
+    (data_dir / "items/gear/dnd_gear.csv").write_text(header + "rope,Rope,gear,gear,standard,0.02,false,false,any,\n")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(1)
+
+    rich = {i.text for _ in range(80) for i in generate(catalog, rng, "mundane", "rich", 3)}
+
+    assert "Bread" in rich and "Rope" not in rich

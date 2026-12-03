@@ -124,7 +124,7 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     value = (item.value_gp + parts.added_gp) * parts.multiplier
     if len(notes) == 1 and notes[0] == item.notes:
         return FilledName(name, value, item.notes)  # the item's own notes stay exactly as written
-    return FilledName(name, value, " ".join(_sentence(n) for n in notes))
+    return FilledName(name, value, "\n".join(s for n in notes if (s := _sentence(n))))  # one line per section
 
 
 EFFECT_RANGE = re.compile(r"^(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*[:.]?\s+")
@@ -213,19 +213,22 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
         if depth > MAX_DEPTH:
             return ""
         word = weighted_choice(catalog.word_tables[reference.table].words, rng)
-        text = _fill_text(word.text, catalog, rng, parts, depth)
-        parts.added_gp += word.value_gp
-        parts.multiplier *= word.value_multiplier
+        # A word's own note comes first (a power's description), then the notes of the words in its text (the
+        # weapon's appearance). Each is a section of its own; a note keeps the notes of the words inside it
+        # ("Quirk: [quirk]." and the quirk's description) in its section.
+        in_text = _Parts()
+        text = _fill_text(word.text, catalog, rng, in_text, depth)
+        parts.added_gp += word.value_gp + in_text.added_gp
+        parts.multiplier *= word.value_multiplier * in_text.multiplier
         if word.notes and is_template(word.notes):
-            # Notes may use the same syntax ("Quirk: [quirk]."). Notes of the words inside them
-            # (the quirk's description) come after this note, so the heading reads first.
             inner = _Parts()
             note = _fill_text(word.notes, catalog, rng, inner, depth)
             parts.added_gp += inner.added_gp
             parts.multiplier *= inner.multiplier
-            parts.notes.extend([note, *inner.notes])
+            parts.notes.append(" ".join(s for n in [note, *inner.notes] if (s := _sentence(n))))
         elif word.notes:
             parts.notes.append(word.notes)
+        parts.notes.extend(in_text.notes)
         return text
     item = rng.choice(matching_items(catalog, reference))
     parts.added_gp += item.value_gp
@@ -251,6 +254,9 @@ def _split_sentences(text: str) -> tuple[str, list[str]]:
 def _sentence(note: str) -> str:
     note = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", note)).strip()
     note = re.sub(r"(?<!\.)\.\.(?!\.)", ".", note)  # "rest. ." from an empty choice, but keep "..."
+    note = note.lstrip(".,;: ")  # ". Quirk: ..." after an empty choice
+    if not re.search(r"\w", note):
+        return ""
     return note if note.endswith((".", "!", "?")) else note + "."
 
 

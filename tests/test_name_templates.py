@@ -47,7 +47,7 @@ def test_fill_rolls_words_and_items_into_name_value_and_notes(data_dir):
     assert filled.name == "Silver dagger of embers"
     # (item 100 + silver 50 + dagger 2 + embers 10) x 2 from the suffix
     assert filled.value_gp == 324
-    assert filled.notes == "Magic weapon. Counts as silver. 1d4 piercing. Deals 1d4 extra fire damage."
+    assert filled.notes == "Magic weapon.\nCounts as silver.\n1d4 piercing.\nDeals 1d4 extra fire damage."
 
 
 def test_empty_words_leave_no_gaps_and_the_name_is_capitalized(data_dir):
@@ -72,7 +72,7 @@ def test_a_described_item_uses_the_filled_name(data_dir):
 
     assert entry.text == "Silver dagger of embers"
     assert entry.value_gp == 324
-    assert entry.notes.startswith("Magic weapon. Counts as silver.")
+    assert entry.notes.startswith("Magic weapon.\nCounts as silver.")
     assert_issue(catalog, "plural is ignored", level="warning", source="items/fancy_blade")
 
 
@@ -172,7 +172,7 @@ def test_worth_in_the_text_sets_the_value_and_extra_sentences_become_notes(data_
 
     assert filled.name == "Medal worth 50 gp"
     assert filled.value_gp == 100 + 50
-    assert filled.notes == "It shows a saint. Very shiny. Magic weapon."
+    assert filled.notes == "It shows a saint. Very shiny.\nMagic weapon."
 
 
 def test_dice_from_word_tables_stay_as_rules_text(data_dir):
@@ -258,4 +258,4 @@ def test_a_note_comes_before_the_notes_of_the_words_inside_it(data_dir):
 
     filled = fill(catalog.items["odd_blade"], catalog, random.Random(1))
 
-    assert filled.notes == "Magic weapon. 1d4 piercing. Quirk: of locating. You always know where it is. Wait..."
+    assert filled.notes == "Magic weapon.\n1d4 piercing.\nQuirk: of locating. You always know where it is. Wait..."

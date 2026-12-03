@@ -54,6 +54,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .issues { margin-bottom: .5rem; padding: .3rem .6rem; border-radius: 3px; }
 .issues ul { padding-left: 1.2rem; }
 .issues.warnings { border: 1px solid var(--warn); color: var(--warn); }
+.issues.notice { border: 1px solid var(--muted); color: var(--muted); }
 
 .owner { padding: .3rem .4rem .35rem; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
 .owner-head { display: flex; align-items: center; justify-content: space-between; gap: .25rem; margin-bottom: .15rem; }
@@ -106,7 +107,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .quick-item:last-child { border-bottom: none; }
 .quick-item .name { font-weight: 600; }
 .quick-item .value { color: var(--muted); font-size: .85em; white-space: nowrap; }
-.quick-item .notes { margin: .1rem 0 0; color: var(--muted); font-size: .85em; }
+.quick-item .notes { margin: .1rem 0 0; color: var(--muted); font-size: .85em; white-space: pre-line; }
 .tag.category { background: var(--border); }
 @media (max-width: 760px) { .generator { width: 100%; } }
 

@@ -10,7 +10,7 @@ Items with a table of their own (Deck of Many Things, Chaos Weapon) show a colla
 ## How items are picked
 
 - **Magic items**, like Robert's generator: first a kind by `MAGIC_KIND_WEIGHTS` in `app/quick_items.py` (single use 29, wondrous and rods 25, clothing 16, weapons 12, armor 10, jewelry 8, copied from his Type table), then an item of that kind. One-use items are marked "one use". Rarity and price are not shown.
-- **Mundane items:** anything not magic or a plot item, in the value band of the slider (1 gp and less up to 100 gp and more). Categories get a share by the square root of their size.
+- **Mundane items:** anything not magic or a plot item, in the value band of the slider (1 gp and less up to 100 gp and more). Books and letters and food and spices show up at every wealth. Categories get a share by the square root of their size.
 - Within a kind, templates that can roll many names (up to 20) count for more than one fixed item.
 
 ## Data status

@@ -173,3 +173,119 @@ def test_magic_weapons_replace_weapon_with_a_weapon_of_the_rolled_group():
         "[magic_weapon_list_bludgeoning] of Venom", "Arcane [magic_weapon_list_bludgeoning]"]
     assert word_tables["magic_weapon_list_bludgeoning"][0][0] == "Mace"
     assert word_tables["magic_weapon_list_bludgeoning"][0][4].startswith("Appearance: ")
+
+
+def side_by_side(*blocks):
+    """Sheet rows from side-by-side tables: ("range", header, [(weight, text)]) or ("list", header, [(name, desc)])."""
+    columns, height = [], 1 + max(len(rows) for _, _, rows in blocks)
+    for kind, header, rows in blocks:
+        if kind == "range":
+            col = [["", "", "", str(len(rows)), "", "", header]]
+            col += [["", str(i + 1), "-", str(i + 1), "1", str(w), text] for i, (w, text) in enumerate(rows)]
+        else:
+            col = [[str(len(rows)), "", header, ""]] + [[str(i + 1), "1", name, desc] for i, (name, desc) in enumerate(rows)]
+        width = len(col[0])
+        col += [[""] * width] * (height - len(col))
+        columns.append([row + ["", ""] for row in col])
+    return [sum((c[r] for c in columns), []) for r in range(height)]
+
+
+def test_magic_armor_replaces_armor_with_the_armor_type_and_shields_keep_their_names():
+    tabs = {"magic": [("Armor", side_by_side(
+        ("range", "Armor", [(1, "Chain mail"), (1, "Shield")]),
+        ("list", "All Armors", [("Armor of Mist", "The armor turns to mist on command."), ("Armor *", "A magic armor with a bonus power.")]),
+        ("list", "Heavy Armors", [("Weighty Armor", "Very heavy armor that slows you down.")]),
+        ("list", "Shields", [("Animated Shield", "It floats beside you and blocks attacks.")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert [w[0] for w in word_tables["magic_armor_any"]] == ["[magic_armor_chain_mail]", "[magic_armor_shield]"]
+    assert [w[0] for w in word_tables["magic_armor_chain_mail"]] == [
+        "[magic_armor_list_chain_mail] of Mist", "[quirk_table] [magic_armor_list_chain_mail]",
+        "Weighty [magic_armor_list_chain_mail]"]
+    assert word_tables["magic_armor_list_chain_mail"][0][0] == "Chain Mail"
+    assert word_tables["magic_armor_shield"][0][0] == "Animated Shield[magic_armor_list_shield_looks]"
+    assert word_tables["magic_armor_list_shield_looks"][0][4].startswith("Appearance: ")
+
+
+def test_single_use_candles_take_a_variant_and_potions_a_form_look():
+    tabs = {"magic": [("Single-use", side_by_side(
+        ("range", "Item", [(1, "Candle"), (1, "Potion"), (1, "Oil")]),
+        ("range", "Candle variant", [(1, "torch: Burns for 1 hour.")]),
+        ("range", "Form of generic item", [(1, "skull:")]),
+        ("list", "Candle", [("Vision Candle", "When burned, imparts true seeing in the area.")]),
+        ("list", "Potion", [("Potion of Healing", "You regain hit points when you drink it.")]),
+        ("list", "Oils, salves and liquids", [("Calming Oil", "Rub it on to calm down quickly.")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert word_tables["magic_single_use_candle"][0][0] == "Vision [magic_single_use_list_candle]"
+    assert word_tables["magic_single_use_list_candle"][0][::4] == ["Torch", "Burns for 1 hour."]
+    assert word_tables["magic_single_use_potion"][0][0] == "Potion of Healing[magic_single_use_list_potion_looks]"
+    assert word_tables["magic_single_use_list_potion_looks"][0][4].startswith("Appearance: A tiny animal skull")
+    oil = word_tables["magic_single_use_oil"][0][0]
+    assert word_tables[oil[oil.index("[") + 1:-1]][0][4].startswith("Appearance: The liquid smells")
+
+
+def test_wondrous_light_is_replaced_only_in_its_group_and_other_groups_get_their_own_look():
+    tabs = {"magic": [("Wondrous", side_by_side(
+        ("range", "Wondrous item", [(1, "Light_Mirrors"), (1, "Container")]),
+        ("list", "Light & MIrrors", [("Silent Light", "Its light makes no sound."), ("Driftglobe", "A floating glass globe.")]),
+        ("list", "Container", [("Bag of Light", "A bag that glows inside."), ("Barrel of Hiding", "You fit inside it.")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert [w[0] for w in word_tables["magic_wondrous_any"]] == [
+        "[magic_wondrous_light_and_mirrors]", "[magic_wondrous_container]"]
+    light, globe = (w[0] for w in word_tables["magic_wondrous_light_and_mirrors"])
+    assert light == "Silent [magic_wondrous_list_light_and_mirrors]"
+    assert globe.startswith("Driftglobe[magic_wondrous_list_light_and_mirrors_looks_")
+    bag, barrel = (w[0] for w in word_tables["magic_wondrous_container"])
+    assert bag.startswith("Bag of Light[") and barrel.startswith("Barrel of Hiding[") and bag != barrel
+
+
+def test_bonus_powers_starting_with_of_go_after_the_name():
+    tabs = {"magic": [("Rod, staff & wand", side_by_side(
+        ("range", "Type", [(1, "Staff")]),
+        ("list", "Staffs", [("Staff *", "A staff with a bonus power.")]),
+    ))], "quirk": [("Power", side_by_side(
+        ("range", "Table", [(1, "Magic")]),
+        ("list", "Magic", [("Glowing", "It glows."), ("of Sight", "You see far."), ("of Flight", "You fly.")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert [w[:2] for w in word_tables["magic_rods_staff"]] == [
+        ["[quirk_table_before] Staff[magic_rods_list_staff_looks]", 1],
+        ["Staff [quirk_table_after][magic_rods_list_staff_looks]", 1]]
+
+
+def test_found_texts_cost_what_the_varlyn_item_they_are_costs():
+    tabs = {"loot": [("Tables", side_by_side(
+        ("range", "Text", [(1, "a nameless book containing tales."), (1, "[paper]."), (1, "a deed")]),
+        ("range", "Paper", [(1, "{2-30} sheets of parchment"), (1, "a painting")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set(), {"book": 25, "parchmentonesheet": 0.1})
+
+    assert [w[2] for w in word_tables["loot_text"]] == [25, "", 2]
+    assert [w[2] for w in word_tables["loot_paper"]] == [1.6, 2]
+
+
+def test_wonder_descriptions_are_word_notes_so_their_keywords_are_rolled():
+    tab = grid(
+        ["", "", "Bag of Beans", "", "d2"],
+        ["", "d2", "A {plus}bag with several large beans inside."],
+        ["", "1", "Toads crawl forth."],
+        ["", "2", "A tree springs up."],
+    )
+
+    word_tables, items, _ = build({"wonder": [("Misc items", tab)]}, set())
+
+    row = items["wondrous/import_things_of_wonder.csv"][0]
+    assert (row[1], row[12]) == ("[wonder_bag_of_beans_text]", "")
+    assert word_tables["wonder_bag_of_beans_text"] == [
+        ["Bag of Beans", 1, "", "", "A [keyword_plus] bag with several large beans inside."]]

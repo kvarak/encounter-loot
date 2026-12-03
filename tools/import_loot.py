@@ -1,4 +1,4 @@
-"""Command line for app/importers/loot.py (`make import-loot`)."""
+"""Command line for app/importers/loot/ (`make import-loot`)."""
 
 import sys
 from pathlib import Path

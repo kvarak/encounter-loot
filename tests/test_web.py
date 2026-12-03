@@ -37,6 +37,17 @@ def test_errors_and_warnings_are_shown_separately(data_dir):
     assert "colour" in warnings and "value_gp" not in warnings
 
 
+def test_errors_while_the_sheets_import_are_explained_not_shown_as_broken(data_dir):
+    replace(data_dir / "items/consumables.csv", ",50,0.5,false,false", ",fifty,0.5,false,false")
+    app = create_app(data_dir, runtime_import=False)
+    app.state.data_status.running = True
+
+    page = TestClient(app).get("/").text
+
+    assert "Data errors" not in page
+    assert "being imported" in page and "need imported items" in page
+
+
 def test_data_dir_env_is_respected(data_dir, monkeypatch):
     replace(data_dir / "items/weapons_armor.csv", "dagger,Dagger,", "dagger,From DATA_DIR,")
     monkeypatch.setenv("DATA_DIR", str(data_dir))
