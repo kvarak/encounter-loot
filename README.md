@@ -6,7 +6,7 @@ Random loot for D&D 5e with the Varlyn rules: pick a number and roll magic items
 
 ## Credits
 
-**Made by people, not AI.** Every item, list and description was written by people; the app only rolls dice on them. Thank you to everyone who shares their work openly:
+**Data made by people, not AI.** Every item, list and description was written by people; the app only rolls dice on them. The app's code and the parser were written with LLM assistance. Thank you to everyone who shares their work openly:
 
 - **Loot sheets:** the loot generator Google Sheets by [Robertrigo](https://github.com/Robertrigo).
 - **Varlyn:** equipment, rules and gods from [dnd.rigo.nu](https://dnd.rigo.nu).
