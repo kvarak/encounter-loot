@@ -1,8 +1,9 @@
 """Import the loot generator sheets: `make import-loot` (or `python tools/import_loot.py [--cache DIR]`), or at
 run time (see app/runtime_import.py).
 
-Six public Google Sheets by Robertrigo (https://github.com/Robertrigo) hold random tables: pocket loot, a nonmagical loot generator, magic items,
-item quirks, things of wonder and extra equipment. Their tables become word tables in
+Public Google Sheets by Robertrigo (https://github.com/Robertrigo) hold random tables: pocket loot, a nonmagical
+loot generator, magic items, item quirks, things of wonder and extra equipment, plus the shared word lists
+([_w_Color] and friends, in the Wild sheet) and spells by level ({spell,N}, in the Spells sheet). Their tables become word tables in
 data/word_tables/imported/ and a few items per sheet become the entry points that loot tables and
 quick items can pick (the import_*.csv files in the kind folders of data/items/, such as
 weapons/import_magic_finds.csv). Run it again to refresh; do not hand-edit the output.
@@ -35,7 +36,7 @@ ITEM_HEADER = ["id", "name", "plural", "category", "subtype", "rarity", "value_g
 
 SHEET_TITLES = {  # as named in Google Drive
     "pockets": "In the pockets of...", "loot": "Loot - nonmagical", "magic": "Magic Items", "quirk": "Quirk",
-    "wonder": "Things of Wonder", "equipment": "Equipment",
+    "wonder": "Things of Wonder", "equipment": "Equipment", "wild": "Wild", "spells": "Spells",
 }
 SHEETS = {
     "pockets": "1ohcDnC-1JzWsgt2tRwmVoUrNbSBPoMAF_BH3dQsRg-A",
@@ -44,6 +45,8 @@ SHEETS = {
     "quirk": "1RQTuH98PCK3bA1Yb3TLH794bDLjp1hx5n6GOp6EzJ3E",
     "wonder": "1OMfauj5LzIg9qt4L-hRN9Fb4bSkZe3PJ_v5MU8TeSLg",
     "equipment": "1tMo_M3iqelQ6D77bDMStlcUI-tEU5RLgw09g1ldwAl0",
+    "wild": "1xELm7JdcJkZCXlK9voILs4YzlZMhke91X8cJoQfw6O0",  # the shared word lists ([_w_Color] and friends)
+    "spells": "1Lsmu72Ssq48d7Df2zqYDFUoHsdsOb7K1L_u1FshKJWc",  # {spell,N}
 }
 
 NUM = re.compile(r"^\d+$")
@@ -52,42 +55,29 @@ ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5"}
 SOURCE_LENGTH = 15  # columns with shorter texts on average are sources ("Here", "DMG") or labels, not descriptions
 
 # {keyword}s the sheets use for repeated choices.
+# Keywords, as Robert's generator (parse() in its Apps Script) fills them in.
 KEYWORDS = {
-    "plus": "{;+1 ;+1 ;+2 }",
-    "frequency": "{once per day;once per short rest;three times per day;once per long rest;once per week}",
-    "frequance": "{once per day;once per short rest;three times per day;once per long rest;once per week}",
-    "damagetype": "[damage_type]",
-    "deity": "{a forgotten god;the god of the dead;a sea goddess;a trickster god;the sun god;a nature spirit}",
+    "plus": "[keyword_plus] ",  # the space after it: word tables cannot keep spaces at the ends of a word
+    "frequency": "This power can be used {once;twice;three times} between each {short;long} rest.",
+    "frequance": "This power can be used {once;twice;three times} between each {short;long} rest.",
+    "damagetype": "{bludgeoning;piercing;slashing;acid;cold;fire;force;lightning;necrotic;poison;psychic;radiant;thunder}",
+    "deity": "[deity]",  # his getDeity() is not shared; the Varlyn gods (data/word_tables/deity.csv) stand in
     "stat": "{Strength;Dexterity;Constitution;Intelligence;Wisdom;Charisma}",
     "xx": "",
 }
+PLUS_WORDS = [["+3", 1], ["+2", 10], ["+1", 100], ["", 389]]  # 1, 10 and 100 in 500
+SPELL = re.compile(r"\{spell,(\d)\}", re.I)  # {spell,1}: a random spell of that level from the Spells sheet
 
-# Shared word lists (`[_w_Color]` and friends) live outside the shared sheets; these stand in for them.
-FALLBACKS = {
-    "color": "red;blue;green;yellow;black;white;grey;purple;orange;brown;crimson;gold;silver;teal;pink",
-    "animalsmall": "cat;rat;crow;frog;fox;rabbit;owl;snake;toad;weasel;bat;squirrel;hedgehog;mouse;sparrow",
-    "animallarge": "bear;horse;wolf;stag;boar;lion;bull;elk;tiger;eagle;shark;ox;camel;elephant",
-    "creature": "goblin;orc;troll;ogre;dragon;giant;ghost;wraith;demon;devil;fairy;mermaid;owlbear;basilisk;harpy",
-    "specificcreature": "a goblin chief;a lonely troll;an old red dragon;a hag;a vampire lord;a lich;a unicorn;a fallen angel",
-    "creatureaberration": "beholder;mind flayer;aboleth;gibbering mouther;chuul",
-    "creaturecelestial": "angel;pegasus;unicorn;couatl;deva",
-    "creatureconstruct": "golem;animated armor;homunculus;clockwork soldier;shield guardian",
-    "creaturedragon": "red dragon;blue dragon;green dragon;black dragon;white dragon;gold dragon;wyvern",
-    "creatureelemental": "fire elemental;water elemental;earth elemental;air elemental;salamander",
-    "creaturefey": "pixie;sprite;dryad;satyr;hag;redcap",
-    "creaturefiend": "demon;devil;imp;hell hound;succubus;rakshasa",
-    "creaturegiant": "hill giant;stone giant;frost giant;fire giant;cloud giant;ettin;ogre",
-    "creaturehumanoid": "human;elf;dwarf;halfling;gnome;orc;goblin;kobold;lizardfolk",
-    "creaturemonstrosity": "owlbear;manticore;chimera;griffon;basilisk;harpy;minotaur",
-    "creatureooze": "gelatinous cube;black pudding;ochre jelly;grey ooze",
-    "creatureplant": "treant;shambling mound;myconid;awakened tree;vine blight",
-    "creatureundead": "skeleton;zombie;ghoul;ghost;wraith;vampire;lich;mummy",
-    "curse": "bad luck;nightmares;a nagging cough;an unquenchable thirst;itching;forgetfulness;sneezing fits",
-    "smell": "roses;smoke;old socks;wet dog;lavender;rotten eggs;fresh bread;the sea;pine;vinegar",
-    "liquid": "water;wine;oil;ink;blood;milk;honey;vinegar",
-    "sound": "a low hum;a bell;whispering;laughter;a wolf's howl;thunder;a heartbeat;singing",
-    "deity": "a forgotten god;the god of the dead;a sea goddess;a trickster god;the sun god;a nature spirit",
-    "randomword": "moon;ember;thistle;oath;hollow;quill;marrow;lantern;frost;whisper;cinder;willow",
+# Wild sheet tabs taken whole: word lists the shared lists below refer to ([verbBecomes], [Bodypart] and so on).
+WILD_TABS = {"Adjective", "Verb", "Creature", "Substantiv"}
+# The shared word lists ([_w_Color] and friends) in the Wild sheet: reference key -> table header there.
+WILD_LISTS = {
+    "color": "Color", "smell": "Smell", "sound": "Sound", "curse": "Curse", "randomword": "randomWord",
+    "creature": "Creature", "specificcreature": "SpecificCreature", "animallarge": "Animal - large",
+    "animalsmall": "Animal - small", "creatureoooze": "Ooze",  # sheet typo
+    **{f"creature{kind}": kind.capitalize() for kind in (
+        "aberration", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid",
+        "monstrosity", "ooze", "plant", "undead")},
 }
 # References that name a table differently from its header: reference key -> (sheet, tab slug, header).
 ALIASES = {
@@ -112,7 +102,7 @@ ALIASES = {
     "spellbook": ("magic", "wondrous", "Spellbook magic"),
 }
 NOT_TABLES = {"xx", "typespecifictable"}  # not tables in the shared sheets (type-specific quirks: see TYPE_QUIRKS)
-OWN_TABLES = {"damage_type"}  # app word tables the keywords map to
+OWN_TABLES = {"deity", "keyword_plus"}  # word tables the keywords map to (deity is an app table)
 CATEGORY_VALUES = {"armor": 10, "clothing": 1, "container": 1, "jewelery": 10, "text": 2, "weapon": 5, "other": 1}
 # Items go to data/items/<kind>/, so a quick-items pill covers one kind of item from every source.
 FOUND_KINDS = {  # loot type -> (folder, category)
@@ -147,6 +137,14 @@ EXTRA_NOTES = {
     "curse": "Curse: [Curse]",
     "rolltwice": ROLL_TWICE,
 }
+# Robert's generator (quirk() in its Apps Script) differs from the sheet's Extra table here: corruption 3 and curse 2
+# in 100, and weapons, wands and staffs have 2 in 100 of being intelligent (taken from None).
+EXTRA_ODDS = {"corruption": 3, "curse": 2}
+INTELLIGENT_TABS = {"weapon", "rod_staff_wand"}
+INTELLIGENT_ODDS = 2
+# An intelligent item also gets one more extra (his quirk(itemType, 60)); its tables are on the quirk sheet's Subtables.
+INTELLIGENT = ("Intelligent item: INT {4-20}, WIS {4-20}, CHA {4-20}. [Communication] Hearing and normal vision out "
+               "to {30;60;90;120} feet. [Characteristics] [Purpose]")
 TYPE_QUIRKS = {  # magic sheet tab -> its "type specific" quirk tables in the quirk sheet
     "armor": "{[Armor Extra];[Armor Extra];[Shield Extra]}",
     "weapon": "{[Weapon Quirk All];[Weapon Quirk All];[Metal weapon quirks];[Ranged weapon quirks]}",
@@ -360,6 +358,11 @@ class Resolver:
             n += 1
         return f"{base}_{n}"
 
+    def wild(self, name: str) -> Block | None:
+        """The Wild sheet word list a [_w_...] reference names."""
+        header = WILD_LISTS.get(key(name.removeprefix("_w_")), "")
+        return next((b for b in self.blocks if b.sheet == "wild" and key(b.header) == key(header)), None)
+
     def find(self, name: str, sheet: str, tab: str) -> Block | None:
         k = key(re.sub(r"^_[a-z]_(tables)?", "", name))
         if k in ALIASES:
@@ -381,22 +384,21 @@ def convert(text: str, block: Block, resolver: Resolver, report: Report) -> str:
     text = clean(html.unescape(re.sub(r"<[^>]+>", "", text.replace("\n", " "))))
     text = re.sub(r"[\[{]([A-Za-z]+)\}", r"{\1}", text)  # sheet typo "[frequency}"
     text = re.sub(r"\{([A-Za-z]+)\}", lambda m: KEYWORDS.get(m.group(1).lower(), m.group(0)), text)
+    text = SPELL.sub(r"[spells_level_\1]", text)
 
     def ref(match: re.Match) -> str:
         name = match.group(1)
-        if "=" in name or name in OWN_TABLES:
+        if "=" in name or name in OWN_TABLES or name.startswith("spells_level_"):
             return match.group(0)
         if key(name) in NOT_TABLES:
             return ""
-        fallback = key(re.sub(r"^_[a-z]_", "", name))
-        if name.startswith("_w_") and fallback in FALLBACKS:
-            return f"[sheet_{fallback}]"  # a shared word list, not the sheet table with the same name
+        if name.startswith("_w_") and (target := resolver.wild(name)):
+            return f"[{target.id}]"  # a shared word list in the Wild sheet, not a table with the same name
         if target := resolver.find(name, block.sheet, block.tab):
             return f"[{target.id}]"
-        if fallback in FALLBACKS:
-            return f"[sheet_{fallback}]"
         report.missing(name, f"{block.sheet}/{block.tab}")
-        return f"({name})"  # a GM note such as [Party Number], kept readable
+        readable = re.sub(r"^_[a-z]_", "", name).lower() if name.startswith("_") else name
+        return f"({readable})"  # a GM note such as [Party Number] or a shared list we lack, kept readable
 
     text = REF.sub(ref, text)
     try:
@@ -501,16 +503,32 @@ def build(tabs: Tabs, existing_names: set[str]) -> tuple[WordTables, Items, Repo
     report = Report()
     blocks = [b for sheet in ("pockets", "loot", "magic", "quirk") for tab, raw in tabs.get(sheet, [])
               for b in find_blocks(sheet, tab, raw) if b.entries]
+    wild_headers = {key(h) for h in WILD_LISTS.values()}
+    blocks += [b for tab, raw in tabs.get("wild", []) for b in find_blocks("wild", tab, raw)
+               if b.entries and (tab in WILD_TABS or key(b.header) in wild_headers)]
     sheets = Sheets(tabs, blocks, Resolver(blocks, report), report)
     sheets.word_tables = {b.id: words_for(b, sheets.resolver, report, _headers(blocks)) for b in blocks}
-    for name, words in FALLBACKS.items():
-        sheets.word_tables[f"sheet_{name}"] = [[w, 1, "", "", ""] for w in words.split(";")]
+    sheets.word_tables["keyword_plus"] = [[text, weight, "", "", ""] for text, weight in PLUS_WORDS]
+    sheets.word_tables.update(spell_tables(tabs.get("spells", [])))
     _pocket_items(sheets)
     _found_items(sheets)
     _magic_items(sheets)
     _wonder_items(sheets)
     _equipment_items(sheets, existing_names)
     return sheets.word_tables, sheets.items, report
+
+
+def spell_tables(tabs: list[tuple[str, list[list[str]]]]) -> WordTables:
+    """spells_level_0 ... spells_level_9 from the Spells tab of the Spells sheet (columns Name and Level)."""
+    rows = next((raw for tab, raw in tabs if tab == "Spells"), [])
+    if not rows:
+        return {}
+    name, level = rows[0].index("Name"), rows[0].index("Level")
+    tables: WordTables = {}
+    for row in rows[1:]:
+        if len(row) > max(name, level) and row[name].strip() and row[level].strip().isdigit():
+            tables.setdefault(f"spells_level_{row[level].strip()}", []).append([clean(row[name]), 1, "", "", ""])
+    return tables
 
 
 def _headers(blocks: list[Block]) -> dict[tuple[str, str, str], Block]:
@@ -580,10 +598,17 @@ def _extra_table(sheets: Sheets, slug: str) -> str:
         note = EXTRA_NOTES.get(key(entry.text), "")
         if key(entry.text) == "typespecifictable":
             note = f"Quirk: {type_quirks}." if type_quirks else ""
-        rows.append(["", max(1, entry.weight), "", "", sheets.convert(note, "quirk", "Start") if note else ""])
+        weight = EXTRA_ODDS.get(key(entry.text), max(1, entry.weight))
+        if key(entry.text) == "none" and slug in INTELLIGENT_TABS:
+            weight -= INTELLIGENT_ODDS
+        rows.append(["", weight, "", "", sheets.convert(note, "quirk", "Start") if note else ""])
     table_id = f"magic_extra_{slug}"
     once = [r for r in rows if r[4] != ROLL_TWICE]
     sheets.word_tables[f"{table_id}_once"] = once
+    if slug in INTELLIGENT_TABS:
+        sheets.word_tables[f"{table_id}_power"] = [r for r in once if r[4]]  # an extra, never None
+        rows.append(["", INTELLIGENT_ODDS, "", "",
+                     f"[{table_id}_power] " + sheets.convert(INTELLIGENT, "quirk", "Subtables")])
     twice = f"[{table_id}_once] [{table_id}_once]"
     sheets.word_tables[table_id] = [r if r[4] != ROLL_TWICE else ["", r[1], "", "", twice] for r in rows]
     return table_id

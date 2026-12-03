@@ -1,7 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-+3,4,,,+3 bonus to AC while you wear it.
-of invulnerability,1,,,"Requires attunement. Resistance to nonmagical damage; once per day, become immune to it for 10 minutes."
-of the dwarven plate,2,,,"+2 bonus to AC. When an effect would push you or knock you prone, you can reduce the distance by up to 10 feet."
-of etherealness,1,,,"Requires attunement. Once per day, cast etherealness on yourself."
-of [damage_type] immunity,2,,,Requires attunement. You are immune to damage of the named type.
-of the spellguard,2,,,"Requires attunement. Advantage on saving throws against spells, and spell attacks have disadvantage against you."

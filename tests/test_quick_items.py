@@ -75,14 +75,14 @@ def test_generation_only_picks_from_chosen_sources(catalog):
 def test_templates_outweigh_fixed_items(catalog):
     from dataclasses import replace
 
-    from app.quick_items import _magic
+    from app.quick_items import _magic_by_kind
 
     base = catalog.items["cloak_protection"]
     template, fixed = replace(base, id="many_cloaks"), replace(base, id="one_ring")
     weights = {"many_cloaks": 20, "one_ring": 1}
     rng = random.Random(1)
 
-    picks = Counter(_magic([template, fixed], rng, "poor", lambda i: weights[i.id]).id for _ in range(2000))
+    picks = Counter(_magic_by_kind([template, fixed], rng, "poor", lambda i: weights[i.id]).id for _ in range(2000))
 
     assert picks["many_cloaks"] > 10 * picks["one_ring"] > 0
 
@@ -140,3 +140,15 @@ def test_origins_come_from_the_file_name_and_can_be_left_out(data_dir):
     assert only_open5e == {"Vault orb"}
     assert "Vault orb" not in without_open5e and "Varlyn orb" in without_open5e
 
+
+
+def test_magic_kind_is_picked_first_by_its_weight_not_by_how_many_items_it_has(data_dir):
+    write_magic(data_dir / "items/weapons/import_magic_finds.csv", *[f"sword_{n},Sword {n}" for n in range(30)])
+    write_magic(data_dir / "items/armor/import_magic_finds.csv", "plate,Magic plate")
+    catalog = load_catalog(data_dir)
+    rng = random.Random(4)
+
+    kinds = Counter(catalog.items[next(i.id for i in catalog.items.values() if i.name == q.text)].source
+                    for _ in range(800) for q in generate(catalog, rng, "magic", "average", 1, {"weapons", "armor"}))
+
+    assert 0.65 < kinds["armor"] / kinds["weapons"] < 1.05  # 10 to 12, although there are 30 swords and 1 armor

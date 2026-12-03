@@ -138,6 +138,7 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .data-status { margin-left: auto; color: var(--muted); font-size: .8em; }
 .credits-link { color: var(--muted); font-size: .8em; }
 .credits { max-width: 50rem; }
+.credits .human-made { padding: .4rem .6rem; border-left: 3px solid var(--accent); background: var(--panel); }
 .credits dt { margin-top: .6rem; font-weight: 600; }
 .credits dd { margin: .15rem 0 0 1rem; color: var(--muted); }
 .credits a, .credits-link:hover { color: var(--accent); }

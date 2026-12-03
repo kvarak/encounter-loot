@@ -1,4 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-plus_one_shield,+1 shield,,magic_item,armor,uncommon,500,6,false,true,humanoid;armed,armor;shield;usable,"While holding this shield, you have a +1 bonus to AC in addition to the shield's normal bonus, +3 AC in total."
-animated_shield,Animated shield,,magic_item,armor,very_rare,6000,6,true,true,humanoid;armed,armor;shield;usable,"Requires attunement. As a bonus action, the shield animates and floats in your space to protect you for 1 minute, leaving your hands free, while still granting its +2 AC."
-magic_armor,[armor_prefix] [category=armor] [armor_suffix],,magic_item,armor,uncommon,0,0,false,true,humanoid;armed,armor;usable,Magic armor.

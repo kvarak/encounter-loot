@@ -1,6 +1,7 @@
 """Quick items: a handful of random magic or mundane items.
 
-Magic items are any magic item, lasting or one use; mundane items come from a value band set by wealth, from
+Magic items are any magic item, lasting or one use, picked like Robert's generator: first a kind (weapons, armor,
+potions and so on) by MAGIC_KIND_WEIGHTS, then an item of that kind; mundane items come from a value band set by wealth, from
 poor to rich. Items are weighted by their variety (a template that rolls many names counts for
 more than one fixed item). Mundane categories get a share by the square root of their size, so a
 band full of poisons still gives varied results without a one-item category taking over. Both can
@@ -28,6 +29,10 @@ VALUE_BANDS = {  # inclusive gp range of the item's base value
     "rich": (100, float("inf")),
 }
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
+# How often each kind of magic item is rolled, whatever its number of items: copied from the Type table of Robert's
+# Magic Items sheet (Items tab), which his generator rolls on first. Rods, staffs and wands share wondrous (17 + 8).
+MAGIC_KIND_WEIGHTS = {"potions_and_consumables": 29, "wondrous": 25, "clothing": 16, "weapons": 12, "armor": 10,
+                      "jewelry_and_art": 8}
 LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets and junk"}
 
 
@@ -36,7 +41,6 @@ ORIGINS = [
     ("dnd_", "varlyn", "Varlyn", "Varlyn equipment sheet and the alchemical, herbal and poison rules pages on dnd.rigo.nu"),
     ("import_", "loot_sheets", "Loot sheets", "The loot generator sheets by Robertrigo: pocket loot, nonmagical loot, magic items, quirks and things of wonder"),
     ("created_open5e", "open5e", "Open5e", "Open5e: SRD 5.1 and 5.2, Level Up A5e, Vault of Magic, Black Flag, Tome of Heroes and Tal'Dorei"),
-    ("created_5epub", "5epub", "5e.pub", "Homebrew magic items from The Pub (5e.pub)"),
     ("created_fcg", "fcg", "FCG", "Fantasy Content Generator by Tom Gray: found loot and magic weapons"),
     ("", "custom", "Custom", "Items written for this app"),
 ]
@@ -107,7 +111,7 @@ def generate(
     origins: set[str] | None = None,
 ) -> list[QuickItem]:
     """`sources` limits the kinds (item folders) and `origins` where items come from; None means all."""
-    pick = _magic if kind == "magic" else _mundane
+    pick = _magic_by_kind if kind == "magic" else _mundane
     candidates = [i for i in catalog.items.values()
                   if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)]
     results: list[QuickItem] = []
@@ -124,10 +128,17 @@ def generate(
     return results
 
 
-def _magic(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
-    """Any magic item, by variety; wealth does not matter for magic items."""
-    pool = _sorted(i for i in candidates if is_magic(i))
-    return weighted_choice(pool, rng, weight=weight) if pool else None
+def _magic_by_kind(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
+    """A kind first by MAGIC_KIND_WEIGHTS (other kinds count as the lightest), then a magic item of it by variety;
+    wealth does not matter for magic items."""
+    by_kind: dict[str, list[Item]] = {}
+    for item in _sorted(i for i in candidates if is_magic(i)):
+        by_kind.setdefault(item.source, []).append(item)
+    if not by_kind:
+        return None
+    lightest = min(MAGIC_KIND_WEIGHTS.values())
+    kind = weighted_choice(sorted(by_kind), rng, weight=lambda k: MAGIC_KIND_WEIGHTS.get(k, lightest))
+    return weighted_choice(by_kind[kind], rng, weight=weight)
 
 
 def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:

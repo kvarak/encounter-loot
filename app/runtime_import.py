@@ -33,6 +33,9 @@ COOLDOWN_SECONDS = 300  # a reload asked for sooner after the last attempt is ig
 IMPORTED_ITEMS = ("dnd_*.csv", "import_*.csv")
 IMPORTED_WORDS = Path("word_tables") / "imported"
 STAMP = "imported_at"
+VERSION_FILE = "version"
+# Raise when the importers' output changes, so caches written by older importers are ignored.
+IMPORT_VERSION = "4"
 
 # The loot generator's Google Sheets, counted in the data status (the Varlyn equipment sheet is the Varlyn source).
 SHEET_SOURCES = list(loot.SHEET_TITLES.values())
@@ -87,6 +90,7 @@ def save_imports(data: Path, cache: Path, imported_at: datetime) -> None:
         (staging / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(data / path, staging / path)
     (staging / STAMP).write_text(imported_at.isoformat())
+    (staging / VERSION_FILE).write_text(IMPORT_VERSION)
     shutil.rmtree(old, ignore_errors=True)
     if current.exists():
         current.rename(old)
@@ -94,10 +98,17 @@ def save_imports(data: Path, cache: Path, imported_at: datetime) -> None:
     shutil.rmtree(old, ignore_errors=True)
 
 
+def cache_is_current(current: Path) -> bool:
+    version = current / VERSION_FILE
+    return version.exists() and version.read_text().strip() == IMPORT_VERSION
+
+
 def load_starting_data(base: Path, cache: Path | None) -> tuple[Catalog, DataStatus]:
     """The data to start with: the data folder plus the cached import when there is a good one."""
     current = cache / "current" if cache else None
-    if current is not None and (current / STAMP).exists():
+    if current is not None and (current / STAMP).exists() and not cache_is_current(current):
+        logger.warning("cached import is from an older importer, starting from the data folder")
+    elif current is not None and (current / STAMP).exists():
         folder = combined(base, current)
         try:
             catalog = load_catalog(folder)

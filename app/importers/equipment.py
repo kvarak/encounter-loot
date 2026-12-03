@@ -330,8 +330,7 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
                 notes=f"Shield, {armor_text(ac)}." if subtype == "shield" else f"{subtype.capitalize()} armor, {armor_text(ac)}."))
         elif name in AMMUNITION:
             id_, display, plural, tags, usage_die = AMMUNITION[name]
-            note = (f"Ammunition stack, full at usage die {usage_die}. Roll the usage die after use; on a 1 or 2 it "
-                    "shrinks one step (d12, d10, d8, d6, d4, then the last piece)." if usage_die else short(description))
+            note = f"Ammunition stack, usage die {usage_die} (Varlyn usage dice)." if usage_die else short(description)
             add("ammunition.csv", item_row(
                 id=id_, name=display, plural=plural, category="ammunition", subtype="ammunition",
                 value_gp=price or 0, weight_lb=parse_weight(r.get("Weight")),

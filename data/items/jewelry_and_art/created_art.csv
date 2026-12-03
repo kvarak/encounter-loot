@@ -1,4 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-art_object_minor,[art_material_common] [art_form] [art_decoration_minor],,treasure,art,standard,25,1,false,false,any,valuable,Art object.
-art_object_fine,[art_material_precious] [art_form] [art_decoration_fine],,treasure,art,standard,250,1,false,false,any,valuable,Art object.
-art_object_grand,[art_material_rare] [art_form] [art_decoration_grand],,treasure,art,standard,750,1,false,false,any,valuable,Art object.

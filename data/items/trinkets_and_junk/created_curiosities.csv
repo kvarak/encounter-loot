@@ -1,3 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-curiosity,[curio_condition] [curio_object] [curio_detail],,curiosity,oddity,standard,0.5,1,false,false,any,curiosity,A curiosity of little value but plenty of questions.
-curiosity_collectors,[curio_condition] [art_material_common] [curio_object] [curio_detail],,curiosity,oddity,standard,5,1,false,false,any,curiosity;valuable,An odd little object that a collector would pay for.

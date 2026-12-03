@@ -1,6 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-+2,3,,,+2 bonus to AC while you wear it.
-of [damage_type] resistance,4,,,Requires attunement. You have resistance to damage of the named type.
-of the unbowed,2,,,Critical hits against you become normal hits.
-of arrow-catching,2,,,"Once per turn when a ranged weapon attack hits you, reduce the damage by 1d10 + 3."
-of the phoenix,1,,,"Requires attunement. Once per week, when you drop to 0 hit points, you burst into harmless flame and drop to 1 hit point instead."

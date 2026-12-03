@@ -160,5 +160,16 @@ def test_reload_imports_in_the_background_and_is_ignored_while_busy_or_just_afte
 def test_the_status_counts_the_source_sheets():
     page = TestClient(create_app(DATA, runtime_import=False)).get("/").text
 
-    assert "Loot sheets: 6 sources," in page
-    assert "In the pockets of..., Loot - nonmagical, Magic Items, Quirk, Things of Wonder, Equipment" in page
+    assert "Loot sheets: 8 sources," in page
+    assert "In the pockets of..., Loot - nonmagical, Magic Items, Quirk, Things of Wonder, Equipment, Wild, Spells" in page
+
+
+def test_a_cache_from_an_older_importer_is_ignored(monkeypatch, data_dir, tmp_path):
+    fake_imports(monkeypatch)
+    cache = tmp_path / "cache"
+    import_fresh(data_dir, cache)
+    (cache / "current/version").write_text("old")
+
+    catalog, status = load_starting_data(data_dir, cache)
+
+    assert status.source == "repository" and "fresh_find" not in catalog.items

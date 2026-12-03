@@ -1,6 +1,0 @@
-text,weight,value_gp,value_multiplier,notes
-[weapon_suffix_common],8,100,,
-[weapon_suffix_uncommon],6,400,,
-[weapon_suffix_rare],3,2000,,
-[weapon_suffix_very_rare],1,8000,,
-"called ""[weapon_name]""",1,1500,,"Requires attunement. A named weapon with a history: +1 bonus to attack and damage rolls, and once per day it lets you know the name and nature of the last creature it killed. Someone will recognize it."

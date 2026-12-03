@@ -8,7 +8,7 @@ The app runs at https://loot.kvarak.net on glader (a Raspberry Pi), set up like 
 2. On a push to `main`, the `app` image is published as `ghcr.io/kvarak/encounter-loot:latest` for `linux/amd64` and `linux/arm64`.
 3. On glader, cron runs `update.sh` every 15 minutes. It pulls the image and recreates the container only when the image changed.
 
-So a code change is live within about 15 minutes of reaching `main`. The image holds only the custom data; the imported data comes from the sheets at run time (below), so sheet edits need no new image.
+So a code change is live within about 15 minutes of reaching `main`. The image holds only the committed data (Open5e, FCG and the word tables); the imported data comes from the sheets at run time (below), so sheet edits need no new image.
 
 ## Files
 
@@ -39,11 +39,11 @@ sudo certbot --nginx -d loot.kvarak.net
 
 The app fetches its imported data itself. The compose file sets `IMPORT_AT_RUNTIME: "1"` and `IMPORT_CACHE_DIR: /cache`, with a named volume `cache` mounted there; `IMPORT_EVERY_HOURS` (default 24) sets how often.
 
-- At start, the app loads the custom data from the image plus the last good import from the cache. Without a cache (the very first start) it has only the custom data until the first import finishes, and the records that need imported items show as errors meanwhile.
+- At start, the app loads the committed data from the image plus the last good import from the cache. Without a cache (the very first start) it has only the custom data until the first import finishes, and the records that need imported items show as errors meanwhile.
 - A background job imports the equipment sheet, the rules pages (downloaded from GitHub) and the loot generator sheets into a scratch copy in `/tmp` (a tmpfs), then loads it. It runs soon after start, or when the cached import gets `IMPORT_EVERY_HOURS` old, and then every `IMPORT_EVERY_HOURS`.
 - The new data is used, and saved to the cache, only if it loads without errors. Otherwise the current data stays and the reason is shown.
-- Only imported files are cached, so a new image with new custom data still uses it.
-- Every page shows where its data came from at the top right ("Loot sheets: 6 sources, 722 items, loaded 2 Dec 14:23 UTC · reload"); hover for the source names. `GET /api/data-status` returns the same as JSON, with `source` set to `repository`, `cache` or `live import`.
+- Only imported files are cached, so a new image with new data in `data/` still uses it. The cache records the importer version (`IMPORT_VERSION` in `app/runtime_import.py`); a cache from an older importer is ignored and a fresh import runs soon after start.
+- Every page shows where its data came from at the top right ("Loot sheets: 8 sources, 673 items, loaded 2 Dec 14:23 UTC · reload"); hover for the source names. `GET /api/data-status` returns the same as JSON, with `source` set to `repository`, `cache` or `live import`.
 - The **reload** link starts an import right away. It shows "reloading…" until done; reload the page to use the new data. Clicks while an import runs, or within 5 minutes of the last attempt, are ignored, since anyone can click it.
 
 A full import takes under a minute on a laptop; expect a few minutes on the Pi. To start over, remove the volume (`docker compose down -v`).

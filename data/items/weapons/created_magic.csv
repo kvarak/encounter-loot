@@ -1,2 +1,0 @@
-id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
-magic_weapon,[weapon_prefix] [category=weapon] [weapon_suffix],,magic_item,weapon,uncommon,0,0,false,true,humanoid;armed,weapon;usable,Magic weapon.

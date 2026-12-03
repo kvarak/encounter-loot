@@ -48,11 +48,13 @@ def test_references_keywords_and_fallbacks_are_converted():
     resolver = Resolver(blocks, report)
     block = Block("loot", "Container", "Test", [])
 
-    text = convert("A [containerHard] with [containerInsideLiquid], [_w_Color] and {plus}<i>shiny</i> [Party Number]",
-                   block, resolver, report)
+    text = convert("A [containerHard] with [containerInsideLiquid], [_w_Color] and {plus}<i>shiny</i> [Party Number] "
+                   "of {deity}, casting {spell,2}. {frequency}", block, resolver, report)
 
-    assert text == "A [loot_container_hard] with [loot_inside_liquid], [sheet_color] and {;+1 ;+1 ;+2 }shiny (Party Number)"
-    assert list(report.unresolved) == ["Party Number"]
+    assert text == ("A [loot_container_hard] with [loot_inside_liquid], (color) and [keyword_plus] shiny "
+                    "(Party Number) of [deity], casting [spells_level_2]. This power can be used "
+                    "{once;twice;three times} between each {short;long} rest.")
+    assert list(report.unresolved) == ["_w_Color", "Party Number"]  # no Wild sheet in this test
 
 
 def test_build_makes_entry_items_and_loops_with_a_way_out():
@@ -131,3 +133,26 @@ def test_magic_extras_chain_the_quirk_tables_per_kind_of_item():
     notes = [w[4] for w in word_tables["magic_extra_armor"]]
     assert notes[0] == "Requires [quirk_sacrifice] [quirk_intervall]."
     assert notes[1] == "Quirk: {[quirk_armor_extra];[quirk_armor_extra];(Shield Extra)}."  # no Shield Extra table here
+
+
+def test_shared_word_lists_spells_and_plus_come_from_roberts_sheets_and_generator():
+    tabs = {
+        "loot": [("Tables", grid(
+            ["", "", "", "10", "", "", "Trinket"],
+            ["", "1", "-", "10", "10", "1", "a [_w_Color] ring of {spell,1}{plus}"],
+        ))],
+        "wild": [("Adjective", grid(
+            ["", "", "", "2", "", "", "Color"],
+            ["", "1", "-", "1", "1", "1", "red"],
+            ["", "2", "-", "2", "1", "1", "blue"],
+        ))],
+        "spells": [("Spells", grid(["Name", "Level"], ["Shield", "1"], ["Fireball", "3"], ["Sleep", "1"]))],
+    }
+
+    word_tables, _, report = build(tabs, set())
+
+    assert word_tables["loot_trinket"][0][0].strip() == "a [wild_color] ring of [spells_level_1][keyword_plus]"
+    assert [w[0] for w in word_tables["wild_color"]] == ["red", "blue"]
+    assert [w[0] for w in word_tables["spells_level_1"]] == ["Shield", "Sleep"]
+    assert [w[1] for w in word_tables["keyword_plus"]] == [1, 10, 100, 389]  # +3, +2, +1 or nothing, in 500
+    assert not report.unresolved

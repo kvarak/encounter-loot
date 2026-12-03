@@ -1,13 +1,13 @@
 Encounter Loot Prep is dedicated to the public domain under CC0 1.0 Universal (the full text follows):
-the code, the documentation and the custom data (data/items/**/created_*.csv and data/word_tables/*.csv)
-may be copied, changed and used for any purpose, without asking and without credit.
+the code, the documentation and the app's own data files (the Varlyn deity tables in data/word_tables/deity*.csv,
+built from the dnd.rigo.nu pantheons) may be copied, changed and used for any purpose, without asking and without
+credit.
 
 Exceptions: third-party content in this repository keeps its own license.
 
 - data/items/**/created_open5e.csv and data/word_tables/open5e/: Open Game License 1.0a, Creative Commons
   Attribution 4.0 and the ORC License, depending on the book; see data/OPEN5E.md.
 - data/items/**/created_fcg.csv and data/word_tables/fcg/: MIT License, Copyright 2019 Tom Gray; see data/FCG.md.
-- data/items/**/created_5epub.csv: CC0 1.0, from The Pub (5e.pub).
 - Data imported at run time (the loot sheets by Robertrigo and the Varlyn equipment sheet and rules pages) is not
   part of this repository.
 - app/static/htmx.min.js: htmx, Zero-Clause BSD License.
