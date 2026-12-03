@@ -28,5 +28,6 @@ def found_items(sheets: Sheets) -> None:
             folder, category = FOUND_KINDS[kind]
             sheets.add(f"{folder}/import_found.csv", item(
                 f"found_{kind}", f"[{target.id}]", category, "standard", CATEGORY_VALUES.get(kind, 1),
-                "Found loot: odd, specific and usually worth little.", "found;unpriced" if kind in UNPRICED else "found"))
+                *(("Found loot: odd and specific.", "found;unpriced") if kind in UNPRICED
+                  else ("Found loot: odd, specific and usually worth little.", "found"))))
 

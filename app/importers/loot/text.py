@@ -69,7 +69,9 @@ ALIASES = {
 NOT_TABLES = {"xx", "typespecifictable"}  # not tables in the shared sheets (type-specific quirks: see TYPE_QUIRKS)
 
 
-OWN_TABLES = {"deity", "keyword_plus"}  # word tables the keywords map to (deity is an app table)
+OWN_TABLES = {"deity", "keyword_plus", "fcg_first_name", "fcg_last_name"}  # app tables the sheet texts map to
+# "xxxx xxxx" in a sheet text is a blank for a name: a first and a family name from FCG's name lists.
+NAME_BLANK = re.compile(r"\bx{3,}(\s+x{3,})?\b", re.IGNORECASE)
 
 
 class Resolver:
@@ -119,6 +121,7 @@ def convert(text: str, block: Block, resolver: Resolver, report: Report) -> str:
     text = re.sub(r"[\[{]([A-Za-z]+)\}", r"{\1}", text)  # sheet typo "[frequency}"
     text = re.sub(r"\{([A-Za-z]+)\}", lambda m: KEYWORDS.get(m.group(1).lower(), m.group(0)), text)
     text = SPELL.sub(r"[spells_level_\1]", text)
+    text = NAME_BLANK.sub(lambda m: "[fcg_first_name] [fcg_last_name]" if m.group(1) else "[fcg_first_name]", text)
 
     def ref(match: re.Match) -> str:
         name = match.group(1)

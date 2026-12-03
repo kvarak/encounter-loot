@@ -2,8 +2,8 @@
 
 The files named `created_fcg.csv` in `items/` and the word tables in `word_tables/fcg/` were converted once from
 [thomascgray/fantasy-content-generator](https://github.com/thomascgray/fantasy-content-generator) (December 2026):
-its loot lines, its magic weapon powers and effects, and its first names (`fcg_first_name`, for the weapons'
-taglines). The Forgotten Realms and Dragonlance gods were replaced with
+its loot lines, its magic weapon powers and effects, and its first and family names (`fcg_first_name` for the weapons'
+taglines, both for "xxxx xxxx" name blanks in the loot sheets). The Forgotten Realms and Dragonlance gods were replaced with
 the Varlyn deities in `word_tables/deity*.csv` (from the deity tables on the dnd site's Pantheons and folk pages), a few typos were fixed and each weapon always gets one
 effect.
 
