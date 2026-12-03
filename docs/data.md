@@ -1,6 +1,6 @@
 # Data reference
 
-The structure of the files in `data/`. See the [README](../README.md) for an overview.
+The files in `data/`.
 
 ## Layout
 
@@ -9,22 +9,24 @@ The structure of the files in `data/`. See the [README](../README.md) for an ove
 | `items/<kind>/*.csv` | CSV | row; the folder is the kind of item, which quick items offer as a pill |
 | `word_tables/**/*.csv` | CSV | file (the table id is the file name, unique in all subfolders), one word per row |
 
-- All files in a folder are merged; how records are split over files is up to you.
-- Item ids and word table ids must be unique.
-- Each kind folder holds one file per source, and the prefix says which: `dnd_` files come from the dnd site (the equipment sheet and the rules pages), `import_` files and `word_tables/imported/` from the loot generator sheets and `created_` files are converted once from open sources (Open5e, FCG) or custom. Only the `created_` files are committed; the imported ones are fetched at run time (see [deployment.md](deployment.md#run-time-import)) and replaced on every import, so put your own items in `created_` files.
-- `created_open5e.csv` files and `word_tables/open5e/` were converted once from Open5e and the Black Flag Reference Document (see [OPEN5E.md](../data/OPEN5E.md) for sources and licenses). Magic items are words in one table per kind (`open5e_weapons`, `open5e_wondrous` and so on) behind one template item per kind (`[open5e_wondrous]`), so together they make up about a third of magic picks; attunement and the source book are in the notes. Duplicates of names already in the data were left out.
-- The file name also says where an item comes from, which quick items offers as source pills: `dnd_` Varlyn, `import_` Loot sheets, `created_open5e` Open5e, `created_fcg` FCG and any other file Custom.
-- `created_fcg.csv` files and `word_tables/fcg/` hold the loot lines (one template in Trinkets and junk) and magic weapon powers (one template in Weapons: a Varlyn weapon plus a school and power level whose notes roll an effect) from Fantasy Content Generator (MIT, see [FCG.md](../data/FCG.md)). Their gods come from `deity` (all 158 Varlyn gods: Golarion, dragon, Celtic, Egyptian, Norse, dwarven, elven, gnomish, halfling and kunek, from the deity tables on the dnd site's Pantheons and folk pages; weighted like Robert's generator: a pantheon first (Golarion 70%, Norse 5%, dwarven, elven, gnome, halfling, Celtic and Egyptian 4% each, other 1%), then the god by his weight in that pantheon's list; Varlyn gods he does not list get the lowest weight of their pantheon), `deity_evil` (the evil ones) and `deity_death` (those whose portfolio has death, the dead, the underworld, murder or poison).
-- The loot sheets refer to shared word lists (`[_w_Color]`, `[_w_CreatureUndead]` and so on) kept in Robert's Wild sheet, and to `{spell,N}` from his Spells sheet; both sheets are imported too. Keywords are filled in like his own generator (the `parse` function of its Apps Script): `{plus}` adds +1, +2 or +3 (100, 10 and 1 in 500, otherwise nothing), `{frequency}` says "This power can be used once, twice or three times between each short or long rest.", `{damageType}` picks one of the 13 damage types and `{stat}` an ability; `{deity}` uses the Varlyn gods. References the sheets do not define stay as a note for the GM, such as "(Party Number)". All data is written by people, not AI.
-- Committed data can refer to imported data (`[category=weapon]` needs the imported weapons). Until the first import has run, such records show as errors and are left out.
-- Put an item in the folder of what it is, magic or not: a magic sword goes in `weapons/`, a magic ring in `jewelry_and_art/`. CSV files directly in `items/` also work and count as their own kind.
+- All files in a folder are merged; item ids and word table ids must be unique.
+- Put an item in the folder of what it is, magic or not (a magic ring goes in `jewelry_and_art/`). CSV files directly in `items/` count as their own kind.
+- The file name prefix says where an item comes from, and is its source pill: `dnd_` Varlyn and `import_` Loot sheets (both imported at run time, not committed), `created_open5e` Open5e, `created_fcg` FCG, anything else Custom.
+- Committed data may refer to imported data (`[category=weapon]` needs the imported weapons); until the first import such records are errors and left out.
+
+### Sources
+
+- **Loot sheets** (Robert's Google Sheets): imported by `app/importers/loot.py`. Their shared word lists (`[_w_Color]` and so on) come from his Wild sheet and `{spell,N}` from his Spells sheet. Keywords follow his generator: `{plus}` is +1, +2 or +3 in 100, 10 and 1 of 500; `{frequency}` is "This power can be used once, twice or three times between each short or long rest."; `{damageType}` and `{stat}` pick one; `{deity}` uses the Varlyn gods. Weapons, wands and staffs have 2 in 100 of being intelligent. References the sheets do not define stay as a GM note, such as "(Party Number)".
+- **Open5e** (`created_open5e`, `word_tables/open5e/`): converted once; magic items are words in one table per kind behind one template per kind. Licenses in [OPEN5E.md](../data/OPEN5E.md).
+- **FCG** (`created_fcg`, `word_tables/fcg/`): loot lines and magic weapon powers, converted once with Varlyn gods. License in [FCG.md](../data/FCG.md).
+- **Gods** (`word_tables/deity.csv`, `deity_evil.csv`, `deity_death.csv`): the Varlyn gods from the dnd site, weighted like Robert's generator: a pantheon first (Golarion 70%, Norse 5%, other pantheons 4%, other non-human 1%), then his weight per god (gods he does not list get their pantheon's lowest).
 
 ## Value types
 
 | Type | Meaning |
 |---|---|
 | id | lowercase identifier, unique per record type |
-| list | `;`-separated in CSV, an array in TOML |
+| list | `;`-separated |
 | boolean | `true`/`false`, `yes`/`no` or `1`/`0`, case-insensitive |
 | dice | `NdM`, `NdM + K` or `NdM - K` (at most 100 dice and 1000 sides) |
 | die | `d4`, `d6`, `d8`, `d10`, `d12` or `d20` |
@@ -81,7 +83,7 @@ Word table columns:
 - Inserted item names start lowercase; the finished name starts uppercase. Empty words leave no extra spaces.
 - Item filters only insert plain items (no placeholders or dice). `plural` is ignored for names with placeholders or dice.
 - Other columns (category, rarity, tags, `usable_by` and so on) come from the item row, not from the inserted item.
-- Variety: quick items weight an item by how many distinct names it can roll (for magic items, within the kind picked first by `MAGIC_KIND_WEIGHTS` in `app/quick_items.py`, copied from the Type table of Robert's Magic Items sheet), from 1 for a plain item up to 20. Choices and tables add up, parts side by side multiply, `{x-y}` ranges and dice do not count.
+- Variety: within a kind, quick items weight an item by how many distinct names it can roll, from 1 for a plain item up to 20. Choices and tables add up, parts side by side multiply, `{x-y}` ranges and dice do not count.
 
 ### Dice in names
 
