@@ -3,7 +3,8 @@
 The files named `created_open5e.csv` in `items/` and the word tables in `word_tables/open5e/` were converted once from
 [Open5e](https://open5e.com) (`api.open5e.com`, December 2026) and the [Black Flag Reference Document](https://bfrd.net)
 (bfrd.net, December 2026). Each item's notes end with the book it comes from.
-Descriptions are shortened; names and rules text are otherwise unchanged.
+Descriptions are shortened; names and rules text are otherwise unchanged, except that the generic "Weapon +1",
+"Armor +1, +2 or +3" and "Shield +1" items name a random Varlyn weapon, armor or shield (`[varlyn_weapon] +1`).
 
 | Book | Publisher | License | Items |
 |---|---|---|---|

@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.creator_api import router as creator_router
 from app.importers import loot
 from app.loaders import data_dir_from_env
 from app.models import Catalog
@@ -155,6 +156,8 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         sheets = [(title, f"https://docs.google.com/spreadsheets/d/{loot.SHEETS[key]}") for key, title in loot.SHEET_TITLES.items()]
         return templates.TemplateResponse(
             request, "credits.html", {"catalog": app.state.catalog, "licenses": licenses, "loot_sheets": sheets})
+
+    app.include_router(creator_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

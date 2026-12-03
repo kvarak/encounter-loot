@@ -162,3 +162,20 @@ def test_the_version_is_shown_at_the_top(monkeypatch):
     page = TestClient(create_app(DATA, runtime_import=False)).get("/").text
 
     assert 'class="app-version"' in page and "0.1-31-gdae7095" in page
+
+
+def test_creator_api_lists_tables_and_rolls_templates(data_dir):
+    (data_dir / "word_tables").mkdir()
+    (data_dir / "word_tables/metal.csv").write_text("text,weight\niron,3\nsilver,1\n")
+    (data_dir / "word_tables/trim.csv").write_text("text,weight\n[metal] trim,1\n")
+    client = TestClient(create_app(data_dir, runtime_import=False))
+
+    listed = client.get("/api/word-tables", params={"q": "met"}).json()
+    metal = client.get("/api/word-tables/metal").json()
+    rolled = client.get("/api/try", params={"template": "[trim] [category=weapon]", "n": 3}).json()
+
+    assert listed == [{"id": "metal", "file": "word_tables/metal.csv", "words": 2, "examples": ["iron", "silver"]}]
+    assert [w["chance"] for w in metal["words"]] == ["75.0%", "25.0%"] and metal["used_by_tables"] == ["trim"]
+    assert len(rolled["rolls"]) == 3 and all(" trim " in r["name"] for r in rolled["rolls"])
+    assert client.get("/api/try", params={"template": "[nope]"}).json() == {"detail": "unknown word table 'nope'"}
+    assert client.get("/api/word-tables/nope").status_code == 404

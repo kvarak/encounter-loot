@@ -53,6 +53,7 @@ class Word:
 class WordTable:
     id: str
     words: list[Word]
+    source: str = ""  # file under the data folder, e.g. "word_tables/varlyn/varlyn_weapon.csv"
 
 
 

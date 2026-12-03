@@ -31,11 +31,11 @@ logger = logging.getLogger("encounter_loot.import")
 FIRST_DELAY_SECONDS = 5  # let the app finish starting before the first import
 COOLDOWN_SECONDS = 300  # a reload asked for sooner after the last attempt is ignored (the site is public)
 IMPORTED_ITEMS = ("dnd_*.csv", "import_*.csv")
-IMPORTED_WORDS = Path("word_tables") / "imported"
+IMPORTED_WORDS = (Path("word_tables") / "imported", Path("word_tables") / "varlyn")
 STAMP = "imported_at"
 VERSION_FILE = "version"
 # Raise when the importers' output changes, so caches written by older importers are ignored.
-IMPORT_VERSION = "6"
+IMPORT_VERSION = "7"
 
 # The loot generator's Google Sheets, counted in the data status (the Varlyn equipment sheet is the Varlyn source).
 SHEET_SOURCES = list(loot.SHEET_TITLES.values())
@@ -64,7 +64,7 @@ def cache_dir_from_env() -> Path | None:
 def imported_files(data: Path) -> list[Path]:
     """Imported files in a data folder, relative to it."""
     items = [p for pattern in IMPORTED_ITEMS for p in (data / "items").rglob(pattern)]
-    words = list((data / IMPORTED_WORDS).rglob("*.csv"))
+    words = [p for folder in IMPORTED_WORDS for p in (data / folder).rglob("*.csv")]
     return sorted(p.relative_to(data) for p in items + words)
 
 

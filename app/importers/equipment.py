@@ -513,6 +513,42 @@ def write(files: dict[str, list[dict]], data: Path = DATA, log: Callable[[str], 
         (data / "items" / path).parent.mkdir(parents=True, exist_ok=True)
         (data / "items" / path).write_text(out.getvalue())
         log(f"{path}: {len(rows)} items")
+    write_word_tables(data, log)
+
+
+WORD_TABLES = Path("word_tables") / "varlyn"
+ON_THEIR_OWN = {"shield"}  # subtypes left out of their category's table ("Shield +1" is its own item)
+
+
+def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print) -> None:
+    """One word table per kind of Varlyn item, for item names in data files ("[varlyn_weapon] +1"):
+    varlyn_<category> and, for categories with several subtypes, varlyn_<category>_<subtype>. Each word is an
+    item's name, with its value and notes."""
+    tables: dict[str, list[list]] = {}
+    subtypes: dict[str, dict[str, list[list]]] = {}
+    for path in sorted((data / "items").rglob("dnd_*.csv")):
+        for row in csv.DictReader(path.open(encoding="utf-8")):
+            # Word notes are filled in like names, so brackets in the item's notes ("[hit die]") become parentheses.
+            notes = row.get("notes", "").translate(str.maketrans("[]{}", "()()"))
+            word = [row["name"], 1, row["value_gp"], "", notes]
+            category, subtype = row["category"], row["subtype"]
+            if subtype not in ON_THEIR_OWN:
+                tables.setdefault(f"varlyn_{category}", []).append(word)
+            subtypes.setdefault(category, {}).setdefault(subtype, []).append(word)
+    for category, by_subtype in subtypes.items():
+        for subtype, words in by_subtype.items():
+            if len(by_subtype) > 1 and subtype != category:
+                tables[f"varlyn_{category}_{subtype}"] = words
+    folder = data / WORD_TABLES
+    for old in folder.glob("*.csv"):
+        old.unlink()
+    folder.mkdir(parents=True, exist_ok=True)
+    for table_id, words in sorted(tables.items()):
+        with (folder / f"{table_id}.csv").open("w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(["text", "weight", "value_gp", "value_multiplier", "notes"])
+            writer.writerows(words)
+    log(f"{len(tables)} word tables in {WORD_TABLES}")
 
 
 def download_rules(target: Path) -> Path:

@@ -1,6 +1,7 @@
 import pytest
 
-from app.importers.equipment import clean, convert, gear_name, convert_poisons, convert_rule_items, natural_name, parse_price
+from app.importers.equipment import (clean, convert, gear_name, convert_poisons, convert_rule_items, natural_name, parse_price,
+                                     write_word_tables)
 
 
 @pytest.mark.parametrize(
@@ -184,3 +185,22 @@ def test_clean_drops_the_oxford_comma(text, expected):
 )
 def test_food_and_spices_get_a_dice_amount(name, description, category, expected):
     assert gear_name(name, description, category) == expected
+
+
+def test_varlyn_word_tables_per_category_and_subtype(tmp_path):
+    (tmp_path / "items/weapons").mkdir(parents=True)
+    (tmp_path / "items/weapons/dnd_equipment.csv").write_text(
+        "id,name,category,subtype,value_gp,notes\n"
+        "mace,Mace,weapon,simple,5,1d6 bludgeoning\n"
+        "whip,Whip,weapon,martial_special,2,Reach [see rules]\n"
+        "shield,Shield,armor,shield,10,+2 AC\n"
+        "plate,Plate,armor,heavy,1500,AC 18\n"
+        "rope,Rope,gear,gear,1,\n")
+
+    write_word_tables(tmp_path, log=lambda m: None)
+
+    tables = {p.stem: p.read_text().splitlines()[1:] for p in (tmp_path / "word_tables/varlyn").glob("*.csv")}
+    assert sorted(tables) == ["varlyn_armor", "varlyn_armor_heavy", "varlyn_armor_shield", "varlyn_gear", "varlyn_weapon",
+                              "varlyn_weapon_martial_special", "varlyn_weapon_simple"]
+    assert tables["varlyn_armor"] == ["Plate,1,1500,,AC 18"]  # shields have their own table
+    assert tables["varlyn_weapon_martial_special"] == ["Whip,1,2,,Reach (see rules)"]

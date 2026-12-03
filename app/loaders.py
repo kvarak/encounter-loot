@@ -79,6 +79,22 @@ def _usage_dice(value: Any, field: str, allowed=USAGE_DICE) -> list[str] | None:
 
 
 
+
+def placeholder_problem(catalog: Catalog, text: str) -> str | None:
+    """Why a name or note cannot be filled in from the catalog, or None."""
+    try:
+        parsed = references(text)
+        check_syntax(text)
+    except ValueError as exc:
+        return str(exc)
+    for reference in parsed:
+        if reference.table and reference.table not in catalog.word_tables:
+            return f"unknown word table '{reference.table}'"
+        if reference.filters and not matching_items(catalog, reference):
+            filters = " ".join(f"{k}={v}" for k, v in reference.filters)
+            return f"no plain items (without placeholders or dice) match [{filters}]"
+    return None
+
 class _Loader:
     def __init__(self, data_dir: Path):
         self.data_dir = data_dir
@@ -189,7 +205,7 @@ class _Loader:
             if table_id in self.catalog.word_tables:
                 self.error(self.rel(path), f"duplicate word table id '{table_id}' (file names must be unique in all folders)")
                 continue
-            table = WordTable(id=table_id, words=[])
+            table = WordTable(id=table_id, words=[], source=self.rel(path))
             for source, row in self.read_csv(path, WORD_COLUMNS, WORD_OPTIONAL):
                 try:
                     word = self.parse_word(row)
@@ -215,18 +231,7 @@ class _Loader:
         )
 
     def placeholder_problem(self, text: str) -> str | None:
-        try:
-            parsed = references(text)
-            check_syntax(text)
-        except ValueError as exc:
-            return str(exc)
-        for reference in parsed:
-            if reference.table and reference.table not in self.catalog.word_tables:
-                return f"unknown word table '{reference.table}'"
-            if reference.filters and not matching_items(self.catalog, reference):
-                filters = " ".join(f"{k}={v}" for k, v in reference.filters)
-                return f"no plain items (without placeholders or dice) match [{filters}]"
-        return None
+        return placeholder_problem(self.catalog, text)
 
     def check_placeholders(self) -> None:
         """Drop words and items whose placeholders cannot be filled; loops between word tables are errors."""
@@ -267,7 +272,10 @@ class _Loader:
         tables = self.catalog.word_tables
 
         def links(text: str) -> set[str]:
-            return {r.table for r in references(text) if r.table in tables}
+            try:
+                return {r.table for r in references(text) if r.table in tables}
+            except ValueError:  # a broken placeholder: check_placeholders reports the word
+                return set()
 
         reach = {table_id: set() for table_id in tables}
         for table_id, table in tables.items():

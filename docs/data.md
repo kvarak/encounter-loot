@@ -17,6 +17,7 @@ The files in `data/`.
 ### Sources
 
 - **Loot sheets** (Robert's Google Sheets): imported by `app/importers/loot/`. Their shared word lists (`[_w_Color]` and so on) come from his Wild sheet and `{spell,N}` from his Spells sheet. Keywords follow his generator: `{plus}` is +1, +2 or +3 in 100, 10 and 1 of 500; `{frequency}` is "This power can be used once, twice or three times between each short or long rest."; `{damageType}` and `{stat}` pick one; `{deity}` uses the Varlyn gods. Magic items follow his per-type functions (`weapon()`, `armor()`, `singleuse()`, `jewelery()`, `rods()`, `clothing()` and `wondrous()`), one spec each in `app/importers/loot/magic/`: a subtype by the tab's type table, a power from its lists, a type word in the name replaced by a rolled base item ("Mace of Venom", "Mist Chain Mail", "Vision Torch", "Anklet of Refreshment", "Robber's Lantern") and his appearance line in the notes. A bonus power (`*`) goes after the name when it starts with "of" ("Staff of Sight") and before it otherwise. Found texts are priced like their Varlyn counterparts (a book like Book, paper per sheet); texts without one stay at 2 gp. Weapons, wands and staffs have 2 in 100 of being intelligent. References the sheets do not define stay as a GM note, such as "(Party Number)".
+- **Varlyn word tables** (`word_tables/varlyn/`, written by the equipment import at run time, not committed): one table per kind of Varlyn item, for your own templates. `varlyn_<category>` (`varlyn_weapon`, `varlyn_armor` without shields, `varlyn_gear`, `varlyn_poison`...) and, for categories with several subtypes, `varlyn_<category>_<subtype>` (`varlyn_weapon_martial`, `varlyn_armor_shield`, `varlyn_gear_book`...). Each word is an item's name with its value and notes, so `[varlyn_weapon] +1` gives "Greataxe +1" with its damage.
 - **Open5e** (`created_open5e`, `word_tables/open5e/`): converted once; magic items are words in one table per kind behind one template per kind. Licenses in [OPEN5E.md](../data/OPEN5E.md).
 - **FCG** (`created_fcg`, `word_tables/fcg/`): loot lines and magic weapon powers, converted once with Varlyn gods. License in [FCG.md](../data/FCG.md).
 - **Gods** (`word_tables/deity.csv`, `deity_evil.csv`, `deity_death.csv`): the Varlyn gods from the dnd site, weighted like Robert's generator: a pantheon first (Golarion 70%, Norse 5%, other pantheons 4%, other non-human 1%), then his weight per god (gods he does not list get their pantheon's lowest).
@@ -57,6 +58,8 @@ Items tagged `plot_item` are never picked as mundane items.
 ## Word tables and name templates
 
 An item `name` can contain placeholders and inline choices. They are filled in every time the item is generated.
+To see which tables and filters exist right now and to roll a template before saving it, use `/api/word-tables`,
+`/api/filters` and `/api/try` (see [api.md](api.md)).
 
 | Syntax | Inserts |
 |---|---|

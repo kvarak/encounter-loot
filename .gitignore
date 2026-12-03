@@ -11,3 +11,4 @@ test-results/
 data/items/**/dnd_*.csv
 data/items/**/import_*.csv
 data/word_tables/imported/
+data/word_tables/varlyn/
