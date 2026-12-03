@@ -156,3 +156,20 @@ def test_shared_word_lists_spells_and_plus_come_from_roberts_sheets_and_generato
     assert [w[0] for w in word_tables["spells_level_1"]] == ["Shield", "Sleep"]
     assert [w[1] for w in word_tables["keyword_plus"]] == [1, 10, 100, 389]  # +3, +2, +1 or nothing, in 500
     assert not report.unresolved
+
+
+def test_magic_weapons_replace_weapon_with_a_weapon_of_the_rolled_group():
+    tabs = {"magic": [("Weapon", grid(
+        ["", "", "", "1", "", "", "Weapon Type", "", "", "5", "", "All Weapons", "", "", "", "", "", "1", "", "", "Bludgeoning"],
+        ["", "1", "-", "1", "1", "1", "Bludgeoning", "", "", "2", "2", "Weapon of Venom", "Coated in poison.",
+         "", "", "1", "-", "1", "1", "1", "Mace"],
+        ["", "", "", "", "", "", "", "", "", "5", "3", "Arcane Weapon", "Channels magic.", "", "", "", "", "", "", "", ""],
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert word_tables["magic_weapon_any"] == [["[magic_weapon_bludgeoning]", 1, "", "", ""]]
+    assert [w[0] for w in word_tables["magic_weapon_bludgeoning"]] == [
+        "[magic_weapon_list_bludgeoning] of Venom", "Arcane [magic_weapon_list_bludgeoning]"]
+    assert word_tables["magic_weapon_list_bludgeoning"][0][0] == "Mace"
+    assert word_tables["magic_weapon_list_bludgeoning"][0][4].startswith("Appearance: ")

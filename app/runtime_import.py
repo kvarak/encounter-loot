@@ -35,7 +35,7 @@ IMPORTED_WORDS = Path("word_tables") / "imported"
 STAMP = "imported_at"
 VERSION_FILE = "version"
 # Raise when the importers' output changes, so caches written by older importers are ignored.
-IMPORT_VERSION = "4"
+IMPORT_VERSION = "5"
 
 # The loot generator's Google Sheets, counted in the data status (the Varlyn equipment sheet is the Varlyn source).
 SHEET_SOURCES = list(loot.SHEET_TITLES.values())

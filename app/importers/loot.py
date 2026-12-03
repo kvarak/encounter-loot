@@ -114,6 +114,65 @@ MAGIC_TABS = {  # magic sheet tab -> folder
     "armor": "armor", "weapon": "weapons", "clothing": "clothing", "jewelery": "jewelry_and_art",
     "rod_staff_wand": "wondrous", "wondrous": "wondrous", "single_use": "potions_and_consumables",
 }
+# Magic weapons as Robert's generator builds them (weapon() in its Apps Script): a group by the Weapon tab's
+# "Weapon Type" table, a weapon from the group's list, then a power from the group's power lists, with "Weapon" in the
+# power's name replaced by the weapon. Group -> power lists (table headers on the Weapon tab).
+WEAPON_POWERS = {
+    "bludgeoning": ["All Weapons", "Melee Weapon", "Bludgeoning melee weapon"],
+    "piercing": ["All Weapons", "Melee Weapon", "Piercing melee weapon"],
+    "piercing_blade": ["All Weapons", "Melee Weapon", "Piercing melee weapon", "Blade"],
+    "slashing": ["All Weapons", "Melee Weapon", "Slashing melee weapon"],
+    "slashing_blade": ["All Weapons", "Melee Weapon", "Slashing melee weapon", "Slashing Sword"],
+    "ranged": ["All Weapons", "Ranged Weapon"],
+    "bow": ["All Weapons", "Ranged Weapon", "Piercing ranged weapon", "Bow"],
+    "crossbow": ["All Weapons", "Ranged Weapon", "Piercing ranged weapon", "Crossbow"],
+    "thrown": ["All Weapons", "Ranged Weapon", "Ammo / Thrown"],
+    "ammunition": ["All Weapons", "Ranged Weapon", "Ammo / Thrown"],
+    "other_weapon": ["All Weapons", "Melee Weapon", "Bludgeoning melee weapon"],
+}
+# What each weapon looks like (his extraInfo), @W being the weapon in lowercase.
+WEAPON_LOOKS = {
+    "bludgeoning": "{;[metalDesc]} {;[metal];[idolMaterial]} @W{;; [weaponHaftedB]}",
+    "piercing": "{;[metalDesc]} {;[metal];[metal];[idolMaterial]} @W{;; [weaponHaftedB]}",
+    "slashing": "{;[metalDesc]} {;[metal];[metal];[idolMaterial]} @W{;; [weaponHaftedB]}",
+    "piercing_blade": "{[metalDesc];[metal];[metalDesc] [metal]} @W{;; [weaponSwordB]}",
+    "slashing_blade": "{[metalDesc];[metal];[metalDesc] [metal]} @W{;; [weaponSwordB]}",
+    "ranged": "[genericDesc] @W{;; [weaponB]}",
+    "bow": "[genericDesc] @W{;; [weaponB]}",
+    "crossbow": "[genericDesc] @W{;; [weaponB]}",
+    "thrown": "{[metalDesc];[metal];[metalDesc] [metal]} @W{; [genericB]}",
+}
+SPECIAL_LOOKS = {
+    "sling": "{;a[clothingGenericDesc];[leatherDesc]} sling {;; [weaponB]}",
+    "sling bullet": "{a single @SB{; in a {;[clothingGenericDesc]} [_w_Color] [clothDesc] pouch};a single @SB, wrapped in a "
+                    "piece of {;[clothingGenericDesc]} [_w_Color] [clothDesc] cloth;a {;[clothingGenericDesc]} [_w_Color] "
+                    "[clothDesc] pouch contaning {2-19} ordinary sling{bullet;stone}s and one @SB;a {small "
+                    "{;[containerSoftDesc]} [clothDesc] bag;{;[containerSoftDesc];[leatherDesc]} leather pouch}{; "
+                    "[clothingB]} from which the first {2-10} stones or bullets taken out are magic}",
+}
+SLING_BULLET = "{;[metalDesc]} magic {[metal];[idolMaterial]} sling stone"
+AMMO_LOOKS = ("{a single @A{;, stored in a [containerHardDesc] box};a single @A, wrapped in a piece of "
+              "{;[clothingGenericDesc]} [_w_Color] [clothDesc] cloth;a quiver with {2-19} ordinary @Ws and one @A}")
+AMMO_ONE = "{;[genericDesc]} magic @W{; [weaponFiredB]}"
+# His four "other weapons", with his texts; armor and handgear deal one of three kinds of damage.
+WEAPON_DAMAGE = ("{deals 1d{4;6} magic bludgeoning damage.;{can extend a spike when making a fist;are basically spiked "
+                 "knuckles} dealing 1d{4;6} magic piercing damage.;can extend {slashing claws from the fingers;a slashing "
+                 "blade from the back of the hand}, dealing 1d{4;6} magic slashing damage.}")
+OTHER_WEAPONS = [
+    *[(armor, 25 / 4, f"A {{plus}}{armor.lower()} with reinforced gauntlets that {WEAPON_DAMAGE} Any AC bonuses are also "
+       "applied to the gauntlet attack and damage. The armor can be enhanted with spells as any other weapon.")
+      for armor in ("Leather armor", "Studded leather armor", "Half plate armor", "Plate armor")],
+    ("Gauntlets", 25 / 2, "A {pair of;single} {{;[metalDesc]} [metal] gauntlet {;; [metalB]};[leatherDesc] metal "
+     f"reinforced leather gauntlets{{;; [clothingB]}}}} that {WEAPON_DAMAGE} Can be enhanted with spells as any other "
+     "weapon."),
+    ("Gloves", 25 / 2, "A pair of {;[clothingGenericDesc]} {{;;[_w_Color] }[clothDesc];[leatherDesc] leather} "
+     f"gloves{{;; [clothingB]}}, that {WEAPON_DAMAGE} Can be enhanted with spells as any other weapon."),
+    ("Ring", 25, "This ring, also called ring of mighty fists, makes your fists function as magic weapons. They can "
+     "also be enhanted with spells as a weapon. Appearance: {[jeweleryDesc] {[metal];[idolMaterial]} ring{; "
+     "[jeweleryB]};{;[jeweleryDesc]} [jeweleryRing]}."),
+    ("Horseshoes", 25, "These four [metal] horseshoes are affixed like normal horseshoes. While worn, they grant their "
+     "magic to the horse when attacking with its hooves. They can also be enhanted with spells as a weapon."),
+]
 CATEGORY_FOLDERS = {"gear": "gear", "clothing": "clothing", "tool": "tools"}
 # Files this importer writes in the kind folders (import_; the dnd site import writes dnd_, custom files are created_).
 OUTPUT_FILES = ("import_pocket_finds.csv", "import_found.csv", "import_magic_finds.csv", "import_things_of_wonder.csv",
@@ -576,15 +635,74 @@ def _magic_items(sheets: Sheets) -> None:
         # Lists of named magic items: most entries have a real description.
         leaves = [b for b in sheets.blocks if b.sheet == "magic" and b.tab == tab and key(b.header) != "type"
                   and sum(len(e.desc) > 25 for e in b.entries) >= len(b.entries) / 2]
-        if not leaves:
-            continue
         any_id = f"magic_{slug}_any"
-        sheets.word_tables[any_id] = [[f"[{b.id}]", len(b.entries), "", "", ""] for b in leaves]
+        if slug == "weapon" and (weapons := _weapon_tables(sheets, tab)):
+            sheets.word_tables[any_id] = weapons
+        elif leaves:
+            sheets.word_tables[any_id] = [[f"[{b.id}]", len(b.entries), "", "", ""] for b in leaves]
+        else:
+            continue
         consumable = slug == "single_use"
         extra = "" if consumable else _extra_table(sheets, slug)
         sheets.add(f"{MAGIC_TABS.get(slug, 'wondrous')}/import_magic_finds.csv", item(
             f"magic_find_{slug}", f"[{any_id}]" + (f"[{extra}]" if extra else ""),
             "magic_consumable" if consumable else "magic_item", "uncommon", 100 if consumable else 400, "", "", slug))
+
+
+def _weapon_tables(sheets: Sheets, tab: str) -> list[list]:
+    """Robert's weapon(): words for magic_weapon_any, one per group of his Weapon Type table (see WEAPON_POWERS)."""
+    def block(header: str, powers: bool) -> Block | None:
+        return next((b for b in sheets.blocks if b.sheet == "magic" and b.tab == tab and key(b.header) == key(header)
+                     and any(e.desc for e in b.entries) == powers), None)
+
+    types = block("Weapon Type", False)
+    if types is None:
+        return []
+    groups = []
+    for entry in types.entries:
+        group = key(entry.text) if key(entry.text) != "specificweapon" else "specific"
+        group = {"piercingblade": "piercing_blade", "slashingblade": "slashing_blade", "otherweapon": "other_weapon"}.get(
+            group, group)
+        if group == "specific":
+            specific = block("Specific", True)
+            if specific:
+                groups.append([f"[{specific.id}]", entry.weight, "", "", ""])
+            continue
+        if group not in WEAPON_POWERS:
+            continue
+        list_id = f"magic_weapon_list_{group}"
+        if group == "other_weapon":
+            sheets.word_tables[list_id] = [[name, max(1, round(4 * w)), "", "", sheets.convert(text, "loot", "Tables")]
+                                           for name, w, text in OTHER_WEAPONS]
+        else:
+            listed = block(entry.text.replace("_", " "), False)
+            if listed is None:
+                continue
+            sheets.word_tables[list_id] = [[e.text, e.weight, "", "", _weapon_looks(sheets, group, e.text)]
+                                           for e in listed.entries]
+        powers = []
+        for header in WEAPON_POWERS[group]:
+            if (b := block(header, True)) is None:
+                continue
+            for words, weight, value, mult, notes in words_for(b, sheets.resolver, sheets.report, {}):
+                if words.rstrip().endswith("*"):  # a bonus power in the name, like his getBonusPower()
+                    words = f"[quirk_table] {words.rstrip(' *')}"
+                powers.append([re.sub(r"\bWeapon\b", f"[{list_id}]", words), weight, value, mult, notes])
+        group_id = f"magic_weapon_{group}"
+        sheets.word_tables[group_id] = powers
+        groups.append([f"[{group_id}]", entry.weight, "", "", ""])
+    return groups
+
+
+def _weapon_looks(sheets: Sheets, group: str, weapon: str) -> str:
+    """What a weapon looks like, as Robert's generator describes it."""
+    name = weapon.lower()
+    if group == "ammunition":
+        looks = SPECIAL_LOOKS["sling bullet"].replace("@SB", SLING_BULLET) if name == "sling bullet" else \
+            AMMO_LOOKS.replace("@Ws", f"{name}s").replace("@A", AMMO_ONE.replace("@W", name))
+    else:
+        looks = SPECIAL_LOOKS.get(name) or WEAPON_LOOKS[group].replace("@W", name)
+    return "Appearance: " + sheets.convert(looks, "loot", "Tables") + "."
 
 
 def _extra_table(sheets: Sheets, slug: str) -> str:
