@@ -1,0 +1,4 @@
+text,weight,value_gp,value_multiplier,notes
+"This weapon has {2;3;4} charges. While holding this weapon, the wielder can expend a charge to cast {Acid Splash;Poison Spray;Produce Flame} as though they were 5th level. The charges are regained at dawn.",1,,,
+"On a successful attack, the target must make a DC 14 CON save. On a failure, the target's mouth and stomach is suddenly filled with monstrous {slugs;worms;beetles;insects;maggots}, and they begin to vomit and cough uncontrollably. The target can take no action other than movement for 1d4 turns.",1,,,
+"On a successful attack, magical {vines;tentacles;ropes} erupt from the weapon, wrapping themselves around the limbs and joints of the targets. The target must make a DC 13 DEX save. On a failure, for 2d4 turns the target's max speed is reduced to 10 ft per turn and they have disadvantage on attack rolls.",1,,,

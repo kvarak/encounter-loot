@@ -1,0 +1,5 @@
+text,weight,value_gp,value_multiplier,notes
+"On a successful attack, target must make a DC 14 CON save or take an extra {1d6;2d4} {Necrotic;Chill} damage. This effect occurs once per day.",1,,,
+"On a successful attack, target must make a DC {14;15;16} CON save or gain 1 point of Exhaustion.",1,,,
+"On a successful attack, target must make a DC {14;15} CON save or lose {2;1d4} HP, and the attacker gains that much HP.",1,,,
+"On a successful attack, {sickly;black;dark} energy strikes all creatures of the wielder's choosing in a {20;25;30}ft radius. All targets must make a DC {14;15} CON saving throw. Any failures become Deaf for 2d4 turns.",1,,,

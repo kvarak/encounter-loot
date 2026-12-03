@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Credits - Encounter Loot Prep{% endblock %}
+{% block content %}
+<article class="credits">
+  <p><a href="/">← Back to quick items</a></p>
+  <h2>Credits</h2>
+  <p>The items come from these sources. Thank you to everyone who shares their work openly.</p>
+  <dl>
+    <dt>5e.pub</dt>
+    <dd>Homebrew magic items from The Pub (5e.pub, now offline), released into the public domain under
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</dd>
+    <dt>Custom</dt>
+    <dd>Items and word tables written for this app. The god names come from the
+      <a href="https://dnd.rigo.nu/WorldFaith/a_pantheons.html">Varlyn pantheons</a>.</dd>
+    <dt>FCG</dt>
+    <dd>Found loot and magic weapons from
+      <a href="https://github.com/thomascgray/fantasy-content-generator">Fantasy Content Generator</a>
+      by Tom Gray, under the MIT License (below).</dd>
+    <dt>Loot sheets</dt>
+    <dd>The loot generator Google Sheets by <a href="https://github.com/Robertrigo">Robertrigo</a>:
+      {% for title, url in loot_sheets %}<a href="{{ url }}">{{ title }}</a>{{ ", " if not loop.last }}{% endfor %}.</dd>
+    <dt>Open5e</dt>
+    <dd>Magic items and gear from <a href="https://open5e.com">Open5e</a> and the
+      <a href="https://bfrd.net">Black Flag Reference Document</a>: the System Reference Documents 5.1 and 5.2
+      by Wizards of the Coast, Level Up Advanced 5e by EN Publishing, Vault of Magic and Tome of Heroes by Kobold Press,
+      the Black Flag Reference Document by Kobold Press and the Tal'Dorei Campaign Setting by Green Ronin Publishing.
+      They are used under the Open Game License 1.0a, Creative Commons Attribution 4.0 and the ORC License (below).</dd>
+    <dt>Varlyn</dt>
+    <dd>Equipment and rules from <a href="https://dnd.rigo.nu">dnd.rigo.nu</a>, the Varlyn rules for D&amp;D 5e.</dd>
+  </dl>
+  <p>This app itself, its code and its custom data, is in the public domain
+    (<a href="https://github.com/kvarak/encounter-loot/blob/main/LICENSE">CC0 1.0</a>): use it as you like.
+    The third-party content above keeps its own license.</p>
+  {% for name, text in licenses %}
+  <details class="license">
+    <summary>{{ name }}</summary>
+    <pre>{{ text }}</pre>
+  </details>
+  {% endfor %}
+</article>
+{% endblock %}

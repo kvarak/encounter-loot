@@ -1,0 +1,6 @@
+text,weight,value_gp,value_multiplier,notes
+"On a successful attack, target must make a DC 16 CON save or take an extra {2;3}d{6;8} {Necrotic;Chill} damage. This effect occurs once per day.",1,,,
+"On a successful attack, {sickly;black;dark} energy strikes all creatures of the wielder's choosing in a {15;20;25}ft radius. All targets must make a DC {15;16} CON saving throw. Any failures become Blind for 2d4 turns.",1,,,
+"On a successful attack, {sickly;black;dark} energy {strikes;slams into;seeks out;rushes into} all targets of the wielder's choosing in a {20;25;30}ft radius. All targets must make a DC 16 CON saving throw. Any failures take {2;3}d4 Necrotic damage.",1,,,
+"While wielding this weapon, the holder can cast Inflict Wounds at base level {2;3} times/day.",1,,,
+"This weapon has {3;4} charges. On a successful attack, the wielder can expend a charge to sap the life energy from the target to regain health. The number of Hit Points restored is equal to the damage inflicted by the weapon. The charges are regained at dawn.",1,,,

@@ -1,0 +1,3 @@
+text,weight,value_gp,value_multiplier,notes
+"This weapon has {3;4} charges. While holding this weapon, the wielder can expend a charge to cast {Acid Splash;Poison Spray;Produce Flame} as though they were 11th level. The charges are regained at dawn.",1,,,
+"On a successful attack, the target must make a DC 12 WIS save. On a failure, the target blinks out of existence, and reappears 2d12 feet away. Direction of teleportation is determined by rolling 1d8. If the target reappears inside solid matter, their body replaces the matter. However, the target can become stuck in this manner (for example, reappearing with their leg inside a boulder).",1,,,

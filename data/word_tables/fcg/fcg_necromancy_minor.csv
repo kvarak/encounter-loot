@@ -1,0 +1,3 @@
+text,weight,value_gp,value_multiplier,notes
+"On a successful attack, target must make a DC 12 CON save or take an extra {1d2;1d3} of {Necrotic;Chill} damage. This effect occurs once per day.",1,,,
+"On a successful attack, target must make a DC 12 CON save. On a failure, the target's youth is sapped, stiffening their joints and aging their skin. It has has disadvantage on all DEX saves for 1 minute.",1,,,

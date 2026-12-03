@@ -1,7 +1,7 @@
 """Import the loot generator sheets: `make import-loot` (or `python tools/import_loot.py [--cache DIR]`), or at
 run time (see app/runtime_import.py).
 
-Six public Google Sheets hold random tables: pocket loot, a nonmagical loot generator, magic items,
+Six public Google Sheets by Robertrigo (https://github.com/Robertrigo) hold random tables: pocket loot, a nonmagical loot generator, magic items,
 item quirks, things of wonder and extra equipment. Their tables become word tables in
 data/word_tables/imported/ and a few items per sheet become the entry points that loot tables and
 quick items can pick (the import_*.csv files in the kind folders of data/items/, such as

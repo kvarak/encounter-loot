@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.importers import loot
 from app.loaders import data_dir_from_env
 from app.models import Catalog
 from app.name_templates import effect_rows
@@ -42,6 +43,11 @@ def goatcounter_script(url: str) -> str:
 
 def is_htmx(request: Request) -> bool:
     return request.headers.get("HX-Request") == "true"
+
+
+# License and attribution texts shipped with the data, shown on the credits page.
+LICENSE_FILES = [("Open5e and Black Flag: attributions, ORC notice and Open Game License", "OPEN5E.md"),
+                 ("Fantasy Content Generator: MIT License", "FCG.md")]
 
 
 def static_url(name: str) -> str:
@@ -141,6 +147,13 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         """Import the sheets again now (in the background); ignored while running or just after an attempt."""
         app.state.importer.reload_soon()
         return status_response(request)
+
+    @app.get("/credits", response_class=HTMLResponse)
+    def credits(request: Request) -> Response:
+        licenses = [(title, (base / name).read_text()) for title, name in LICENSE_FILES if (base / name).exists()]
+        sheets = [(title, f"https://docs.google.com/spreadsheets/d/{loot.SHEETS[key]}") for key, title in loot.SHEET_TITLES.items()]
+        return templates.TemplateResponse(
+            request, "credits.html", {"catalog": app.state.catalog, "licenses": licenses, "loot_sheets": sheets})
 
     @app.get("/health")
     def health() -> dict[str, str]:

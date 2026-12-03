@@ -132,3 +132,14 @@ def test_quick_items_origins(client):
 
     assert custom and none_ticked == []
     assert 'id="quick-origins"' in page and 'name="origin" value="custom"' in page
+
+
+def test_credits_page_lists_the_sources_and_license_texts(data_dir):
+    (data_dir / "OPEN5E.md").write_text("OPEN GAME LICENSE Version 1.0a")
+    client = TestClient(create_app(data_dir, runtime_import=False))
+
+    page = client.get("/credits").text
+
+    assert 'href="/credits"' in client.get("/").text
+    assert "Fantasy Content Generator" in page and "OPEN GAME LICENSE Version 1.0a" in page
+    assert "docs.google.com/spreadsheets/d/" in page

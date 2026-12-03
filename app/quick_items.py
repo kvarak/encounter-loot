@@ -31,12 +31,13 @@ NOT_MUNDANE = {"magic_item", "magic_consumable"}
 LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets and junk"}
 
 
-# Where items come from, by file name prefix (first match wins): (prefix, id, label, description).
+# Where items come from, by file name prefix (first match wins, so Custom comes last): (prefix, id, label, description).
 ORIGINS = [
     ("dnd_", "varlyn", "Varlyn", "Varlyn equipment sheet and the alchemical, herbal and poison rules pages on dnd.rigo.nu"),
-    ("import_", "loot_sheets", "Loot sheets", "The loot generator sheets: pocket loot, nonmagical loot, magic items, quirks and things of wonder"),
+    ("import_", "loot_sheets", "Loot sheets", "The loot generator sheets by Robertrigo: pocket loot, nonmagical loot, magic items, quirks and things of wonder"),
     ("created_open5e", "open5e", "Open5e", "Open5e: SRD 5.1 and 5.2, Level Up A5e, Vault of Magic, Black Flag, Tome of Heroes and Tal'Dorei"),
     ("created_5epub", "5epub", "5e.pub", "Homebrew magic items from The Pub (5e.pub)"),
+    ("created_fcg", "fcg", "FCG", "Fantasy Content Generator by Tom Gray: found loot and magic weapons"),
     ("", "custom", "Custom", "Items written for this app"),
 ]
 
@@ -53,9 +54,10 @@ def origin_of(item: Item) -> str:
 
 
 def quick_origins(catalog: Catalog) -> list[QuickOrigin]:
-    """Origins that feed a generator, in the order of ORIGINS."""
+    """Origins that feed a generator, by label."""
     found = {origin_of(i) for i in catalog.items.values() if is_magic(i) or is_mundane(i)}
-    return [QuickOrigin(oid, label, text) for _, oid, label, text in ORIGINS if oid in found]
+    origins = [QuickOrigin(oid, label, text) for _, oid, label, text in ORIGINS if oid in found]
+    return sorted(origins, key=lambda o: o.label.lower())
 
 
 @dataclass

@@ -127,6 +127,7 @@ def write_magic(path, *rows, header="id,name,category,subtype,rarity,value_gp,re
 def test_origins_come_from_the_file_name_and_can_be_left_out(data_dir):
     write_magic(data_dir / "items/wondrous/created_open5e.csv", "open5e_orb,Vault orb")
     write_magic(data_dir / "items/wondrous/dnd_rules.csv", "varlyn_orb,Varlyn orb")
+    write_magic(data_dir / "items/weapons/created_fcg.csv", "fcg_orb,Generated orb")
     catalog = load_catalog(data_dir)
     rng = random.Random(1)
 
@@ -135,7 +136,7 @@ def test_origins_come_from_the_file_name_and_can_be_left_out(data_dir):
     without_open5e = {i.text for _ in range(60) for i in generate(catalog, rng, "magic", "average", 3,
                                                                origins=set(origins) - {"open5e"})}
 
-    assert origins == ["varlyn", "open5e", "custom"]  # in a fixed order; files without a prefix are custom
+    assert origins == ["custom", "fcg", "open5e", "varlyn"]  # by label; files without a prefix are custom
     assert only_open5e == {"Vault orb"}
     assert "Vault orb" not in without_open5e and "Varlyn orb" in without_open5e
 

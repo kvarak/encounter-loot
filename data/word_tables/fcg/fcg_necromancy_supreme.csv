@@ -1,0 +1,6 @@
+text,weight,value_gp,value_multiplier,notes
+"On a successful attack, target must make a DC 18 CON save or take an extra {3;4}d{10;12} {Necrotic;Chill} damage. This effect occurs once per day.",1,,,
+"If a creature is killed with this weapon, they are raised as undead in 1d10 turns. The raised creature acts as if raised by the Create Undead spell cast at base level",1,,,
+"This weapon has 1 charge. On a successful attack, the wielder can expend a charge to send oily black roots digging through the targets body into their skull. The target must make a DC 14 CON save. On a failure, they become permanently {Blind;Deaf}.",1,,,
+"While wielding this weapon, the holder can cast {Blight;Contagion} at base level {once;twice} per day.",1,,,
+"Whenever a creature looks at this weapon, they must make a DC {14;15;16} WIS save. On a failure, the creature becomes Frightened for 2d4 turns. The creature re-try the saving throw after these turns. A success renders the creature immune to the effect for 24 hours",1,,,

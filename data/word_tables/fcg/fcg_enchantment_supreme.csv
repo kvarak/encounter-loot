@@ -1,0 +1,3 @@
+text,weight,value_gp,value_multiplier,notes
+"This weapon has {2;3} charges. While holding this weapon, the wielder can expend a charge to cast Vicious Mockery as though they were 17th level. The charges are regained at dawn.",1,,,
+"This weapon has {2;3} charges. On a successful attack, the wielder can expend a charge to cast Confusion at 4th level. The spells point of origin is the target. If allies are inside the sphere, the wielder can choose to make them exempt from the effect. The charges are regained at dawn.",1,,,

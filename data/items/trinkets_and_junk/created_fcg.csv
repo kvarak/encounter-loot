@@ -1,0 +1,2 @@
+id,name,plural,category,subtype,rarity,value_gp,weight_lb,requires_attunement,equippable,usable_by,tags,notes
+fcg_found_loot,[fcg_loot],,treasure,junk,standard,0,0,false,false,any,fcg,

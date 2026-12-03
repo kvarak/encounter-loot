@@ -1,0 +1,3 @@
+text,weight,value_gp,value_multiplier,notes
+This weapon has {2;3} charges. The wielder can expend a charge to cast {Eldritch Blast;Fire Bolt;Frostbite} as though they were 11th level. The charges are regained at dawn.,1,,,
+"The blade of this weapon crackles with {electrical;magical;eldritch} energy. When swung in front of a group of creatures, {2;3;4} of the creatures are struck with bolts of energy. Each affected creature takes 3d4 Lightning damage, and becomes Paralyzed for 2 rounds.",1,,,

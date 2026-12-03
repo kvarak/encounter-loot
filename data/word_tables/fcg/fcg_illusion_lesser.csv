@@ -1,0 +1,3 @@
+text,weight,value_gp,value_multiplier,notes
+This weapon has {2;3} charges. The wielder can expend a charge to cast Minor Illusion as though they were 5th level. The charges are regained at dawn.,1,,,
+"On a successful attack, embers and flames erupt from the target at the point where the weapon made contact. Target takes an additional {2;3}d4 of Fire damage.",1,,,

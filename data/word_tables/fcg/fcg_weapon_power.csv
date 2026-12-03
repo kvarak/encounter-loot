@@ -1,0 +1,25 @@
+text,weight,value_gp,value_multiplier,notes
+of Minor Conjuration,1,,,[fcg_conjuration_minor]
+of Lesser Conjuration,1,,,[fcg_conjuration_lesser]
+of Greater Conjuration,1,,,[fcg_conjuration_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Conjuration,1,,,[fcg_conjuration_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Minor Enchantment,1,,,[fcg_enchantment_minor]
+of Lesser Enchantment,1,,,[fcg_enchantment_lesser]
+of Greater Enchantment,1,,,[fcg_enchantment_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Enchantment,1,,,[fcg_enchantment_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Minor Evocation,1,,,[fcg_evocation_minor]
+of Lesser Evocation,1,,,[fcg_evocation_lesser]
+of Greater Evocation,1,,,[fcg_evocation_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Evocation,1,,,[fcg_evocation_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Minor Illusion,1,,,[fcg_illusion_minor]
+of Lesser Illusion,1,,,[fcg_illusion_lesser]
+of Greater Illusion,1,,,[fcg_illusion_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Illusion,1,,,[fcg_illusion_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Minor Necromancy,1,,,[fcg_necromancy_minor]
+of Lesser Necromancy,1,,,[fcg_necromancy_lesser]
+of Greater Necromancy,1,,,[fcg_necromancy_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Necromancy,1,,,[fcg_necromancy_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Minor Transmutation,1,,,[fcg_transmutation_minor]
+of Lesser Transmutation,1,,,[fcg_transmutation_lesser]
+of Greater Transmutation,1,,,[fcg_transmutation_greater] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.
+of Supreme Transmutation,1,,,[fcg_transmutation_supreme] Known as [first_name]'s {Bane;Curse;Luck;Hope;Wrath;Pain}.

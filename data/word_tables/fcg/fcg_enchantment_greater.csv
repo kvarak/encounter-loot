@@ -1,0 +1,4 @@
+text,weight,value_gp,value_multiplier,notes
+"This weapon has {2;3} charges. While holding this weapon, the wielder can expend a charge to cast Vicious Mockery as though they were 11th level. The charges are regained at dawn.",1,,,
+"On a successful attack, targets must make a DC 16 WIS save. On a failure, the target becomes Paralyzed for {2;3}d4 rounds.",1,,,
+"This weapon has {2;3} charges. On a successful attack, the wielder can expend a charge to swamp the target’s mind with thoughts of jealousy and anger. On the target’s next turn, they must try and attack an ally, to the reasonable best of the target’s ability. The charges are regained at dawn.",1,,,

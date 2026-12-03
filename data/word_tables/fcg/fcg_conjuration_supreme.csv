@@ -1,0 +1,5 @@
+text,weight,value_gp,value_multiplier,notes
+"This weapon has 4 charges. While holding this weapon, the wielder can expend a charge to cast {Acid Splash;Poison Spray;Produce Flame} as though they were 17th level. The charges are regained at dawn.",1,,,
+"This weapon has 2 charges. The wielder can expend a charge to load the blade with a crackling, screeching heat, and the steel becomes a shade of {maroon;violet}. The wielder can use the weapon to carve into space itself, creating a freestanding portal in the air. This portal acts as if created by the spell Arcane Gate. There can only ever be 2 portals present - if a 3rd is opened, the 1st closes. The charges are regained at dawn.",1,,,
+"Once per day, the wielder of this weapon can speak the ancient words and make a sacrifice of blood in order to unleash the weapons power. Lose 2d4 HP, and cast the spell Hunger of Hadar.",1,,,
+"This weapon has 1 charge. On a successful attack, the wielder can expend a charge to displace the essence of the target. The target must make a DC 18 WIS save. On a failure, the target is transported to the {Feywild;Shadowfell} plane. The charge is regained at dawn.",1,,,
