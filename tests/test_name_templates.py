@@ -221,17 +221,19 @@ def test_loops_with_a_way_out_are_allowed_and_stop_nesting(data_dir):
 
 
 def test_variety_counts_distinct_names_and_is_capped(data_dir):
-    from app.name_templates import VARIETY_CAP, variety
+    from app.name_templates import variety
 
     catalog = setup(data_dir, {"metal": "iron,1,,,\nbronze,1,,,\n"}, [
         item("plain_ring", "Plain ring"),
         item("metal_ring", "[metal] ring {;with a gem}"),  # 2 metals x 2 options
-        item("any_blade", "[metal] [category=weapon] {1-9} notches"),  # ranges do not count
+        item("any_blade", "[metal] [category=weapon] {1-9} notches"),  # ranges and base items do not count
+        item("alloy", "[metal] [metal] [metal] [metal] [metal] alloy"),
     ])
 
     assert variety(catalog.items["plain_ring"], catalog) == 1
     assert variety(catalog.items["metal_ring"], catalog) == 4
-    assert variety(catalog.items["any_blade"], catalog) == VARIETY_CAP
+    assert variety(catalog.items["any_blade"], catalog) == 2
+    assert variety(catalog.items["alloy"], catalog) == catalog.weights.variety_cap == 20
     assert catalog.pick_weight(catalog.items["metal_ring"]) == 4
 
 

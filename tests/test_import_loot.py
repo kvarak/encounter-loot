@@ -1,3 +1,4 @@
+from app.importers.loot.wonder import with_base
 from app.importers.loot import Block, Report, Resolver, base_name, build, convert, find_blocks, repair_braces, wonder_blocks
 
 
@@ -289,3 +290,8 @@ def test_wonder_descriptions_are_word_notes_so_their_keywords_are_rolled():
     assert (row[1], row[12]) == ("[wonder_bag_of_beans_text]", "")
     assert word_tables["wonder_bag_of_beans_text"] == [
         ["Bag of Beans", 1, "", "", "A [keyword_plus] bag with several large beans inside."]]
+
+
+def test_wonder_items_named_after_a_generic_weapon_or_armor_get_a_varlyn_base():
+    assert [with_base(n) for n in ("Chaos Weapon", "Chaos Shield", "Cursed set of Glamor Armor", "Armor of Wonder")] == [
+        "Chaos [varlyn_weapon]", "Chaos [varlyn_armor_shield]", "Cursed set of Glamor [varlyn_armor]", "Armor of Wonder"]

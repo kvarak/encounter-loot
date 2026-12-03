@@ -1,0 +1,38 @@
+# Chances in quick items. Weights are whole numbers; what counts is their size next to each other.
+# The app reads this file with the data: restart it (or reload the data) after a change. Mistakes show as data errors.
+
+# Magic items: first a kind by these weights, whatever its number of items, then an item of that kind.
+[magic_kinds]
+potions_and_consumables = 29
+wondrous = 25
+clothing = 16
+weapons = 12
+armor = 10
+jewelry_and_art = 8
+other = 8  # any kind not listed above
+
+# Where items come from, in percent of their normal chance: 100 is normal, 50 half as often, 0 never.
+# Ids: varlyn, loot_sheets, open5e, fcg and custom (any file without a known prefix).
+[origins]
+varlyn = 50
+loot_sheets = 100
+open5e = 50
+fcg = 50
+custom = 50
+
+# Within a kind, an item counts as many items as the different names it can roll, at most this many (1 = all items
+# count the same). Base items (item filters and [varlyn_...] tables) do not add to it.
+[variety]
+cap = 20
+
+[mundane]
+# Kinds (item folders) found at every wealth, whatever their price.
+any_wealth = ["books_and_letters", "food_and_spices"]
+
+# The value band of each wealth level on the slider: [lowest, highest] in gp; inf means no upper limit.
+[mundane.wealth]
+poor = [0, 1]
+modest = [0.5, 10]
+average = [5, 50]
+wealthy = [25, 250]
+rich = [100, inf]

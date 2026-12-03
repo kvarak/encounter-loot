@@ -1,8 +1,9 @@
 """Quick items: a handful of random magic or mundane items.
 
 Magic items are any magic item, lasting or one use, picked like Robert's generator: first a kind (weapons, armor,
-potions and so on) by MAGIC_KIND_WEIGHTS, then an item of that kind; mundane items come from a value band set by wealth, from
-poor to rich, plus books and food, which anyone can have (ANY_WEALTH). Items are weighted by their variety (a template that rolls many names counts for
+potions and so on) by its weight, then an item of that kind; mundane items come from a value band set by wealth, from
+poor to rich, plus kinds anyone can have (books, food). The weights, bands and the weight of each origin are set in
+data/weights.toml. Items are weighted by their variety (a template that rolls many names counts for
 more than one fixed item). Mundane categories get a share by the square root of their size, so a
 band full of poisons still gives varied results without a one-item category taking over. Both can
 be limited to some kinds (item folders) and some origins (where the items come from, by file name).
@@ -15,25 +16,13 @@ from typing import Literal
 from app.dice import weighted_choice
 from app.items import describe_item
 from app.models import Catalog, Item
+from app.weights import Weights
 
 Kind = Literal["magic", "mundane"]
-WEALTH = ("poor", "modest", "average", "wealthy", "rich")
 MAX_COUNT = 20
 RETRIES = 10  # rolls to find a name that is not already in the batch
 
-VALUE_BANDS = {  # inclusive gp range of the item's base value
-    "poor": (0, 1),
-    "modest": (0.5, 10),
-    "average": (5, 50),
-    "wealthy": (25, 250),
-    "rich": (100, float("inf")),
-}
 NOT_MUNDANE = {"magic_item", "magic_consumable"}
-ANY_WEALTH = {"books_and_letters", "food_and_spices"}  # kinds (item folders) found at every wealth, whatever their price
-# How often each kind of magic item is rolled, whatever its number of items: copied from the Type table of Robert's
-# Magic Items sheet (Items tab), which his generator rolls on first. Rods, staffs and wands share wondrous (17 + 8).
-MAGIC_KIND_WEIGHTS = {"potions_and_consumables": 29, "wondrous": 25, "clothing": 16, "weapons": 12, "armor": 10,
-                      "jewelry_and_art": 8}
 LABELS = {"weapons_armor": "Weapons and armor", "trinkets_and_junk": "Trinkets and junk"}
 
 
@@ -101,9 +90,9 @@ class QuickItem:
     effects: list[str] = field(default_factory=list)  # the item's whole effect table, if it has one
 
 
-def describe_wealth(wealth: str) -> str:
+def describe_wealth(wealth: str, weights: Weights) -> str:
     """Short hint shown under the mundane slider, e.g. "5 to 50 gp"."""
-    low, high = VALUE_BANDS[wealth]
+    low, high = weights.wealth[wealth]
     return f"{low:g} gp and up" if high == float("inf") else f"{low:g} to {high:g} gp"
 
 
@@ -112,14 +101,20 @@ def generate(
     origins: set[str] | None = None,
 ) -> list[QuickItem]:
     """`sources` limits the kinds (item folders) and `origins` where items come from; None means all."""
-    pick = _magic_by_kind if kind == "magic" else _mundane
+    weights = catalog.weights
+
+    def weight(item: Item) -> int:  # its variety times its origin's percent
+        return catalog.pick_weight(item) * weights.origin(origin_of(item))
+
     candidates = [i for i in catalog.items.values()
-                  if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)]
+                  if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)
+                  and weights.origin(origin_of(i)) > 0]
     results: list[QuickItem] = []
     for _ in range(count):
         # Templates roll a new item every time, so only the same name counts as a repeat.
         for _ in range(RETRIES):
-            item = pick(candidates, rng, wealth, catalog.pick_weight)
+            item = (_magic_by_kind(candidates, rng, weights, weight) if kind == "magic"
+                    else _mundane(candidates, rng, weights, wealth, weight))
             if item is None:
                 return results
             quick = _quick(item, catalog, rng)
@@ -129,22 +124,24 @@ def generate(
     return results
 
 
-def _magic_by_kind(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
-    """A kind first by MAGIC_KIND_WEIGHTS (other kinds count as the lightest), then a magic item of it by variety;
-    wealth does not matter for magic items."""
+def _magic_by_kind(candidates: list[Item], rng: random.Random, weights: Weights, weight) -> Item | None:
+    """A kind first by its weight, then a magic item of it by `weight`; wealth does not matter for magic items."""
+    def kind_weight(kind: str) -> int:
+        return weights.magic_kinds.get(kind, weights.other_magic_kinds)
+
     by_kind: dict[str, list[Item]] = {}
-    for item in _sorted(i for i in candidates if is_magic(i)):
+    for item in _sorted(i for i in candidates if is_magic(i) and kind_weight(i.source) > 0):
         by_kind.setdefault(item.source, []).append(item)
     if not by_kind:
         return None
-    lightest = min(MAGIC_KIND_WEIGHTS.values())
-    kind = weighted_choice(sorted(by_kind), rng, weight=lambda k: MAGIC_KIND_WEIGHTS.get(k, lightest))
+    kind = weighted_choice(sorted(by_kind), rng, weight=kind_weight)
     return weighted_choice(by_kind[kind], rng, weight=weight)
 
 
-def _mundane(candidates: list[Item], rng: random.Random, wealth: str, weight=lambda item: 1) -> Item | None:
-    low, high = VALUE_BANDS[wealth]
-    pool = _sorted(i for i in candidates if is_mundane(i) and (low <= i.value_gp <= high or i.source in ANY_WEALTH))
+def _mundane(candidates: list[Item], rng: random.Random, weights: Weights, wealth: str, weight) -> Item | None:
+    low, high = weights.wealth[wealth]
+    pool = _sorted(i for i in candidates
+                   if is_mundane(i) and (low <= i.value_gp <= high or i.source in weights.any_wealth))
     if not pool:
         return None
     by_category: dict[str, list[Item]] = {}

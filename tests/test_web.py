@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -179,3 +181,12 @@ def test_creator_api_lists_tables_and_rolls_templates(data_dir):
     assert len(rolled["rolls"]) == 3 and all(" trim " in r["name"] for r in rolled["rolls"])
     assert client.get("/api/try", params={"template": "[nope]"}).json() == {"detail": "unknown word table 'nope'"}
     assert client.get("/api/word-tables/nope").status_code == 404
+
+
+def test_changed_weights_apply_without_a_restart(data_dir):
+    client = TestClient(create_app(data_dir, runtime_import=False))
+    path = data_dir / "weights.toml"
+    path.write_text(path.read_text().replace("poor = [0, 1]", "poor = [0, 2]"))
+    os.utime(path, (path.stat().st_atime, path.stat().st_mtime + 5))
+
+    assert "0 to 2 gp" in client.get("/").text

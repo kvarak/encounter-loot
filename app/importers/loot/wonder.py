@@ -17,6 +17,15 @@ def wonder_folder(name: str) -> str:
     return "wondrous"
 
 
+# A name ending in a generic word gets a random Varlyn base item ("Chaos Weapon" -> "Chaos Greataxe"); the tables
+# are written by the Varlyn equipment import.
+BASES = {"Weapon": "varlyn_weapon", "Armor": "varlyn_armor", "Shield": "varlyn_armor_shield"}
+
+
+def with_base(name: str) -> str:
+    return re.sub(rf"\b({'|'.join(BASES)})$", lambda m: f"[{BASES[m.group(1)]}]", name)
+
+
 def wonder_items(sheets: Sheets) -> None:
     """Things of wonder: the item, its description and its whole effects table."""
     wonder_names = []
@@ -27,7 +36,7 @@ def wonder_items(sheets: Sheets) -> None:
             # The description is a word's note, not the item's, so its keywords and choices are rolled.
             text_id = f"{table_id[:55]}_text"
             notes = short(sheets.convert(desc, "wonder", tab)) if desc else ""
-            sheets.word_tables[text_id] = [[clean(name), 1, "", "", notes]]
+            sheets.word_tables[text_id] = [[with_base(clean(name)), 1, "", "", notes]]
             sheets.add(f"{wonder_folder(name)}/import_things_of_wonder.csv", item(
                 table_id, f"[{text_id}]", "magic_item", "rare", 2000, "", "wonder", "wondrous", effects=table_id))
             wonder_names.append(set(re.findall(r"[a-z]+", name.lower())) - {"of", "set", "the"})

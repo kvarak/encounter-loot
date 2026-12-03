@@ -4,7 +4,8 @@ from collections import Counter
 import pytest
 
 from app.loaders import load_catalog
-from app.quick_items import ANY_WEALTH, VALUE_BANDS, WEALTH, describe_wealth, generate, quick_origins, quick_sources
+from app.quick_items import describe_wealth, generate, quick_origins, quick_sources
+from app.weights import WEALTH
 from tests.conftest import DATA
 
 
@@ -30,7 +31,7 @@ def test_magic_items_are_any_lasting_magic_item_whatever_the_wealth(catalog):
 
 @pytest.mark.parametrize("wealth", WEALTH)
 def test_mundane_items_stay_in_the_value_band(catalog, wealth):
-    low, high = VALUE_BANDS[wealth]
+    low, high = catalog.weights.wealth[wealth]
     names = by_text(catalog)
     rng = random.Random(1)
     items = [i for _ in range(20) for i in generate(catalog, rng, "mundane", wealth, 3)]
@@ -38,7 +39,7 @@ def test_mundane_items_stay_in_the_value_band(catalog, wealth):
     for item in items:
         base = names[item.text] if item.text in names else None
         assert item.category not in ("magic_item", "magic_consumable")
-        if base and base.source not in ANY_WEALTH:  # usage-die items get a die in their text
+        if base and base.source not in catalog.weights.any_wealth:  # usage-die items get a die in their text
             assert low <= base.value_gp <= high and "plot_item" not in base.tags
 
 
@@ -48,10 +49,10 @@ def test_a_batch_does_not_repeat_items_when_it_can_avoid_it(catalog):
         assert len({i.text for i in items}) == 3
 
 
-def test_hints_describe_the_value_band():
-    assert describe_wealth("poor") == "0 to 1 gp"
-    assert describe_wealth("average") == "5 to 50 gp"
-    assert describe_wealth("rich") == "100 gp and up"
+def test_hints_describe_the_value_band(catalog):
+    assert describe_wealth("poor", catalog.weights) == "0 to 1 gp"
+    assert describe_wealth("average", catalog.weights) == "5 to 50 gp"
+    assert describe_wealth("rich", catalog.weights) == "100 gp and up"
 
 
 def test_sources_are_kinds_of_items_that_feed_a_generator(catalog):
@@ -82,7 +83,7 @@ def test_templates_outweigh_fixed_items(catalog):
     weights = {"many_cloaks": 20, "one_ring": 1}
     rng = random.Random(1)
 
-    picks = Counter(_magic_by_kind([template, fixed], rng, "poor", lambda i: weights[i.id]).id for _ in range(2000))
+    picks = Counter(_magic_by_kind([template, fixed], rng, catalog.weights, lambda i: weights[i.id]).id for _ in range(2000))
 
     assert picks["many_cloaks"] > 10 * picks["one_ring"] > 0
 
@@ -166,3 +167,27 @@ def test_food_and_books_are_found_at_every_wealth(data_dir):
     rich = {i.text for _ in range(80) for i in generate(catalog, rng, "mundane", "rich", 3)}
 
     assert "Bread" in rich and "Rope" not in rich
+
+
+def test_origin_weights_scale_or_leave_out_where_items_come_from(data_dir):
+    write_magic(data_dir / "items/wondrous/created_open5e.csv", "open5e_orb,Vault orb")
+    write_magic(data_dir / "items/wondrous/created_fcg.csv", "fcg_orb,Generated orb")
+    write_magic(data_dir / "items/wondrous/my_orbs.csv", "my_orb,My orb")
+    path = data_dir / "weights.toml"
+    path.write_text(path.read_text().replace("fcg = 100", "fcg = 300").replace("custom = 100", "custom = 0"))
+    catalog = load_catalog(data_dir)
+    rng = random.Random(2)
+
+    picks = Counter(q.text for _ in range(400) for q in generate(catalog, rng, "magic", "average", 1, {"wondrous"}))
+
+    assert "My orb" not in picks
+    assert 2 < picks["Generated orb"] / picks["Vault orb"] < 4.5
+
+
+def test_mistakes_in_the_weights_file_are_data_errors(data_dir):
+    path = data_dir / "weights.toml"
+    path.write_text(path.read_text().replace("weapons = 12", "weapons = -1").replace("[variety]", "[variety]\nlimit = 3"))
+
+    messages = [e.message for e in load_catalog(data_dir).errors]
+
+    assert messages == ["magic_kinds.weapons must be a whole number of at least 0, got -1", "unknown setting 'variety.limit'"]

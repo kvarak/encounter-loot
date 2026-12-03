@@ -12,6 +12,7 @@ from typing import Any
 
 from app.models import USAGE_DICE, Catalog, Item, ValidationIssue, Word, WordTable
 from app.name_templates import TABLE_ID, check_syntax, is_template, matching_items, references, variety
+from app.weights import FILE as WEIGHTS_FILE, load_weights
 
 ITEM_COLUMNS = (
     "id", "name", "category", "subtype", "rarity", "value_gp",
@@ -95,6 +96,14 @@ def placeholder_problem(catalog: Catalog, text: str) -> str | None:
             return f"no plain items (without placeholders or dice) match [{filters}]"
     return None
 
+
+def apply_weights(catalog: Catalog, data_dir: Path) -> None:
+    """Read data/weights.toml again into a loaded catalog (its problems replace the earlier ones)."""
+    catalog.weights, problems = load_weights(data_dir)
+    catalog.issues = [i for i in catalog.issues if i.source != WEIGHTS_FILE]
+    catalog.issues += [ValidationIssue("error", WEIGHTS_FILE, p) for p in problems]
+    catalog.item_weights = {i.id: variety(i, catalog) for i in catalog.items.values()}
+
 class _Loader:
     def __init__(self, data_dir: Path):
         self.data_dir = data_dir
@@ -116,7 +125,7 @@ class _Loader:
         self.load_csv_folder("items", ITEM_COLUMNS, ITEM_OPTIONAL, self.parse_item, self.catalog.items)
         self.load_word_tables()
         self.check_placeholders()
-        self.catalog.item_weights = {i.id: variety(i, self.catalog) for i in self.catalog.items.values()}
+        apply_weights(self.catalog, self.data_dir)
         return self.catalog
 
     def read_csv(self, path: Path, required: tuple[str, ...], optional: tuple[str, ...]) -> list[tuple[str, dict]]:

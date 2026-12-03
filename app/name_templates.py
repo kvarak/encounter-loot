@@ -260,18 +260,19 @@ def _sentence(note: str) -> str:
     return note if note.endswith((".", "!", "?")) else note + "."
 
 
-VARIETY_CAP = 20  # a template counts as at most this many items when picking at random
+# Tables of base items: "Chaos [varlyn_weapon]" is one magic item in many forms, so like item filters they add no variety.
+BASE_TABLE_PREFIX = "varlyn_"
 
 
 def variety(item: Item, catalog: Catalog) -> int:
-    """How many distinct names an item can roll, at most VARIETY_CAP; 1 for a plain item.
+    """How many distinct names an item can roll, at most the variety cap of data/weights.toml; 1 for a plain item.
 
     Random picks weight items by this, so a fixed "Pipe of smoke monsters" is not as likely as a
     template that rolls hundreds of different weapons.
     """
     if not is_template(item.name):
         return 1
-    return max(1, min(VARIETY_CAP, _variety(item.name, catalog, frozenset())))
+    return max(1, min(catalog.weights.variety_cap, _variety(item.name, catalog, frozenset())))
 
 
 def _variety(text: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_000) -> int:
@@ -295,8 +296,8 @@ def _variety(text: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_
 
 def _reference_variety(content: str, catalog: Catalog, seen: frozenset[str]) -> int:
     reference = parse_reference(content)
-    if reference.filters:
-        return max(1, len(matching_items(catalog, reference)))
+    if reference.filters or reference.table.startswith(BASE_TABLE_PREFIX):
+        return 1
     if reference.table in seen or reference.table not in catalog.word_tables:
         return 1
     texts = {word.text for word in catalog.word_tables[reference.table].words}

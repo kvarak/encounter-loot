@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
+from app.weights import Weights
+
 
 # Varlyn usage dice, smallest first, with average uses before running out (Usage Dice table).
 USAGE_DICE = ("d4", "d6", "d8", "d10", "d12", "d20")
@@ -63,6 +65,7 @@ class Catalog:
     word_tables: dict[str, WordTable] = field(default_factory=dict)
     issues: list[ValidationIssue] = field(default_factory=list)
     item_weights: dict[str, int] = field(default_factory=dict)  # item id -> variety, set by the loader
+    weights: Weights = field(default_factory=Weights)  # data/weights.toml
 
     def pick_weight(self, item: Item) -> int:
         """Chance of an item in random picks: templates that roll many names count for more."""

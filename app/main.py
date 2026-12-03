@@ -16,11 +16,12 @@ from fastapi.templating import Jinja2Templates
 
 from app.creator_api import router as creator_router
 from app.importers import loot
-from app.loaders import data_dir_from_env
+from app.loaders import apply_weights, data_dir_from_env
 from app.models import Catalog
 from app.name_templates import effect_rows
-from app.quick_items import MAX_COUNT, WEALTH, Kind, describe_wealth, generate, quick_origins, quick_sources
+from app.quick_items import MAX_COUNT, Kind, describe_wealth, generate, quick_origins, quick_sources
 from app.runtime_import import RuntimeImporter, cache_dir_from_env, load_starting_data
+from app.weights import FILE as WEIGHTS_FILE, WEALTH
 
 APP_DIR = Path(__file__).resolve().parent
 SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}
@@ -70,6 +71,14 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
 
     def use_catalog(new: Catalog) -> None:
         app.state.catalog = new
+        app.state.weights_mtime = weights_mtime()
+
+    # data/weights.toml is read again when it changes, so tuning the chances needs no restart or import.
+    def weights_mtime() -> float:
+        path = base / WEIGHTS_FILE
+        return path.stat().st_mtime if path.exists() else 0.0
+
+    app.state.weights_mtime = weights_mtime()
 
     if runtime_import is None:
         runtime_import = os.environ.get("IMPORT_AT_RUNTIME", "").lower() in ("1", "true", "yes")
@@ -92,6 +101,13 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
     )
 
     @app.middleware("http")
+    async def fresh_weights(request: Request, call_next):
+        if (mtime := weights_mtime()) != app.state.weights_mtime:
+            apply_weights(app.state.catalog, base)
+            app.state.weights_mtime = mtime
+        return await call_next(request)
+
+    @app.middleware("http")
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers.update(SECURITY_HEADERS)
@@ -104,7 +120,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
 
     @app.get("/", response_class=HTMLResponse)
     def quick_page(request: Request) -> HTMLResponse:
-        hints = [describe_wealth(w) for w in WEALTH]
+        hints = [describe_wealth(w, app.state.catalog.weights) for w in WEALTH]
         return templates.TemplateResponse(
             request,
             "quick.html",
