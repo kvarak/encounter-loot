@@ -119,7 +119,7 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     text = _fill_text(NAME_DICE.sub(roll, item.name), catalog, rng, parts)
     for amount, coin in WORTH.findall(text):
         parts.added_gp += int(amount.replace(",", "")) * COIN_GP[coin.lower()]
-    name, rest = _split_sentences(_tidy(text))
+    name, rest = _split_sentences(_tidy(_to_front(text)))
     notes = [*rest, *([item.notes] if item.notes else []), *parts.notes]
     value = (item.value_gp + parts.added_gp) * parts.multiplier
     if len(notes) == 1 and notes[0] == item.notes:
@@ -237,6 +237,15 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
     return item.name[:1].lower() + item.name[1:]
 
 
+FRONT = re.compile(r"\^([^^]*)\^")
+
+
+def _to_front(name: str) -> str:
+    """Text between carets goes first in the name: "Hat of Vermin ^Druid's^" -> "Druid's Hat of Vermin"."""
+    fronts = [f.strip() for f in FRONT.findall(name)]
+    return " ".join([*fronts, FRONT.sub("", name)]) if fronts else name
+
+
 def _tidy(name: str) -> str:
     """Collapse the gaps left by empty words, drop a leading article and capitalize the first letter."""
     name = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", name)).strip()
@@ -252,6 +261,11 @@ def _split_sentences(text: str) -> tuple[str, list[str]]:
 
 
 def _sentence(note: str) -> str:
+    """A tidy note ending in a full stop, or "" if nothing is left; each of its lines on its own."""
+    return "\n".join(s for line in note.split("\n") if (s := _line(line)))
+
+
+def _line(note: str) -> str:
     note = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", note)).strip()
     note = re.sub(r"(?<!\.)\.\.(?!\.)", ".", note)  # "rest. ." from an empty choice, but keep "..."
     note = note.lstrip(".,;: ")  # ". Quirk: ..." after an empty choice

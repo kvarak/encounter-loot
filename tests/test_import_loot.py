@@ -130,7 +130,7 @@ def test_magic_extras_chain_the_quirk_tables_per_kind_of_item():
     word_tables, items, _ = build(tabs, set())
 
     armor, = items["armor/import_magic_finds.csv"]
-    assert armor[1] == "[magic_armor_any][magic_extra_armor]"
+    assert armor[1] == "[magic_armor_any] [magic_extra_armor]"
     notes = [w[4] for w in word_tables["magic_extra_armor"]]
     assert notes[0] == "Requires [quirk_sacrifice] [quirk_intervall]."
     assert notes[1] == "Quirk: {[quirk_armor_extra];[quirk_armor_extra];(Shield Extra)}."  # no Shield Extra table here
@@ -290,3 +290,17 @@ def test_xxxx_in_a_sheet_text_is_a_blank_for_a_name():
 
     assert convert("Travels of xxxx xxxx", block, Resolver([], Report()), Report()) == (
         "Travels of [fcg_first_name] [fcg_last_name]")
+
+
+def test_bonus_power_extras_change_the_name():
+    magic = side_by_side(("range", "Extra", [(1, "Bonus power")]))
+    staffs = side_by_side(("range", "Type", [(1, "Staff")]), ("list", "Staffs", [("Staff of Fire", "It burns.")]))
+    tabs = {"magic": [("Items", magic), ("Rod, staff & wand", staffs)], "quirk": [("Power", side_by_side(
+        ("range", "Table", [(1, "Magic")]),
+        ("list", "Magic", [("Glowing", "It glows in the dark."), ("of Sight", "You see far, far away.")]),
+    ))]}
+
+    word_tables, _, _ = build(tabs, set())
+
+    assert [w[0] for w in word_tables["quirk_magic_bonus"]] == ["^Glowing^", "of Sight"]
+    assert word_tables["quirk_magic_bonus"][1][4] == "Bonus power: of Sight. You see far, far away."

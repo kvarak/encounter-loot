@@ -42,5 +42,5 @@ def magic_items(sheets: Sheets) -> None:
         consumable = slug == "single_use"
         extra = "" if consumable else extra_table(sheets, slug)
         sheets.add(f"{MAGIC_TABS.get(slug, 'wondrous')}/import_magic_finds.csv", item(
-            f"magic_find_{slug}", f"[{any_id}]" + (f"[{extra}]" if extra else ""),
+            f"magic_find_{slug}", f"[{any_id}]" + (f" [{extra}]" if extra else ""),
             "magic_consumable" if consumable else "magic_item", "uncommon", 100 if consumable else 400, "", "", slug))

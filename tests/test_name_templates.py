@@ -261,3 +261,13 @@ def test_a_note_comes_before_the_notes_of_the_words_inside_it(data_dir):
     filled = fill(catalog.items["odd_blade"], catalog, random.Random(1))
 
     assert filled.notes == "Magic weapon.\n1d4 piercing.\nQuirk: of locating. You always know where it is. Wait..."
+
+
+def test_bonus_powers_go_in_front_or_last_and_notes_keep_their_lines(data_dir):
+    tables = {"bonus": "^Druid's^,1,,,\"Bonus power: Druid's. Made of wood.\nIt smells of moss.\"\n"}
+    catalog = setup(data_dir, tables, [item("hat", "Hat of Vermin [bonus]")])
+
+    filled = fill(catalog.items["hat"], catalog, random.Random(1))
+
+    assert filled.name == "Druid's Hat of Vermin"
+    assert filled.notes == "Magic weapon.\nBonus power: Druid's. Made of wood.\nIt smells of moss."
