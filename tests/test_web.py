@@ -203,3 +203,22 @@ def test_unpriced_items_show_that_their_value_varies(data_dir):
                        headers=HX).text
 
     assert "Love letter" in page and "value varies" in page and "worthless" not in page
+
+
+def test_stats_count_possibilities_and_chances_for_the_pills(data_dir):
+    (data_dir / "word_tables").mkdir()
+    (data_dir / "word_tables/metal.csv").write_text("text,weight\niron,1\nsilver,1\ngold,1\n")
+    (data_dir / "items/wondrous").mkdir()
+    (data_dir / "items/wondrous/rings.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags\n"
+        "metal_ring,[metal] ring of {fire;ice},magic_item,ring,rare,0,false,false,any,\n")
+    client = TestClient(create_app(data_dir, runtime_import=False))
+
+    everything = client.get("/api/stats").json()
+    rings = client.get("/api/stats", params={"source": "wondrous"}).json()
+    fragment = client.get("/api/stats", params={"source": "wondrous"}, headers=HX).text
+
+    assert rings["possibilities"]["magic"] == 6 and everything["possibilities"]["magic"] > 6
+    assert rings["magic_kinds"] == [["Wondrous", 100.0]] and rings["magic_origins"] == [["Custom", 100.0]]
+    assert round(sum(p for _, p in everything["mundane_categories"])) == 100
+    assert "6 magic" in fragment and "Wondrous" in fragment

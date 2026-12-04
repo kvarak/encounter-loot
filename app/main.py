@@ -8,7 +8,7 @@ import os
 import random
 from pathlib import Path
 
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Form, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -19,7 +19,7 @@ from app.importers import loot
 from app.loaders import apply_weights, data_dir_from_env
 from app.models import Catalog
 from app.name_templates import effect_rows
-from app.quick_items import MAX_COUNT, Kind, describe_wealth, generate, quick_origins, quick_sources
+from app.quick_items import MAX_COUNT, Kind, describe_wealth, generate, quick_origins, quick_sources, stats
 from app.runtime_import import RuntimeImporter, cache_dir_from_env, load_starting_data
 from app.weights import FILE as WEIGHTS_FILE, WEALTH
 
@@ -34,6 +34,14 @@ def money(value_gp: float) -> str:
         if amount == int(amount) and amount >= 1:
             return f"{int(amount):,} {coin}"
     return f"{value_gp:,.2f} gp" if value_gp else "worthless"
+
+
+def amount(count: int) -> str:
+    """A large count in words: 950, 12,400, 3.4 million, 1.2 billion."""
+    for size, word in ((10**15, "quadrillion"), (10**12, "trillion"), (10**9, "billion"), (10**6, "million")):
+        if count >= size:
+            return f"{count / size:.1f}".removesuffix(".0") + f" {word}"
+    return f"{count:,}"
 
 
 def goatcounter_script(url: str) -> str:
@@ -93,6 +101,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         static_url=static_url,
         app_version=os.environ.get("APP_VERSION", "dev"),
         money=money,
+        amount=amount,
         data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,
         # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.
@@ -149,6 +158,21 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         if kind == "mundane":
             body["wealth"] = WEALTH[wealth]
         return JSONResponse(body)
+
+    @app.get("/api/stats")
+    def quick_stats(
+        request: Request,
+        wealth: int = Query(2, ge=0, le=len(WEALTH) - 1),
+        source: list[str] | None = Query(None),
+        origin: list[str] | None = Query(None),
+    ) -> Response:
+        """What the generators can make with these pills (same fields as /api/quick-items) and its chances."""
+        sources = None if source is None else {s for s in source if s}
+        origins = None if origin is None else {o for o in origin if o}
+        found = stats(app.state.catalog, WEALTH[wealth], sources, origins)
+        if is_htmx(request):
+            return templates.TemplateResponse(request, "quick_stats.html", {"stats": found, "wealth": WEALTH[wealth]})
+        return JSONResponse(dataclasses.asdict(found) | {"wealth": WEALTH[wealth]})
 
     def status_response(request: Request) -> Response:
         if is_htmx(request):

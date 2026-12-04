@@ -51,6 +51,12 @@
     </label>
     {% endfor %}
   </fieldset>
+
+  <details id="quick-stats" class="quick-stats">
+    <summary title="How many different items the generators can make and the chances behind each roll">stats</summary>
+    <div hx-get="/api/stats" hx-sync="this:replace" hx-include="#quick-sources, #quick-origins, #mundane-wealth"
+         hx-trigger="toggle[target.open] from:#quick-stats, change[document.getElementById('quick-stats').open] from:#quick-sources, change[document.getElementById('quick-stats').open] from:#quick-origins, input[document.getElementById('quick-stats').open] from:#mundane-wealth delay:300ms"></div>
+  </details>
 </section>
 
 <div id="quick-results" class="quick-results" aria-live="polite"></div>

@@ -12,6 +12,7 @@ Items with a table of their own (Deck of Many Things, Chaos Weapon) show a colla
 - **Magic items**, like Robert's generator: first a kind by its weight in `data/weights.toml` (single use 29, wondrous and rods 25, clothing 16, weapons 12, armor 10, jewelry 8, copied from his Type table), then an item of that kind. One-use items are marked "one use". Rarity and price are not shown.
 - **Mundane items:** anything not magic or a plot item, in the value band of the slider (1 gp and less up to 100 gp and more). Books and letters and food and spices show up at every wealth. Bands and those kinds are set in `data/weights.toml`. Categories get a share by the square root of their size.
 - Potions (and other liquids sold in flasks) sometimes come in a Varlyn flask instead: "Lesser flask (d8) of healing", costing 1.5 to 15 times the potion. Mundane picks only use flasks that fit the wealth band.
+- **stats** (under the pills) opens a panel with how many different items the generators can make with the current pills and wealth, and the chance of each magic kind, mundane category and source.
 - Within a kind, templates that can roll many names (up to 20) count for more than one fixed item. Each origin's weight in `data/weights.toml` scales its items (0 leaves it out).
 
 ## Data status

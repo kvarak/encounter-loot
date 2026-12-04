@@ -14,11 +14,11 @@ other = 8  # any kind not listed above
 # Where items come from, in percent of their normal chance: 100 is normal, 50 half as often, 0 never.
 # Ids: varlyn, loot_sheets, open5e, fcg and custom (any file without a known prefix).
 [origins]
-varlyn = 50
+varlyn = 5
 loot_sheets = 100
-open5e = 50
-fcg = 50
-custom = 50
+open5e = 5
+fcg = 5
+custom = 5
 
 # Within a kind, an item counts as many items as the different names it can roll, at most this many (1 = all items
 # count the same). Base items (item filters and [varlyn_...] tables) do not add to it.
@@ -27,7 +27,7 @@ cap = 20
 
 [mundane]
 # Kinds (item folders) found at every wealth, whatever their price.
-any_wealth = ["books_and_letters", "food_and_spices"]
+any_wealth = ["ammunition", "books_and_letters", "food_and_spices"]
 
 # The value band of each wealth level on the slider: [lowest, highest] in gp; inf means no upper limit.
 [mundane.wealth]

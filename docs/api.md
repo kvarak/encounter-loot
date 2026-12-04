@@ -6,6 +6,7 @@ All routes return JSON by default. When called by HTMX (`HX-Request: true`) `/ap
 |---|---|---|---|---|
 | `GET` | `/` | | 200 HTML (quick items) | |
 | `POST` | `/api/quick-items` | form fields `kind=magic\|mundane` (required), `wealth=0..4` (poor to rich, default 2; mundane only), `count=1..20` (default 5), `source` (repeatable kind folder such as `weapons`; omitted = all kinds, empty values are ignored), `origin` (repeatable: `varlyn`, `loot_sheets`, `open5e`, `fcg` or `custom`; same rules) | 200 `{kind, wealth (mundane only), items: [{text, value_gp, notes, category, effects, unpriced}]}; `unpriced` items (books and letters) have no set worth` | 422 |
+| `GET` | `/api/stats` | `wealth`, `source` and `origin` as for quick items (query string) | 200 `{possibilities: {magic, mundane, magic_capped, mundane_capped}, magic_kinds, magic_origins, mundane_categories, mundane_origins, wealth}`: how many different items (names) the generators can make (`*_capped`: over 10^15) and `[label, percent]` chances. HTMX gets the stats panel | 422 |
 | `GET` | `/api/data-status` | | 200 `{source, loaded_at, items, sources, last_attempt, last_error, running}`; `source` is `repository`, `cache` or `live import` | |
 | `POST` | `/api/data/reload` | | 200 data status; starts an import in the background unless one is running or the last attempt was under 5 minutes ago | |
 | `GET` | `/api` | | 200 the routes below, for writing item and word table files | |

@@ -289,30 +289,53 @@ def variety(item: Item, catalog: Catalog) -> int:
     return max(1, min(catalog.weights.variety_cap, _variety(item.name, catalog, frozenset())))
 
 
-def _variety(text: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_000) -> int:
-    """Distinct results of a text: choices and tables add up, parts next to each other multiply."""
+MAX_POSSIBILITIES = 10**15
+
+
+def possibilities(item: Item, catalog: Catalog) -> int:
+    """How many different names an item can roll, base items included ("Chaos [varlyn_weapon]" is one per weapon);
+    at most MAX_POSSIBILITIES."""
+    if not is_template(item.name):
+        return 1
+    return max(1, _variety(item.name, catalog, frozenset(), MAX_POSSIBILITIES, bases=True, memo={}))
+
+
+def _variety(text: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_000, bases: bool = False,
+             memo: dict[str, int] | None = None) -> int:
+    """Distinct results of a text: choices and tables add up, parts next to each other multiply. Base items count
+    only with `bases`; `memo` remembers tables already counted."""
     total, i = 1, 0
     while i < len(text) and total < limit:
         if text[i] == "{":
             end = _closing_brace(text, i)
             inner = text[i + 1:end]
             if not RANGE.fullmatch(inner):  # a number range does not make a different item
-                total *= max(1, sum(_variety(option, catalog, seen) for option in set(_split_options(inner))))
+                total *= max(1, sum(_variety(option, catalog, seen, limit, bases, memo)
+                                    for option in set(_split_options(inner))))
             i = end + 1
         elif text[i] == "[":
             end = text.index("]", i)
-            total *= _reference_variety(text[i + 1:end], catalog, seen)
+            total *= _reference_variety(text[i + 1:end], catalog, seen, limit, bases, memo)
             i = end + 1
         else:
             i += 1
     return min(total, limit)
 
 
-def _reference_variety(content: str, catalog: Catalog, seen: frozenset[str]) -> int:
+def _reference_variety(content: str, catalog: Catalog, seen: frozenset[str], limit: int = 10_000,
+                       bases: bool = False, memo: dict[str, int] | None = None) -> int:
     reference = parse_reference(content)
-    if reference.filters or reference.table.startswith(BASE_TABLE_PREFIX):
+    if reference.filters:
+        return max(1, len(matching_items(catalog, reference))) if bases else 1
+    if not bases and reference.table.startswith(BASE_TABLE_PREFIX):
         return 1
     if reference.table in seen or reference.table not in catalog.word_tables:
         return 1
+    if memo is not None and reference.table in memo:
+        return memo[reference.table]
     texts = {word.text for word in catalog.word_tables[reference.table].words}
-    return max(1, sum(_variety(text, catalog, seen | {reference.table}) for text in texts))
+    count = min(limit, max(1, sum(_variety(text, catalog, seen | {reference.table}, limit, bases, memo)
+                                  for text in texts)))
+    if memo is not None:
+        memo[reference.table] = count
+    return count

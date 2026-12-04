@@ -64,4 +64,5 @@ document.addEventListener("dblclick", (event) => {
   // The two clicks of the double-click have toggled it twice, so its state is back where it started.
   const onlyMine = boxes.every((box) => box.checked === (box === mine));
   boxes.forEach((box) => (box.checked = onlyMine || box === mine));
+  pill.closest(".sources").dispatchEvent(new Event("change", { bubbles: true }));
 });

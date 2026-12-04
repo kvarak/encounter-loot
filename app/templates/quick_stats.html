@@ -1,0 +1,14 @@
+{% set p = stats.possibilities %}
+<p>Different items (names): ✦ {{ "over " if p.magic_capped }}{{ amount(p.magic) }} magic ·
+  ⚒ {{ "over " if p.mundane_capped }}{{ amount(p.mundane) }} mundane ({{ wealth }}). Counts names only: the same name can still come in different flasks, with different usage dice or with a different appearance and quirks.</p>
+<div class="stats-tables">
+  {% for title, rows in [("✦ Magic: kind", stats.magic_kinds), ("✦ Magic: source", stats.magic_origins),
+                         ("⚒ Mundane (" ~ wealth ~ "): category", stats.mundane_categories),
+                         ("⚒ Mundane (" ~ wealth ~ "): source", stats.mundane_origins)] %}
+  <table>
+    <caption>{{ title }}</caption>
+    {% for label, percent in rows %}<tr><td>{{ label }}</td><td>{{ "%.1f"|format(percent) }}%</td></tr>
+    {% else %}<tr><td>nothing</td><td></td></tr>{% endfor %}
+  </table>
+  {% endfor %}
+</div>

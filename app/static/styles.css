@@ -148,3 +148,11 @@ button.icon:hover { color: var(--text); border-color: var(--border); }
 .license pre { white-space: pre-wrap; font-size: .8em; color: var(--muted); }
 .data-status a { color: var(--accent); }
 .data-status .failed { color: var(--warn); cursor: help; }
+
+.quick-stats { flex-basis: 100%; font-size: .75rem; color: var(--muted); }
+.quick-stats summary { cursor: pointer; width: max-content; margin-left: auto; }
+.quick-stats p { margin: .3rem 0; }
+.stats-tables { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: flex-start; }
+.stats-tables caption { text-align: left; font-weight: 600; padding-bottom: .15rem; }
+.stats-tables td { padding: 0 .6rem 0 0; }
+.stats-tables td + td { text-align: right; }

@@ -68,6 +68,7 @@ class Catalog:
     issues: list[ValidationIssue] = field(default_factory=list)
     item_weights: dict[str, int] = field(default_factory=dict)  # item id -> variety, set by the loader
     weights: Weights = field(default_factory=Weights)  # data/weights.toml
+    possibilities: dict[str, int] = field(default_factory=dict)  # item id -> different names; filled when first asked
 
     def pick_weight(self, item: Item) -> int:
         """Chance of an item in random picks: templates that roll many names count for more."""

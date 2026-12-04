@@ -17,6 +17,7 @@ from typing import Literal
 from app.dice import weighted_choice
 from app.items import describe_item
 from app.models import Catalog, Item
+from app.name_templates import MAX_POSSIBILITIES, possibilities
 from app.weights import Weights
 
 Kind = Literal["magic", "mundane"]
@@ -103,14 +104,8 @@ def generate(
     origins: set[str] | None = None,
 ) -> list[QuickItem]:
     """`sources` limits the kinds (item folders) and `origins` where items come from; None means all."""
-    weights = catalog.weights
-
-    def weight(item: Item) -> int:  # its variety times its origin's percent
-        return catalog.pick_weight(item) * weights.origin(origin_of(item))
-
-    candidates = [i for i in catalog.items.values()
-                  if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)
-                  and weights.origin(origin_of(i)) > 0]
+    weights, weight = catalog.weights, _item_weight(catalog)
+    candidates = _candidates(catalog, sources, origins)
     results: list[QuickItem] = []
     for _ in range(count):
         # Templates roll a new item every time, so only the same name counts as a repeat.
@@ -126,33 +121,125 @@ def generate(
     return results
 
 
-def _magic_by_kind(candidates: list[Item], rng: random.Random, weights: Weights, weight) -> Item | None:
-    """A kind first by its weight, then a magic item of it by `weight`; wealth does not matter for magic items."""
-    def kind_weight(kind: str) -> int:
-        return weights.magic_kinds.get(kind, weights.other_magic_kinds)
+def _item_weight(catalog: Catalog):
+    def weight(item: Item) -> int:  # its variety times its origin's percent
+        return catalog.pick_weight(item) * catalog.weights.origin(origin_of(item))
+    return weight
 
+
+def _candidates(catalog: Catalog, sources: set[str] | None, origins: set[str] | None) -> list[Item]:
+    weights = catalog.weights
+    return [i for i in catalog.items.values()
+            if (sources is None or i.source in sources) and (origins is None or origin_of(i) in origins)
+            and weights.origin(origin_of(i)) > 0]
+
+
+@dataclass
+class Possibilities:
+    magic: int
+    mundane: int
+    # An item reached MAX_POSSIBILITIES, so the true number is higher.
+    magic_capped: bool = False
+    mundane_capped: bool = False
+
+
+def count_possibilities(catalog: Catalog, wealth: str, sources: set[str] | None = None,
+                        origins: set[str] | None = None) -> Possibilities:
+    """How many different items the generators can make with these pills and this wealth (names only: flasks,
+    usage dice and notes not counted)."""
+    if not catalog.possibilities:
+        catalog.possibilities = {i.id: possibilities(i, catalog) for i in catalog.items.values()}
+    weights, (low, high) = catalog.weights, catalog.weights.wealth[wealth]
+    counted = Possibilities(0, 0)
+    for item in _candidates(catalog, sources, origins):
+        count = catalog.possibilities.get(item.id, 1)
+        if is_magic(item) and weights.magic_kinds.get(item.source, weights.other_magic_kinds) > 0:
+            counted.magic += count
+            counted.magic_capped |= count >= MAX_POSSIBILITIES
+        elif is_mundane(item) and (low <= item.value_gp <= high or item.source in weights.any_wealth):
+            counted.mundane += count
+            counted.mundane_capped |= count >= MAX_POSSIBILITIES
+    return counted
+
+
+Groups = dict[str, tuple[int, list[Item]]]  # group -> (its weight, its items)
+
+
+def _magic_groups(candidates: list[Item], weights: Weights) -> Groups:
+    """Magic items by kind, each kind with its weight; wealth does not matter for magic items."""
     by_kind: dict[str, list[Item]] = {}
-    for item in _sorted(i for i in candidates if is_magic(i) and kind_weight(i.source) > 0):
+    for item in _sorted(i for i in candidates if is_magic(i)):
         by_kind.setdefault(item.source, []).append(item)
-    if not by_kind:
+    kinds = {k: (weights.magic_kinds.get(k, weights.other_magic_kinds), items) for k, items in by_kind.items()}
+    return {k: group for k, group in sorted(kinds.items()) if group[0] > 0}
+
+
+def _mundane_groups(candidates: list[Item], weights: Weights, wealth: str, weight) -> Groups:
+    """Mundane items of the wealth band by category, each with a share by the square root of its size."""
+    low, high = weights.wealth[wealth]
+    by_category: dict[str, list[Item]] = {}
+    for item in _sorted(i for i in candidates
+                        if is_mundane(i) and (low <= i.value_gp <= high or i.source in weights.any_wealth)):
+        by_category.setdefault(item.category, []).append(item)
+    return {c: (round(100 * sum(weight(i) for i in items) ** 0.5), items) for c, items in sorted(by_category.items())}
+
+
+def _pick(groups: Groups, rng: random.Random, weight) -> Item | None:
+    if not groups:
         return None
-    kind = weighted_choice(sorted(by_kind), rng, weight=kind_weight)
-    return weighted_choice(by_kind[kind], rng, weight=weight)
+    group = weighted_choice(list(groups), rng, weight=lambda g: groups[g][0])
+    return weighted_choice(groups[group][1], rng, weight=weight)
+
+
+def _magic_by_kind(candidates: list[Item], rng: random.Random, weights: Weights, weight) -> Item | None:
+    """A kind first by its weight, then a magic item of it by `weight`."""
+    return _pick(_magic_groups(candidates, weights), rng, weight)
 
 
 def _mundane(candidates: list[Item], rng: random.Random, weights: Weights, wealth: str, weight) -> Item | None:
-    low, high = weights.wealth[wealth]
-    pool = _sorted(i for i in candidates
-                   if is_mundane(i) and (low <= i.value_gp <= high or i.source in weights.any_wealth))
-    if not pool:
-        return None
-    by_category: dict[str, list[Item]] = {}
-    for item in pool:
-        by_category.setdefault(item.category, []).append(item)
-    categories = sorted(by_category)
-    share = {c: round(100 * sum(weight(i) for i in by_category[c]) ** 0.5) for c in categories}
-    category = weighted_choice(categories, rng, weight=share.get)
-    return weighted_choice(by_category[category], rng, weight=weight)
+    return _pick(_mundane_groups(candidates, weights, wealth, weight), rng, weight)
+
+
+@dataclass
+class Stats:
+    """What the generators can make with some pills and a wealth, and the chances of each kind and source."""
+    possibilities: Possibilities
+    magic_kinds: list[tuple[str, float]]  # (label, percent), most likely first
+    magic_origins: list[tuple[str, float]]
+    mundane_categories: list[tuple[str, float]]
+    mundane_origins: list[tuple[str, float]]
+
+
+def stats(catalog: Catalog, wealth: str, sources: set[str] | None = None, origins: set[str] | None = None) -> Stats:
+    weights, weight = catalog.weights, _item_weight(catalog)
+    candidates = _candidates(catalog, sources, origins)
+    magic = _magic_groups(candidates, weights)
+    mundane = _mundane_groups(candidates, weights, wealth, weight)
+    return Stats(count_possibilities(catalog, wealth, sources, origins),
+                 _group_chances(magic, _kind_label), _origin_chances(magic, weight),
+                 _group_chances(mundane, lambda c: c.replace("_", " ").capitalize()), _origin_chances(mundane, weight))
+
+
+def _kind_label(kind: str) -> str:
+    return LABELS.get(kind, kind.replace("_", " ").capitalize())
+
+
+def _group_chances(groups: Groups, label) -> list[tuple[str, float]]:
+    total = sum(w for w, _ in groups.values())
+    return sorted(((label(g), 100 * w / total) for g, (w, _) in groups.items()), key=lambda c: -c[1])
+
+
+def _origin_chances(groups: Groups, weight) -> list[tuple[str, float]]:
+    """Each origin's share of the picks: its share of each group's items times the group's chance."""
+    total = sum(w for w, _ in groups.values())
+    shares: dict[str, float] = {}
+    for group_weight, items in groups.values():
+        items_total = sum(weight(i) for i in items)
+        for item in items:
+            origin = origin_of(item)
+            shares[origin] = shares.get(origin, 0) + 100 * group_weight / total * weight(item) / items_total
+    labels = {oid: label for _, oid, label, _ in ORIGINS}
+    return sorted(((labels[o], p) for o, p in shares.items()), key=lambda c: -c[1])
 
 
 def _quick(item: Item, catalog: Catalog, rng: random.Random, max_value: float) -> QuickItem:
