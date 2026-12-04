@@ -271,3 +271,12 @@ def test_bonus_powers_go_in_front_or_last_and_notes_keep_their_lines(data_dir):
 
     assert filled.name == "Druid's Hat of Vermin"
     assert filled.notes == "Magic weapon.\nBonus power: Druid's. Made of wood.\nIt smells of moss."
+
+
+def test_spells_rolled_from_the_spell_tables_are_remembered(data_dir):
+    tables = {"spells_level_5": "Planar Binding,1,,,\n", "spell_word": "a spell,1,,,\n"}
+    catalog = setup(data_dir, tables, [item("test_scroll", "Scroll of [spells_level_5] and [spell_word]")])
+
+    filled = fill(catalog.items["test_scroll"], catalog, random.Random(1))
+
+    assert filled.name == "Scroll of Planar Binding and a spell" and filled.spells == ["Planar Binding"]

@@ -21,6 +21,7 @@ from app.models import Catalog
 from app.name_templates import effect_rows
 from app.quick_items import MAX_COUNT, Kind, describe_wealth, generate, quick_origins, quick_sources, stats
 from app.runtime_import import RuntimeImporter, cache_dir_from_env, load_starting_data
+from app.spell_links import link_spells
 from app.weights import FILE as WEIGHTS_FILE, WEALTH
 
 APP_DIR = Path(__file__).resolve().parent
@@ -102,6 +103,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         app_version=os.environ.get("APP_VERSION", "dev"),
         money=money,
         amount=amount,
+        link_spells=lambda text, spells=(): link_spells(text, app.state.catalog, spells),
         data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,
         # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.

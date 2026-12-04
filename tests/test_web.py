@@ -1,9 +1,11 @@
 import os
+import re
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from app.loaders import load_catalog
 from app.main import create_app
 from tests.conftest import DATA, replace
 
@@ -84,7 +86,7 @@ def test_quick_items_json(client):
     assert response.status_code == 200
     body = response.json()
     assert body["kind"] == "magic" and "wealth" not in body and len(body["items"]) == 3
-    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects", "unpriced"}
+    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects", "unpriced", "spells"}
 
 
 def test_quick_items_htmx_fragment(client):
@@ -222,3 +224,19 @@ def test_stats_count_possibilities_and_chances_for_the_pills(data_dir):
     assert rings["magic_kinds"] == [["Wondrous", 100.0]] and rings["magic_origins"] == [["Custom", 100.0]]
     assert round(sum(p for _, p in everything["mundane_categories"])) == 100
     assert "6 magic" in fragment and "Wondrous" in fragment
+
+
+def test_spells_link_to_the_dnd_site_when_rolled_or_clearly_named(data_dir):
+    from app.spell_links import link_spells
+
+    (data_dir / "word_tables").mkdir()
+    (data_dir / "word_tables/spells_level_1.csv").write_text("text,weight\nLight,1\nFeather Fall,1\nFrostbite,1\n")
+    catalog = load_catalog(data_dir)
+
+    def links(text, rolled=()):
+        return re.findall(r'#(\w+)"[^>]*>([^<]+)<', str(link_spells(text, catalog, rolled)))
+
+    assert links("It sheds bright Light. Feather Fall. The light spell. Cast Frostbite. <b>") == [
+        ("FeatherFall", "Feather Fall"), ("Light", "light"), ("Frostbite", "Frostbite")]
+    assert links("Scroll with the Planar Binding spell.", ["Planar Binding"]) == [("PlanarBinding", "Planar Binding")]
+    assert "&lt;b&gt;" in str(link_spells("<b>", catalog))

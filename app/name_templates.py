@@ -96,6 +96,7 @@ class FilledName:
     name: str
     value_gp: float
     notes: str
+    spells: list[str] = field(default_factory=list)  # spells rolled from the spells_level_N tables
 
 
 @dataclass
@@ -103,6 +104,10 @@ class _Parts:
     added_gp: float = 0.0
     multiplier: float = 1.0
     notes: list[str] = field(default_factory=list)
+    spells: list[str] = field(default_factory=list)
+
+
+SPELL_TABLE_PREFIX = "spells_level_"  # the Spells sheet: the words are spell names, linked to the dnd site
 
 
 def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
@@ -123,8 +128,8 @@ def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     notes = [*rest, *([item.notes] if item.notes else []), *parts.notes]
     value = (item.value_gp + parts.added_gp) * parts.multiplier
     if len(notes) == 1 and notes[0] == item.notes:
-        return FilledName(name, value, item.notes)  # the item's own notes stay exactly as written
-    return FilledName(name, value, "\n".join(s for n in notes if (s := _sentence(n))))  # one line per section
+        return FilledName(name, value, item.notes, parts.spells)  # the item's own notes stay exactly as written
+    return FilledName(name, value, "\n".join(s for n in notes if (s := _sentence(n))), parts.spells)  # a line per section
 
 
 EFFECT_RANGE = re.compile(r"^(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*[:.]?\s+")
@@ -218,6 +223,9 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
         # ("Quirk: [quirk]." and the quirk's description) in its section.
         in_text = _Parts()
         text = _fill_text(word.text, catalog, rng, in_text, depth)
+        if reference.table.startswith(SPELL_TABLE_PREFIX):
+            parts.spells.append(text)
+        parts.spells.extend(in_text.spells)
         parts.added_gp += word.value_gp + in_text.added_gp
         parts.multiplier *= word.value_multiplier * in_text.multiplier
         if word.notes and is_template(word.notes):
@@ -225,6 +233,7 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
             note = _fill_text(word.notes, catalog, rng, inner, depth)
             parts.added_gp += inner.added_gp
             parts.multiplier *= inner.multiplier
+            parts.spells.extend(inner.spells)
             parts.notes.append(" ".join(s for n in [note, *inner.notes] if (s := _sentence(n))))
         elif word.notes:
             parts.notes.append(word.notes)

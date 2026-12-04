@@ -19,6 +19,7 @@ class ItemDescription:
     value_gp: float
     notes: str
     effects: list[str] = field(default_factory=list)  # the item's whole effect table, if it has one
+    spells: list[str] = field(default_factory=list)  # spells rolled into its name or notes
 
 
 def describe_item(item: Item, catalog: Catalog, rng: random.Random, max_value: float = math.inf) -> ItemDescription:
@@ -39,7 +40,7 @@ def describe_item(item: Item, catalog: Catalog, rng: random.Random, max_value: f
         value = value * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
         text = f"{text} (usage die {die})"
     effects = effect_list(item.effects, catalog, rng) if item.effects else []
-    return ItemDescription(text, round(value, 2), notes, effects)
+    return ItemDescription(text, round(value, 2), notes, effects, filled.spells)
 
 
 def _flask_die(catalog: Catalog, rng: random.Random, value: float, max_value: float) -> str | None:
