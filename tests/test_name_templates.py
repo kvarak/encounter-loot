@@ -15,7 +15,8 @@ def setup(data_dir, tables, items):
     """Write word tables ({id: "text,weight,value_gp,value_multiplier,notes" rows}) and templated items."""
     (data_dir / "word_tables").mkdir(exist_ok=True)
     for table_id, rows in tables.items():
-        (data_dir / "word_tables" / f"{table_id}.csv").write_text("text,weight,value_gp,value_multiplier,notes\n" + rows)
+        header = "text,weight,value_gp,value_multiplier,notes" + (",effects" if rows.split("\n")[0].count(",") == 5 else "")
+        (data_dir / "word_tables" / f"{table_id}.csv").write_text(header + "\n" + rows)
     (data_dir / "items/templated.csv").write_text(ITEM_HEADER + "".join(row + "\n" for row in items))
     return load_catalog(data_dir)
 
@@ -288,3 +289,14 @@ def test_a_variant_uses_the_tables_made_for_it(data_dir):
 
     assert fill(catalog.items["test_potion"], catalog, random.Random(1)).name == "Healing powder"
     assert fill(catalog.items["test_potion"], catalog, random.Random(1), "flask").name == "Healing liquid"
+
+
+def test_a_word_can_bring_its_effects_table(data_dir):
+    from app.items import describe_item
+
+    tables = {"bags": "Bag of Beans,1,,,,bean_effects\n", "bean_effects": "Toads crawl forth.,1,,,\nA tree grows.,1,,,\n"}
+    catalog = setup(data_dir, tables, [item("test_bag", "[bags]")])
+
+    described = describe_item(catalog.items["test_bag"], catalog, random.Random(1))
+
+    assert described.text == "Bag of Beans" and described.effects == ["Toads crawl forth.", "A tree grows."]

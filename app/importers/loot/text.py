@@ -210,5 +210,5 @@ def words_for(block: Block, resolver: Resolver, report: Report, headers: dict[st
         notes = convert(entry.desc, block, resolver, report) if entry.desc else ""
         if entry.att:
             notes = f"Requires attunement. {notes}".strip()
-        rows.append([words, max(1, entry.weight), "", "", notes])
+        rows.append([words, max(1, entry.weight), "", "", notes, *([entry.effects] if entry.effects else [])])
     return rows

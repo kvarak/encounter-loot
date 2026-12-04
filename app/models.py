@@ -50,6 +50,7 @@ class Word:
     value_gp: float = 0.0  # added to the item's value
     value_multiplier: float = 1.0  # applied after all additions
     notes: str = ""
+    effects: str = ""  # word table of effects the item gets when this word is rolled (a Deck of Many Things)
 
 
 

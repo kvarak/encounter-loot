@@ -42,7 +42,8 @@ def describe_item(item: Item, catalog: Catalog, rng: random.Random, max_value: f
         die = rng.choice(USAGE_DICE[: USAGE_DICE.index(item.usage_die) + 1])
         value = value * AVERAGE_USES[die] / AVERAGE_USES[item.usage_die]
         text = f"{text} (usage die {die})"
-    effects = effect_list(item.effects, catalog, rng) if item.effects else []
+    effects_id = item.effects or filled.effects
+    effects = effect_list(effects_id, catalog, rng) if effects_id else []
     return ItemDescription(text, round(value, 2), notes, effects, filled.spells, flask)
 
 

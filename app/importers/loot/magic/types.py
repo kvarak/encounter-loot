@@ -94,7 +94,7 @@ def _group_table(sheets: Sheets, tab: str, spec: TypeSpec, name: str, group: Gro
     for header in group.powers:
         if (block := _block(sheets, tab, header, powers=True)) is None:
             continue
-        for words, weight, value, mult, notes in words_for(block, sheets.resolver, sheets.report, {}):
+        for words, weight, value, mult, notes, *effects in words_for(block, sheets.resolver, sheets.report, {}):
             for words, weight in _bonus_power(sheets, words, weight):
                 if (token := group.token or spec.token) and re.search(rf"\b{token}\b", words):
                     words = re.sub(rf"\b{token}\b", f"[{list_id}]", words)
@@ -104,7 +104,7 @@ def _group_table(sheets: Sheets, tab: str, spec: TypeSpec, name: str, group: Gro
                     words = f"{words}[{_looks_table(sheets, list_id, with_extra(look))}]"
                 else:
                     words = f"{words}[{list_id}_looks]"
-                powers.append([words, weight, value, mult, notes])
+                powers.append([words, weight, value, mult, notes, *effects])
     sheets.word_tables[table_id] = powers
     return table_id
 

@@ -15,7 +15,7 @@ from app.importers.loot.magic import magic_items
 from app.importers.loot.pockets import pocket_items
 from app.importers.loot.sheets import cached_tabs, fetch_tabs, find_blocks
 from app.importers.loot.text import PLUS_WORDS, Resolver, WILD_LISTS, WILD_TABS, words_for
-from app.importers.loot.wonder import wonder_items
+from app.importers.loot.wonder import link_wonders
 
 
 def build(tabs: Tabs, existing_names: set[str]) -> tuple[WordTables, Items, Report]:
@@ -26,13 +26,13 @@ def build(tabs: Tabs, existing_names: set[str]) -> tuple[WordTables, Items, Repo
     blocks += [b for tab, raw in tabs.get("wild", []) for b in find_blocks("wild", tab, raw)
                if b.entries and (tab in WILD_TABS or key(b.header) in wild_headers)]
     sheets = Sheets(tabs, blocks, Resolver(blocks, report), report)
-    sheets.word_tables = {b.id: words_for(b, sheets.resolver, report, headers_by_entry(blocks)) for b in blocks}
+    link_wonders(sheets, blocks)
+    sheets.word_tables |= {b.id: words_for(b, sheets.resolver, report, headers_by_entry(blocks)) for b in blocks}
     sheets.word_tables["keyword_plus"] = [[text, weight, "", "", ""] for text, weight in PLUS_WORDS]
     sheets.word_tables.update(spell_tables(tabs.get("spells", [])))
     pocket_items(sheets)
     found_items(sheets)
     magic_items(sheets)
-    wonder_items(sheets)
     equipment_items(sheets, existing_names)
     return sheets.word_tables, sheets.items, report
 
@@ -55,7 +55,7 @@ def write(word_tables: WordTables, items: Items, data: Path = DATA, log: Callabl
     words_out.mkdir(parents=True)
     for table_id, rows in sorted(word_tables.items()):
         if rows:
-            _write_csv(words_out / f"{table_id}.csv", WORD_HEADER, rows)
+            _write_csv(words_out / f"{table_id}.csv", WORD_HEADER, [r + [""] * (len(WORD_HEADER) - len(r)) for r in rows])
     for old in [p for name in (*OUTPUT_FILES, "found_loot.csv") for p in items_out.rglob(name)]:
         old.unlink()  # earlier output, possibly in another folder
     for file, rows in sorted(items.items()):

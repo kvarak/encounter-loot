@@ -1,4 +1,3 @@
-from app.importers.loot.wonder import with_base
 from app.importers.loot import Block, Report, Resolver, base_name, build, convert, find_blocks, repair_braces, wonder_blocks
 
 
@@ -266,25 +265,26 @@ def test_bonus_powers_starting_with_of_go_after_the_name():
         ["Staff [quirk_table_after][magic_rods_list_staff_looks]", 1]]
 
 
-def test_wonder_descriptions_are_word_notes_so_their_keywords_are_rolled():
-    tab = grid(
+def test_wonder_items_are_only_found_through_the_magic_rows_that_name_them():
+    wonder = grid(
         ["", "", "Bag of Beans", "", "d2"],
         ["", "d2", "A {plus}bag with several large beans inside."],
         ["", "1", "Toads crawl forth."],
         ["", "2", "A tree springs up."],
     )
+    magic = {"magic": [("Wondrous", side_by_side(
+        ("range", "Wondrous item", [(1, "Container")]),
+        ("list", "Container", [("Bag of Beans", "See DMG or the Things of Wonder sheet."),
+                               ("Bag of Holding", "It holds far more than it should.")]),
+    ))], "wonder": [("Misc items", wonder)]}
 
-    word_tables, items, _ = build({"wonder": [("Misc items", tab)]}, set())
+    word_tables, items, _ = build(magic, set())
 
-    row = items["wondrous/import_things_of_wonder.csv"][0]
-    assert (row[1], row[12]) == ("[wonder_bag_of_beans_text]", "")
-    assert word_tables["wonder_bag_of_beans_text"] == [
-        ["Bag of Beans", 1, "", "", "A [keyword_plus] bag with several large beans inside."]]
-
-
-def test_wonder_items_named_after_a_generic_weapon_or_armor_get_a_varlyn_base():
-    assert [with_base(n) for n in ("Chaos Weapon", "Transforming Bow", "Cursed set of Glamor Armor", "Armor of Wonder")] == [
-        "Chaos [varlyn_weapon]", "Transforming [varlyn_weapon_bow]", "Cursed set of Glamor [varlyn_armor]", "Armor of Wonder"]
+    beans, holding = word_tables["magic_wondrous_container"]
+    assert beans[4] == "A [keyword_plus] bag with several large beans inside." and beans[5] == "wonder_bag_of_beans"
+    assert holding[4] == "It holds far more than it should." and len(holding) == 5
+    assert [w[0] for w in word_tables["wonder_bag_of_beans"]] == ["Toads crawl forth.", "A tree springs up."]
+    assert not any("wonder" in path for path in items)
 
 
 def test_xxxx_in_a_sheet_text_is_a_blank_for_a_name():
@@ -317,10 +317,9 @@ def test_wonder_items_without_a_description_keep_their_first_effect():
         ["", "3", "3 wooden arrows appear."],
     )
 
-    word_tables, items, _ = build({"wonder": [("Misc items", tab)]}, set())
+    (name, desc, effects), = wonder_blocks("Misc items", tab)
 
-    assert word_tables["wonder_bag_of_randomness_text"][0][4] == ""
-    assert [w[0] for w in word_tables["wonder_bag_of_randomness"]][0] == "Dice fall to the ground."
+    assert (name, desc, effects[0]) == ("Bag of Randomness", "", "Dice fall to the ground.")
 
 
 def test_html_line_breaks_become_sentence_breaks():

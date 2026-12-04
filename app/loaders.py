@@ -20,7 +20,7 @@ ITEM_COLUMNS = (
 )
 ITEM_OPTIONAL = ("plural", "weight_lb", "notes", "usage_die", "flask", "effects")
 WORD_COLUMNS = ("text", "weight")
-WORD_OPTIONAL = ("value_gp", "value_multiplier", "notes")
+WORD_OPTIONAL = ("value_gp", "value_multiplier", "notes", "effects")
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -239,6 +239,7 @@ class _Loader:
             value_gp=_float(row.get("value_gp", ""), "value_gp", default=0.0),
             value_multiplier=_float(row.get("value_multiplier", ""), "value_multiplier", default=1.0),
             notes=row.get("notes", ""),
+            effects=row.get("effects", ""),
         )
 
     def placeholder_problem(self, text: str) -> str | None:
@@ -255,7 +256,10 @@ class _Loader:
             changed = False
             for table in list(tables.values()):
                 for word in list(table.words):
-                    if problem := self.placeholder_problem(word.text) or self.placeholder_problem(word.notes):
+                    problem = self.placeholder_problem(word.text) or self.placeholder_problem(word.notes)
+                    if word.effects and word.effects not in tables:
+                        problem = f"unknown word table '{word.effects}' in effects"
+                    if problem:
                         self.error(self.word_sources[id(word)], problem)
                         table.words.remove(word)
                 if not table.words:

@@ -98,6 +98,7 @@ class FilledName:
     value_gp: float
     notes: str
     spells: list[str] = field(default_factory=list)  # spells rolled from the spells_level_N tables
+    effects: str = ""  # effects table brought by a rolled word, if any
 
 
 @dataclass
@@ -106,6 +107,7 @@ class _Parts:
     multiplier: float = 1.0
     notes: list[str] = field(default_factory=list)
     spells: list[str] = field(default_factory=list)
+    effects: str = ""
 
 
 SPELL_TABLE_PREFIX = "spells_level_"  # the Spells sheet: the words are spell names, linked to the dnd site
@@ -141,8 +143,9 @@ def _fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     notes = [*rest, *([item.notes] if item.notes else []), *parts.notes]
     value = (item.value_gp + parts.added_gp) * parts.multiplier
     if len(notes) == 1 and notes[0] == item.notes:
-        return FilledName(name, value, item.notes, parts.spells)  # the item's own notes stay exactly as written
-    return FilledName(name, value, "\n".join(s for n in notes if (s := _sentence(n))), parts.spells)  # a line per section
+        return FilledName(name, value, item.notes, parts.spells, parts.effects)  # the item's notes stay as written
+    return FilledName(name, value, "\n".join(s for n in notes if (s := _sentence(n))), parts.spells,  # a line each
+                      parts.effects)
 
 
 EFFECT_RANGE = re.compile(r"^(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*[:.]?\s+")
@@ -242,6 +245,7 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
         if reference.table.startswith(SPELL_TABLE_PREFIX):
             parts.spells.append(text)
         parts.spells.extend(in_text.spells)
+        parts.effects = word.effects or in_text.effects or parts.effects
         parts.added_gp += word.value_gp + in_text.added_gp
         parts.multiplier *= word.value_multiplier * in_text.multiplier
         if word.notes and is_template(word.notes):

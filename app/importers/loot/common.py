@@ -9,7 +9,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "data"
 
 
-WORD_HEADER = ["text", "weight", "value_gp", "value_multiplier", "notes"]
+WORD_HEADER = ["text", "weight", "value_gp", "value_multiplier", "notes", "effects"]
 
 
 ITEM_HEADER = ["id", "name", "plural", "category", "subtype", "rarity", "value_gp", "weight_lb",
@@ -77,6 +77,7 @@ class Entry:
     desc: str = ""
     att: bool = False
     row: int = 0
+    effects: str = ""  # word table of the item's effects (Things of Wonder)
 
 
 @dataclass
