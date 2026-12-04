@@ -321,3 +321,15 @@ def test_wonder_items_without_a_description_keep_their_first_effect():
 
     assert word_tables["wonder_bag_of_randomness_text"][0][4] == ""
     assert [w[0] for w in word_tables["wonder_bag_of_randomness"]][0] == "Dice fall to the ground."
+
+
+def test_html_line_breaks_become_sentence_breaks():
+    block = Block("loot", "Misc", "Alchemical", [])
+
+    def converted(text):
+        return convert(text, block, Resolver([], Report()), Report())
+
+    assert converted("air crystals<br>These crystals release air.") == "air crystals. These crystals release air."
+    assert converted("It burns.<br><br>It glows.") == "It burns. It glows."
+    assert converted("{frequency}<br>Wait...").endswith("{short;long} rest. Wait...")
+    assert converted("Stuffed fox{.;mounted on a plank.}") == "Stuffed fox{.; mounted on a plank.}"

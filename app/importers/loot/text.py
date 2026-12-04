@@ -116,11 +116,25 @@ class Resolver:
         return None
 
 
+BREAK = re.compile(r"\s*<br\s*/?>\s*", re.IGNORECASE)
+
+
+def line_breaks(text: str) -> str:
+    """HTML line breaks as sentence breaks: "air crystals<br>These crystals..." -> "air crystals. These crystals..."."""
+    while match := BREAK.search(text):
+        before = text[:match.start()]
+        gap = " " if not before or before[-1] in ".!?:;" else ". "
+        text = before + gap + text[match.end():]
+    return text.strip()
+
+
 def convert(text: str, block: Block, resolver: Resolver, report: Report) -> str:
-    text = clean(html.unescape(re.sub(r"<[^>]+>", "", text.replace("\n", " "))))
+    text = clean(html.unescape(re.sub(r"<[^>]+>", "", line_breaks(text.replace("\n", " ")))))
     text = re.sub(r"[\[{]([A-Za-z]+)\}", r"{\1}", text)  # sheet typo "[frequency}"
+    text = re.sub(r"\{\.;(?=\w)", "{.; ", text)  # "[animal]{.;mounted on...}": end here or go on, after a space
     text = re.sub(r"\{([A-Za-z]+)\}", lambda m: KEYWORDS.get(m.group(1).lower(), m.group(0)), text)
     text = SPELL.sub(r"[spells_level_\1]", text)
+    text = re.sub(r"(?<!\.)\.\.(?!\.)", ".", text)  # a keyword's own full stop before a line break ("rest.. "); not "..."
     text = NAME_BLANK.sub(lambda m: "[fcg_first_name] [fcg_last_name]" if m.group(1) else "[fcg_first_name]", text)
 
     def ref(match: re.Match) -> str:
