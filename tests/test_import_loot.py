@@ -306,3 +306,18 @@ def test_bonus_power_extras_change_the_name():
 
     assert [w[0] for w in word_tables["quirk_magic_bonus"]] == ["^Glowing^", "of Sight"]
     assert word_tables["quirk_magic_bonus"][1][4] == "Bonus power: of Sight. You see far, far away."
+
+
+def test_wonder_items_without_a_description_keep_their_first_effect():
+    tab = grid(
+        ["", "", "Bag of Randomness"],
+        ["", "d3", ""],
+        ["", "1", "Dice fall to the ground."],
+        ["", "2", "13 copper pieces."],
+        ["", "3", "3 wooden arrows appear."],
+    )
+
+    word_tables, items, _ = build({"wonder": [("Misc items", tab)]}, set())
+
+    assert word_tables["wonder_bag_of_randomness_text"][0][4] == ""
+    assert [w[0] for w in word_tables["wonder_bag_of_randomness"]][0] == "Dice fall to the ground."

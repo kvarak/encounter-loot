@@ -121,7 +121,11 @@ def wonder_blocks(tab: str, raw: list[list[str]]) -> list[tuple[str, str, list[s
                 continue
             label = row[card].strip() if card is not None else ""
             effects.append(f"{label}: {text}" if label and not NUM.match(label) else text)
-        desc = effects.pop(0) if tab != "Decks" and effects and not NUM.match(rows[1][c - 1].strip() or "x") else ""
+        # The row under the name is the description when it has text and no effect number (an empty one with only
+        # the dice label, "d73", is not: the first effect is then effect 1).
+        first = rows[1][c].strip() if len(rows) > 1 else ""
+        described = tab != "Decks" and first and not NUM.match(first) and not NUM.match(rows[1][c - 1].strip() or "x")
+        desc = effects.pop(0) if described and effects else ""
         if len(effects) >= 2:
             found.append((name.split("\n")[0].split(" -- ")[0].strip(" -"), desc, effects))
     return found
