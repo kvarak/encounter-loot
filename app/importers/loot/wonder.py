@@ -2,7 +2,7 @@
 
 import re
 
-from app.importers.equipment import clean, short
+from app.importers.equipment import clean
 from app.importers.loot.common import item, snake
 from app.importers.loot.context import Sheets
 from app.importers.loot.sheets import wonder_blocks
@@ -35,7 +35,7 @@ def wonder_items(sheets: Sheets) -> None:
             sheets.word_tables[table_id] = [[sheets.convert(e, "wonder", tab), 1, "", "", ""] for e in effects]
             # The description is a word's note, not the item's, so its keywords and choices are rolled.
             text_id = f"{table_id[:55]}_text"
-            notes = short(sheets.convert(desc, "wonder", tab)) if desc else ""
+            notes = clean(sheets.convert(desc, "wonder", tab)) if desc else ""
             sheets.word_tables[text_id] = [[with_base(clean(name)), 1, "", "", notes]]
             sheets.add(f"{wonder_folder(name)}/import_things_of_wonder.csv", item(
                 table_id, f"[{text_id}]", "magic_item", "rare", 2000, "", "wonder", "wondrous", effects=table_id))

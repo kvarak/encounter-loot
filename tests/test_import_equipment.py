@@ -154,14 +154,6 @@ def test_gear_without_description_gets_a_generated_note():
     assert files["clothing.csv"][0]["notes"] == "Clothing (footwear), worth 3 sp, weighs 2 lb. Price 3 sp - 50 gp."
 
 
-def test_long_notes_end_at_a_sentence():
-    from app.importers.equipment import short
-
-    text = "First sentence is here. " * 30
-    trimmed = short(text, 100)
-    assert len(trimmed) <= 100 and trimmed.endswith("here.")
-
-
 @pytest.mark.parametrize(
     ("text", "expected"),
     [

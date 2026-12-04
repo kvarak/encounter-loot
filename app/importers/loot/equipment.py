@@ -2,7 +2,7 @@
 
 import re
 
-from app.importers.equipment import clean, natural_name, parse_price, parse_weight, short, slug
+from app.importers.equipment import clean, natural_name, parse_price, parse_weight, slug
 from app.importers.loot.common import base_name, key
 from app.importers.loot.context import Sheets
 
@@ -33,7 +33,7 @@ def equipment_items(sheets: Sheets, existing_names: set[str]) -> None:
             existing_names.add(base_name(natural))
             sheets.add(f"{CATEGORY_FOLDERS[category]}/import_more_equipment.csv", [
                 f"extra_{slug(natural)}"[:60], natural, "", category, slug(_tab_name(tab)), "standard", price,
-                parse_weight(weight), "false", "false", "any", tag, short(clean(desc)) if desc else note, ""])
+                parse_weight(weight), "false", "false", "any", tag, clean(desc) if desc else note, ""])
 
 
 def _plain(text: str) -> str:

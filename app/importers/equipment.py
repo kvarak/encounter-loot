@@ -173,21 +173,6 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", clean(text).lower().replace("'", "")).strip("_")
 
 
-NOTE_LIMIT = 350
-
-
-def short(text: str, limit: int = NOTE_LIMIT) -> str:
-    """Trim to the limit, preferably at the end of a sentence."""
-    text = clean(text)
-    if len(text) <= limit:
-        return text
-    cut = text[:limit]
-    sentence = cut.rfind(". ")
-    if sentence > limit // 2:
-        return cut[: sentence + 1]
-    return cut.rsplit(" ", 1)[0].rstrip(" ,.;") + "..."
-
-
 def armor_text(ac: str) -> str:
     return ac.replace("stealth disadv.", "disadvantage on Stealth checks").replace("Str ", "requires Str ").rstrip(".")
 
@@ -241,11 +226,11 @@ def gear_notes(item_category: str, sheet_category: str, description: str, price:
     if description in UNITS:
         return f"{CATEGORY_NOTES[item_category]}, sold by {UNITS[description][1]} ({cost})."
     if description and description != "-":
-        return "; ".join(filter(None, [short(description), price_note]))
+        return "; ".join(filter(None, [clean(description), price_note]))
     parts = [f"{CATEGORY_NOTES[item_category]} ({clean(sheet_category).lower()})", f"worth {cost}"]
     if weight:
         parts.append(f"weighs {weight:g} lb")
-    return short(", ".join(parts) + "." + (f" {price_note.capitalize()}." if price_note else ""))
+    return clean(", ".join(parts) + "." + (f" {price_note.capitalize()}." if price_note else ""))
 
 
 def parse_price(text: str) -> tuple[float | None, str]:
@@ -330,7 +315,7 @@ def convert(rows: list[dict]) -> tuple[dict[str, list[dict]], list[str]]:
                 notes=f"Shield, {armor_text(ac)}." if subtype == "shield" else f"{subtype.capitalize()} armor, {armor_text(ac)}."))
         elif name in AMMUNITION:
             id_, display, plural, tags, usage_die = AMMUNITION[name]
-            note = f"Ammunition stack, usage die {usage_die} (Varlyn usage dice)." if usage_die else short(description)
+            note = f"Ammunition stack, usage die {usage_die} (Varlyn usage dice)." if usage_die else clean(description)
             add("ammunition.csv", item_row(
                 id=id_, name=display, plural=plural, category="ammunition", subtype="ammunition",
                 value_gp=price or 0, weight_lb=parse_weight(r.get("Weight")),
@@ -432,7 +417,7 @@ def convert_rule_items(markdown: str, category: str) -> tuple[list[dict], list[s
         if tiers:
             for tier, effect, cost in tiers:
                 display = f"{tier} {name.lower()}"
-                note = short(f"{tier} quality, {effect_name} {strip_html(effect.split('|')[0])}. {description}")
+                note = clean(f"{tier} quality, {effect_name} {strip_html(effect.split('|')[0])}. {description}")
                 rows.append(item_row(id=RULE_IDS.get(display, slug(display)), name=display,
                                      value_gp=parse_price(cost)[0], notes=note, **base))
             continue
@@ -441,7 +426,7 @@ def convert_rule_items(markdown: str, category: str) -> tuple[list[dict], list[s
         if value is None:
             skipped.append(f"{name}: no price in the rules")
             continue
-        rows.append(item_row(id=RULE_IDS.get(name, slug(name)), name=name, value_gp=value, notes=short(description), **base))
+        rows.append(item_row(id=RULE_IDS.get(name, slug(name)), name=name, value_gp=value, notes=clean(description), **base))
     return rows, skipped
 
 
@@ -460,7 +445,7 @@ def convert_poisons(markdown: str) -> list[dict]:
             id=slug(name), name=name, plural=f"doses of {name.lower()}", category="poison",
             subtype=f"{kind.lower()}_poison", value_gp=parse_price(cost)[0] or 0, weight_lb=0,
             tags="poison;usable" if kind == "Injury" else "poison",
-            notes=short(f"{kind} poison. {effect}" if effect else f"{kind} poison.")))
+            notes=clean(f"{kind} poison. {effect}" if effect else f"{kind} poison.")))
     return rows
 
 
