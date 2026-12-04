@@ -22,10 +22,13 @@ def test_quick_items(page: Page, base_url):
     expect(batches).to_have_count(2)
     expect(batches.first.locator("h3")).to_contain_text("Mundane items (average)")
 
-    page.locator(".quick-batch.magic .remove-item").first.click()
-    expect(page.locator(".quick-batch.magic .quick-item")).to_have_count(2)
-    batches.first.locator(".remove-batch").click()
-    expect(batches).to_have_count(1)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.locator(".quick-batch.magic .copy-item").first.click()
+    expect(page.locator(".quick-batch.magic .copy-item").first).to_have_text("✓")
+    assert page.evaluate("navigator.clipboard.readText()").startswith("**")
+    batches.first.locator(".copy-batch").click()
+    copied = page.evaluate("navigator.clipboard.readText()")
+    assert copied.startswith("### Mundane items (average)") and copied.count("\n**") == 3
 
     page.get_by_role("button", name="Clear").click()
     expect(batches).to_have_count(0)

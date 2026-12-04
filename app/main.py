@@ -6,6 +6,8 @@ Routes return JSON by default and an HTML fragment for HTMX requests (HX-Request
 import dataclasses
 import os
 import random
+import re
+from html import unescape
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Query, Request
@@ -43,6 +45,11 @@ def amount(count: int) -> str:
         if count >= size:
             return f"{count / size:.1f}".removesuffix(".0") + f" {word}"
     return f"{count:,}"
+
+
+def markdown_links(html: str) -> str:
+    """Linked HTML text (spell links) as Markdown: [name](url), the rest unescaped."""
+    return unescape(re.sub(r'<a [^>]*href="([^"]+)"[^>]*>([^<]*)</a>', r"[\2](\1)", html))
 
 
 def goatcounter_script(url: str) -> str:
@@ -104,12 +111,33 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
         money=money,
         amount=amount,
         link_spells=lambda text, spells=(): link_spells(text, app.state.catalog, spells),
+        item_markdown=lambda item, kind: item_markdown(item, kind),
         data_status=lambda: app.state.data_status,
         effect_rows=effect_rows,
         # Optional pageview counting, as in the other kvarak.net apps; off unless GOATCOUNTER_URL is set.
         goatcounter=os.environ.get("GOATCOUNTER_URL", ""),
         goatcounter_script=goatcounter_script(os.environ.get("GOATCOUNTER_URL", "")),
     )
+
+    def item_markdown(item, kind: str) -> str:
+        """An item as Markdown, for copying: the name in bold with its tags, its notes and its whole effects table."""
+        def md(text: str, spells=()) -> str:
+            return markdown_links(str(link_spells(text, app.state.catalog, spells)))
+
+        tags = []
+        if kind == "mundane":
+            tags = [item.category.replace("_", " "), "value varies" if item.unpriced else money(item.value_gp)]
+        elif item.category == "magic_consumable" and not item.flask:
+            tags = ["one use"]
+        lines = [f"**{md(item.text, item.spells)}**" + (f" ({', '.join(tags)})" if tags else "")]
+        lines += [md(line, item.spells) for line in item.notes.split("\n") if line.strip()]
+        text = "  \n".join(lines)  # a hard line break between the name and each note line
+        if item.effects:
+            die, rows = effect_rows(item.effects)
+            table = [f"| d{die} | Effect |", "|---|---|"]
+            table += [f"| {label} | {md(effect).replace('|', '\\|')} |" for label, effect in rows]
+            text += "\n\n" + "\n".join(table)
+        return text
 
     @app.middleware("http")
     async def fresh_weights(request: Request, call_next):

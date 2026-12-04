@@ -3,7 +3,7 @@
 1. Set **Number of items** (1 to 20).
 2. Click **Magic items**, or set the slider from Poor to Rich and click **Mundane items**. A card with the items appears at the top; items do not repeat within a card when there are enough.
 3. Optionally untick **Include** pills (kinds of items: ✦ feed magic items, ⚒ mundane items) or the small **Sources** pills at the far right (Varlyn, Loot sheets, Open5e, FCG, Custom). An item must pass both. Double-click a pill to tick only it; double-click again to tick all.
-4. ✕ removes an item or a card; **Clear** removes everything.
+4. ⧉ copies an item, or a whole card, as Markdown (with its effects table, even collapsed); **Clear** removes everything.
 
 Items with a table of their own (Deck of Many Things, Chaos Weapon) show a collapsed **dN effects table**.
 

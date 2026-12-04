@@ -240,3 +240,21 @@ def test_spells_link_to_the_dnd_site_when_rolled_or_clearly_named(data_dir):
         ("FeatherFall", "Feather Fall"), ("Light", "light"), ("Frostbite", "Frostbite")]
     assert links("Scroll with the Planar Binding spell.", ["Planar Binding"]) == [("PlanarBinding", "Planar Binding")]
     assert "&lt;b&gt;" in str(link_spells("<b>", catalog))
+
+
+def test_items_carry_their_markdown_for_copying(data_dir):
+    import html
+
+    (data_dir / "word_tables").mkdir()
+    (data_dir / "word_tables/spells_level_1.csv").write_text("text,weight\nFeather Fall,1\n")
+    (data_dir / "items/scrolls").mkdir()
+    (data_dir / "items/scrolls/scrolls.csv").write_text(
+        "id,name,category,subtype,rarity,value_gp,requires_attunement,equippable,usable_by,tags,notes\n"
+        "test_scroll,Scroll of [spells_level_1],magic_consumable,scroll,rare,0,false,false,any,,Burns | fast.\n")
+    client = TestClient(create_app(data_dir, runtime_import=False))
+
+    page = client.post("/api/quick-items", data={"kind": "magic", "count": 1, "source": "scrolls"}, headers=HX).text
+    markdown = [html.unescape(m) for m in re.findall(r'data-markdown="([^"]*)"', page)]
+
+    assert markdown == ["### Magic items", "**Scroll of [Feather Fall](https://dnd.rigo.nu/RulesMagic/spells.html#FeatherFall)** "
+                        "(one use)  \nBurns | fast."]

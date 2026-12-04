@@ -1,4 +1,4 @@
-// Small helpers around HTMX: error messages, wealth sliders, removing batches and source pills.
+// Small helpers around HTMX: error messages, wealth sliders, copying items as Markdown and source pills.
 
 function errorMessage(xhr) {
   const fallback = {
@@ -46,10 +46,11 @@ document.addEventListener("click", (event) => {
   const target = event.target;
   if (target.matches("#quick-clear")) {
     document.getElementById("quick-results").replaceChildren();
-  } else if (target.matches(".remove-batch")) {
-    target.closest(".quick-batch").remove();
-  } else if (target.matches(".remove-item")) {
-    target.closest(".quick-item").remove();
+  } else if (target.matches(".copy-batch")) {
+    const items = [...target.closest(".quick-batch").querySelectorAll(".quick-item")];
+    copy(target, [target.dataset.markdown, ...items.map((item) => item.dataset.markdown)].join("\n\n"));
+  } else if (target.matches(".copy-item")) {
+    copy(target, target.closest(".quick-item").dataset.markdown);
   }
 });
 
@@ -66,3 +67,24 @@ document.addEventListener("dblclick", (event) => {
   boxes.forEach((box) => (box.checked = onlyMine || box === mine));
   pill.closest(".sources").dispatchEvent(new Event("change", { bubbles: true }));
 });
+
+// Copy Markdown to the clipboard; the button shows a tick for a moment. Plain http (not localhost) has no clipboard
+// API, so fall back to a hidden text area there.
+function copy(button, text) {
+  const done = () => {
+    button.textContent = "✓";
+    setTimeout(() => (button.textContent = "⧉"), 1200);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, () => showError("Could not copy to the clipboard."));
+    return;
+  }
+  const area = Object.assign(document.createElement("textarea"), { value: text });
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  const copied = document.execCommand("copy");
+  area.remove();
+  copied ? done() : showError("Could not copy to the clipboard.");
+}

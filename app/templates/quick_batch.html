@@ -3,12 +3,13 @@
   <div class="owner-head">
     <h3>{{ "✦" if kind == "magic" else "⚒" }} {{ heading }}</h3>
     <div class="actions">
-      <button type="button" class="icon remove-batch" title="Remove this batch" aria-label="Remove batch: {{ heading }}">✕</button>
+      <button type="button" class="icon copy copy-batch" data-markdown="### {{ heading }}" title="Copy all items as Markdown"
+              aria-label="Copy batch: {{ heading }}">⧉</button>
     </div>
   </div>
   <ul class="entries">
     {% for item in items %}
-    <li class="entry quick-item">
+    <li class="entry quick-item" data-markdown="{{ item_markdown(item, kind) }}">
       <div class="text">
         <span class="name">{{ link_spells(item.text, item.spells) }}</span>
         {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>
@@ -23,7 +24,7 @@
         </details>
         {% endif %}
       </div>
-      <button type="button" class="icon delete remove-item" title="Remove" aria-label="Remove {{ item.text }}">✕</button>
+      <button type="button" class="icon copy copy-item" title="Copy as Markdown" aria-label="Copy {{ item.text }}">⧉</button>
     </li>
     {% else %}
     <li class="entry empty">No items match.</li>
