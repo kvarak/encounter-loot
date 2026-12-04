@@ -16,6 +16,7 @@ are left as written, since they are usually rules text ("deals 1d6 fire damage")
 
 import random
 import re
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from app.dice import parse_dice, roll_dice, weighted_choice
@@ -110,10 +111,22 @@ class _Parts:
 SPELL_TABLE_PREFIX = "spells_level_"  # the Spells sheet: the words are spell names, linked to the dnd site
 
 
-def fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
-    """The item's name, value and notes with all placeholders and dice rolled. Plain items are returned as they are."""
+_VARIANT: ContextVar[str] = ContextVar("table_variant", default="")
+
+
+def fill(item: Item, catalog: Catalog, rng: random.Random, variant: str = "") -> FilledName:
+    """The item's name, value and notes with all placeholders and dice rolled. Plain items are returned as they are.
+    With a `variant` ("flask"), a table <id>_<variant> is used instead of <id> where there is one."""
     if not is_template(item.name):
         return FilledName(item.name, item.value_gp, item.notes)
+    token = _VARIANT.set(variant)
+    try:
+        return _fill(item, catalog, rng)
+    finally:
+        _VARIANT.reset(token)
+
+
+def _fill(item: Item, catalog: Catalog, rng: random.Random) -> FilledName:
     parts = _Parts()
 
     def roll(match: re.Match) -> str:
@@ -217,7 +230,10 @@ def _placeholder(content: str, catalog: Catalog, rng: random.Random, parts: _Par
     if reference.table:
         if depth > MAX_DEPTH:
             return ""
-        word = weighted_choice(catalog.word_tables[reference.table].words, rng)
+        table_id = reference.table
+        if (variant := _VARIANT.get()) and f"{table_id}_{variant}" in catalog.word_tables:
+            table_id = f"{table_id}_{variant}"
+        word = weighted_choice(catalog.word_tables[table_id].words, rng)
         # A word's own note comes first (a power's description), then the notes of the words in its text (the
         # weapon's appearance). Each is a section of its own; a note keeps the notes of the words inside it
         # ("Quirk: [quirk]." and the quirk's description) in its section.

@@ -214,7 +214,7 @@ def test_single_use_candles_take_a_variant_and_potions_a_form_look():
     tabs = {"magic": [("Single-use", side_by_side(
         ("range", "Item", [(1, "Candle"), (1, "Potion"), (1, "Oil")]),
         ("range", "Candle variant", [(1, "torch: Burns for 1 hour.")]),
-        ("range", "Form of generic item", [(1, "skull:")]),
+        ("range", "Form of generic item", [(1, "skull:"), (1, "potion:")]),
         ("list", "Candle", [("Vision Candle", "When burned, imparts true seeing in the area.")]),
         ("list", "Potion", [("Potion of Healing", "You regain hit points when you drink it.")]),
         ("list", "Oils, salves and liquids", [("Calming Oil", "Rub it on to calm down quickly.")]),
@@ -226,6 +226,8 @@ def test_single_use_candles_take_a_variant_and_potions_a_form_look():
     assert word_tables["magic_single_use_list_candle"][0][::4] == ["Torch", "Burns for 1 hour."]
     assert word_tables["magic_single_use_potion"][0][0] == "Potion of Healing[magic_single_use_list_potion_looks]"
     assert word_tables["magic_single_use_list_potion_looks"][0][4].startswith("Appearance: A tiny animal skull")
+    in_flask, = word_tables["magic_single_use_list_potion_looks_flask"]  # a flask holds only liquids
+    assert in_flask[4].startswith("Appearance: A [loot_q_liquid_texture]") or "potion" in in_flask[4]
     oil = word_tables["magic_single_use_oil"][0][0]
     assert word_tables[oil[oil.index("[") + 1:-1]][0][4].startswith("Appearance: The liquid smells")
 

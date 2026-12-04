@@ -35,6 +35,7 @@ class Group:
     extra: str = ""  # his extra text for this subtype, a line of its own
     power_looks: Callable[[str], str] | None = None  # power name -> its look, when it depends on the power
     token: str = ""  # the word replaced by the base item in this subtype only (the spec's token otherwise)
+    in_flask: Callable[[str], bool] | None = None  # base items that fit in a flask (the looks of a potion in one)
     parts: dict[str, tuple[int, "Group"]] = field(default_factory=dict)
 
 
@@ -86,6 +87,9 @@ def _group_table(sheets: Sheets, tab: str, spec: TypeSpec, name: str, group: Gro
     # only brings its notes.
     sheets.word_tables[f"{list_id}_looks"] = ([["", b.weight, "", "", with_extra(b.notes)] for b in bases if b.notes]
                                               or [["", 1, "", "", extra]])
+    if group.in_flask and (liquid := [b for b in bases if b.notes and group.in_flask(b.name)]):
+        # The roller uses <table>_flask instead of <table> when a potion comes in a flask.
+        sheets.word_tables[f"{list_id}_looks_flask"] = [["", b.weight, "", "", with_extra(b.notes)] for b in liquid]
     powers = []
     for header in group.powers:
         if (block := _block(sheets, tab, header, powers=True)) is None:

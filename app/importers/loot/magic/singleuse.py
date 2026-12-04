@@ -2,6 +2,8 @@
 it. Candles become the rolled candle variant ("Vision Candle" -> "Vision Torch"), potions take a form (a potion, a
 ceramic tile, a holy wafer...) from his "Form of generic item" table, and each comes with his look and storage texts."""
 
+import re
+
 from app.importers.loot.context import Sheets
 from app.importers.loot.magic.types import Base, Group, TypeSpec, appearance, same, table_bases, type_tables
 
@@ -52,6 +54,8 @@ FORMS = {
              "{;[containerDesc]} clay {flask;jar;jug};{;[containerDesc]} glass {bottle;flask;jar};wine skin"),
 }
 FORMS["salt crystals"] = FORMS["powdered form"]
+# Forms a flask can hold: not perfume (no effect when drunk) nor wine (its text gives a set amount, a sip or a pint).
+LIQUID_FORMS = {"potion", "syrup"}
 FORMS["tea"] = FORMS["spice"]
 STORED = " Stored in a {@STORAGE}.{;; If a liquid, it contains several uses and counts as a d{4;6;8;10;12} flask.}"
 # Candle variant -> what it looks like.
@@ -103,9 +107,13 @@ def _scroll_looks(name: str) -> str:
 # Potion names keep their name: the form only brings its look. Candle names take the rolled variant.
 SINGLE_USE = TypeSpec("single_use", "Item", "Candle", {
     "candle": ("candle", Group(["Candle"], table_bases("Candle variant", _candle_looks))),
-    "potion": ("potion", Group(["Potion"], table_bases("Form of generic item", _form_looks, described=False))),
+    "potion": ("potion", Group(["Potion"], table_bases("Form of generic item", _form_looks, described=False),
+                               in_flask=lambda form: form.lower() in LIQUID_FORMS)),
     "oil": ("oil", Group(["Oils, salves and liquids"], [Base("Oil", 1)], power_looks=_oil_looks)),
-    "other": ("other", Group(["Other"], [Base("Other", 1)], power_looks=same(OTHER_LOOKS))),
+    # A "Potion of ..." in his Other table looks like a potion (and can come in a flask like one).
+    "other": ("other", Group(["Other"], [Base("Other", 1)],
+                             power_looks=lambda name: _form_looks("potion") if re.search(r"\bpotion\b", name, re.I)
+                             else appearance(OTHER_LOOKS))),
     "powder": ("powder", Group(["Powder"], [Base("Powder", 1)], power_looks=same(POWDER_LOOKS))),
     "scrollsandbooks": ("scrolls_and_books", Group(["Scrolls and Books"], [Base("Scroll", 1)], power_looks=_scroll_looks)),
 })

@@ -92,6 +92,7 @@ class QuickItem:
     effects: list[str] = field(default_factory=list)  # the item's whole effect table, if it has one
     unpriced: bool = False  # its worth depends on too much to name (books and letters): "value varies"
     spells: list[str] = field(default_factory=list)  # spells rolled into it, linked to the dnd site
+    flask: bool = False  # a potion that came in a flask: not one use
 
 
 def describe_wealth(wealth: str, weights: Weights) -> str:
@@ -246,7 +247,7 @@ def _origin_chances(groups: Groups, weight) -> list[tuple[str, float]]:
 def _quick(item: Item, catalog: Catalog, rng: random.Random, max_value: float) -> QuickItem:
     described = describe_item(item, catalog, rng, max_value)
     return QuickItem(described.text, described.value_gp, described.notes, item.category, described.effects,
-                     "unpriced" in item.tags, described.spells)
+                     "unpriced" in item.tags, described.spells, described.flask)
 
 
 def _sorted(items) -> list[Item]:

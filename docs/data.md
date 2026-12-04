@@ -68,6 +68,7 @@ To see which tables and filters exist right now and to roll a template before sa
 | `[key=value ...]` | the name of a random item matching all filters; keys are `id`, `category` and `tag`, separated by spaces |
 | `{a;b;c}` | one of the options, equally likely; options may be empty and may nest (`{[metal];bone}`) |
 | `{x-y}` | a whole number from x to y |
+| `[table]` with a `table_flask` table | the `_flask` table instead when the potion comes in a flask (the liquid potion looks) |
 | `^text^` | moves the text to the front of the name: `Hat of Vermin [bonus]` with a bonus word `^Druid's^` gives "Druid's Hat of Vermin" |
 
 Word table columns:

@@ -210,5 +210,6 @@ def test_potions_can_come_in_a_flask_that_fits_the_wealth(data_dir):
 
     die = healing.text.split("(")[1].split(")")[0]
     assert healing.text == f"Lesser flask ({die}) of healing" and "roll the flask die" in healing.notes
+    assert healing.flask
     assert healing.value_gp == 10 * {"d4": 1.5, "d6": 3, "d8": 6, "d10": 10, "d12": 15}[die]
     assert cheap == {"Flask (d4) of bitter tonic", "Flask (d6) of bitter tonic"}  # 15 and 30 gp; a d8 flask is 60

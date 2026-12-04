@@ -86,7 +86,7 @@ def test_quick_items_json(client):
     assert response.status_code == 200
     body = response.json()
     assert body["kind"] == "magic" and "wealth" not in body and len(body["items"]) == 3
-    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects", "unpriced", "spells"}
+    assert set(body["items"][0]) == {"text", "value_gp", "notes", "category", "effects", "unpriced", "spells", "flask"}
 
 
 def test_quick_items_htmx_fragment(client):

@@ -280,3 +280,11 @@ def test_spells_rolled_from_the_spell_tables_are_remembered(data_dir):
     filled = fill(catalog.items["test_scroll"], catalog, random.Random(1))
 
     assert filled.name == "Scroll of Planar Binding and a spell" and filled.spells == ["Planar Binding"]
+
+
+def test_a_variant_uses_the_tables_made_for_it(data_dir):
+    tables = {"form": "powder,1,,,\n", "form_flask": "liquid,1,,,\n"}
+    catalog = setup(data_dir, tables, [item("test_potion", "Healing [form]")])
+
+    assert fill(catalog.items["test_potion"], catalog, random.Random(1)).name == "Healing powder"
+    assert fill(catalog.items["test_potion"], catalog, random.Random(1), "flask").name == "Healing liquid"
