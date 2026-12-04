@@ -256,5 +256,5 @@ def test_items_carry_their_markdown_for_copying(data_dir):
     page = client.post("/api/quick-items", data={"kind": "magic", "count": 1, "source": "scrolls"}, headers=HX).text
     markdown = [html.unescape(m) for m in re.findall(r'data-markdown="([^"]*)"', page)]
 
-    assert markdown == ["### Magic items", "**Scroll of [Feather Fall](https://dnd.rigo.nu/RulesMagic/spells.html#FeatherFall)** "
-                        "(one use)  \nBurns | fast."]
+    assert markdown == ["### Magic items", "**Scroll of Feather Fall** (one use)  \nBurns | fast."]
+    assert 'class="spell"' not in page.split('class="name">')[1].split("</span>")[0]  # names are never linked

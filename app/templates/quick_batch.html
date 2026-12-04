@@ -11,7 +11,7 @@
     {% for item in items %}
     <li class="entry quick-item" data-markdown="{{ item_markdown(item, kind) }}">
       <div class="text">
-        <span class="name">{{ link_spells(item.text, item.spells) }}</span>
+        <span class="name">{{ item.text }}</span>
         {% if kind == "mundane" %}<span class="tag category">{{ item.category.replace("_", " ") }}</span>
         {% elif item.category == "magic_consumable" and not item.flask %}<span class="tag category">one use</span>{% endif %}
         {% if kind == "mundane" %}<span class="value">{{ "value varies" if item.unpriced else money(item.value_gp) }}</span>{% endif %}

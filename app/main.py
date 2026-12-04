@@ -129,7 +129,7 @@ def create_app(data_dir: Path | str | None = None, runtime_import: bool | None =
             tags = [item.category.replace("_", " "), "value varies" if item.unpriced else money(item.value_gp)]
         elif item.category == "magic_consumable" and not item.flask:
             tags = ["one use"]
-        lines = [f"**{md(item.text, item.spells)}**" + (f" ({', '.join(tags)})" if tags else "")]
+        lines = [f"**{item.text}**" + (f" ({', '.join(tags)})" if tags else "")]  # names are never linked
         lines += [md(line, item.spells) for line in item.notes.split("\n") if line.strip()]
         text = "  \n".join(lines)  # a hard line break between the name and each note line
         if item.effects:

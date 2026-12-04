@@ -1,4 +1,4 @@
-"""Spell names in shown text, linked to their entry on the dnd site's spell list.
+"""Spell names in shown notes and effects (never in item names), linked to their entry on the dnd site's spell list.
 
 The spell list is the spells_level_N word tables (Robert's Spells sheet, the same sheet the site's spell list is built
 from). Many spells are common words ("Light", "Sleep", "Shield"), so a name is linked when it was rolled from the spell

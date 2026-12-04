@@ -38,19 +38,30 @@ INTELLIGENT = ("Intelligent item: INT {4-20}, WIS {4-20}, CHA {4-20}. [Communica
                "to {30;60;90;120} feet. [Characteristics] [Purpose]")
 
 
-TYPE_QUIRKS = {  # magic sheet tab -> its "type specific" quirk tables in the quirk sheet
-    "armor": "{[Armor Extra];[Armor Extra];[Shield Extra]}",
-    "weapon": "{[Weapon Quirk All];[Weapon Quirk All];[Metal weapon quirks];[Ranged weapon quirks]}",
-    "rod_staff_wand": "{[StaffQuirk];[WandQuirk]}",
+# His quirk(itemType): the "type specific" quirk tables of each item type, on the quirk sheet.
+QUIRK_TABLES = {
+    "Armor": ["Armor Extra"], "Shield": ["Shield Extra"], "Weapon": ["Weapon Quirk All"],
+    "Metal": ["Weapon Quirk All", "Metal weapon quirks"], "Sword": ["Weapon Quirk All", "Metal weapon quirks", "Sword Extra"],
+    "Ranged": ["Weapon Quirk All", "Ranged weapon quirks"], "Staff": ["StaffQuirk"], "Wand": ["WandQuirk"],
+}
+# The item type of each group of a magic tab, as his weapon(), armor() and rods() set it (rapiers count as blades);
+# "" is the type of the tab's other entries.
+GROUP_TYPES = {
+    "weapon": {"": "Weapon", "piercing": "Metal", "slashing": "Metal", "piercing_blade": "Sword",
+               "slashing_blade": "Sword", "ranged": "Ranged", "bow": "Ranged", "crossbow": "Ranged", "thrown": "Ranged"},
+    "armor": {"": "Armor", "shield": "Shield"},
+    "rod_staff_wand": {"": "", "staff": "Staff", "wand": "Wand"},
 }
 
 
-def extra_table(sheets: Sheets, slug: str) -> str:
-    """The magic sheet's Extra table for one kind of item, as notes-only words; returns its id."""
+def extra_table(sheets: Sheets, slug: str, item_type: str = "") -> str:
+    """The magic sheet's Extra table for one kind of item, as words that add notes (or, for a bonus power, change
+    the name); returns its id."""
     extra = sheets.find("magic", "Items", "Extra")
     if extra is None:
         return ""
-    type_quirks = TYPE_QUIRKS.get(slug, "")
+    tables = QUIRK_TABLES.get(item_type, [])
+    type_quirks = "{" + ";".join(f"[{t}]" for t in tables) + "}" if len(tables) > 1 else "".join(f"[{t}]" for t in tables)
     rows = []
     bonus = _bonus_table(sheets)
     for entry in extra.entries:
@@ -64,7 +75,7 @@ def extra_table(sheets: Sheets, slug: str) -> str:
         if key(entry.text) == "none" and slug in INTELLIGENT_TABS:
             weight -= INTELLIGENT_ODDS
         rows.append(["", weight, "", "", sheets.convert(note, "quirk", "Start") if note else ""])
-    table_id = f"magic_extra_{slug}"
+    table_id = f"magic_extra_{slug}" + (f"_{item_type.lower()}" if item_type else "")
     once = [r for r in rows if r[4] != ROLL_TWICE]
     sheets.word_tables[f"{table_id}_once"] = once
     if slug in INTELLIGENT_TABS:

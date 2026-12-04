@@ -129,10 +129,12 @@ def test_magic_extras_chain_the_quirk_tables_per_kind_of_item():
     word_tables, items, _ = build(tabs, set())
 
     armor, = items["armor/import_magic_finds.csv"]
-    assert armor[1] == "[magic_armor_any] [magic_extra_armor]"
-    notes = [w[4] for w in word_tables["magic_extra_armor"]]
+    # Armor quirks depend on the item type (armor or shield), so the extras hang on each group, not on the item.
+    assert armor[1] == "[magic_armor_any]"
+    assert word_tables["magic_armor_any"][0][0].endswith(" [magic_extra_armor_armor]")
+    notes = [w[4] for w in word_tables["magic_extra_armor_armor"]]
     assert notes[0] == "Requires [quirk_sacrifice] [quirk_intervall]."
-    assert notes[1] == "Quirk: {[quirk_armor_extra];[quirk_armor_extra];(Shield Extra)}."  # no Shield Extra table here
+    assert notes[1] == "Quirk: [quirk_armor_extra]."  # never a shield's quirk
 
 
 def test_shared_word_lists_spells_and_plus_come_from_roberts_sheets_and_generator():
