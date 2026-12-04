@@ -69,6 +69,8 @@ ALIASES = {
 NOT_TABLES = {"xx", "typespecifictable"}  # not tables in the shared sheets (type-specific quirks: see TYPE_QUIRKS)
 
 
+# Sheet tables replaced by Varlyn ones: reference key -> word table (written by the Varlyn equipment import).
+VARLYN_TABLES = {"skill": "varlyn_skill"}
 OWN_TABLES = {"deity", "keyword_plus", "fcg_first_name", "fcg_last_name"}  # app tables the sheet texts map to
 # "xxxx xxxx" in a sheet text is a blank for a name: a first and a family name from FCG's name lists.
 NAME_BLANK = re.compile(r"\bx{3,}(\s+x{3,})?\b", re.IGNORECASE)
@@ -143,6 +145,8 @@ def convert(text: str, block: Block, resolver: Resolver, report: Report) -> str:
             return match.group(0)
         if key(name) in NOT_TABLES:
             return ""
+        if key(re.sub(r"^_[a-z]_", "", name)) in VARLYN_TABLES:
+            return f"[{VARLYN_TABLES[key(re.sub(r'^_[a-z]_', '', name))]}]"
         if name.startswith("_w_") and (target := resolver.wild(name)):
             return f"[{target.id}]"  # a shared word list in the Wild sheet, not a table with the same name
         if target := resolver.find(name, block.sheet, block.tab):

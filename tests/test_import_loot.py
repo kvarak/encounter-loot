@@ -334,3 +334,10 @@ def test_html_line_breaks_become_sentence_breaks():
     assert converted("It burns.<br><br>It glows.") == "It burns. It glows."
     assert converted("{frequency}<br>Wait...").endswith("{short;long} rest. Wait...")
     assert converted("Stuffed fox{.;mounted on a plank.}") == "Stuffed fox{.; mounted on a plank.}"
+
+
+def test_skills_come_from_the_varlyn_skills_page_not_the_sheets():
+    block = Block("quirk", "Power", "Mental", [])
+
+    assert convert("proficiency in [Skill] and [_q_Skill]", block, Resolver([], Report()), Report()) == (
+        "proficiency in [varlyn_skill] and [varlyn_skill]")

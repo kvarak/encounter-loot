@@ -1,7 +1,7 @@
 import pytest
 
 from app.importers.equipment import (clean, convert, gear_name, convert_poisons, convert_rule_items, natural_name, parse_price,
-                                     write_word_tables)
+                                     skill_names, write_word_tables)
 
 
 @pytest.mark.parametrize(
@@ -198,3 +198,14 @@ def test_varlyn_word_tables_per_category_and_subtype(tmp_path):
     assert tables["varlyn_armor"] == ["Plate,1,1500,,AC 18"]  # shields have their own table
     assert tables["varlyn_weapon_martial_special"] == ["Whip,1,2,,Reach (see rules)", "Hand crossbow,1,75,,1d6 piercing"]
     assert tables["varlyn_weapon_bow"] == ["Hand crossbow,1,75,,1d6 piercing"]
+
+
+def test_skills_come_from_the_skill_tabs_without_traits_groups_or_notes():
+    page = (
+        '<div id="untrained" class="container tab-pane active">\n<details><summary>Acrobatics (Untrained)</summary>\n'
+        "<details><summary>Vine Jump (trait)</summary></details>\n<details><summary>Art (Group)</summary>\n"
+        "<details><summary>Parkour through magic (→ Arcana)</summary></details></details></details></div>\n"
+        '<div id="folk" class="container tab-pane">\n<details><summary>Aasimar</summary></details></div>'
+    )
+
+    assert skill_names(page) == ["Acrobatics", "Parkour through magic"]

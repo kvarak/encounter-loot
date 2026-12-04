@@ -32,6 +32,8 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 RULES_DIR = Path(os.environ.get("VARLYN_RULES_DIR", "/varlyn/docs/_RulesEquipment"))
 RULES_URL = "https://raw.githubusercontent.com/kvarak/dnd/main/docs/_RulesEquipment"
 RULES_PAGES = ("alchemical.md", "herbal.md", "poison.md")
+SKILLS_URL = "https://raw.githubusercontent.com/kvarak/dnd/main/docs/_RulesCharacter/skills.md"
+SKILL_TABS = ("untrained", "knowledge", "practical", "craft")  # not traits, background traits nor folk skills
 HEADER = [
     "id", "name", "plural", "category", "subtype", "rarity", "value_gp", "weight_lb",
     "requires_attunement", "equippable", "usable_by", "tags", "notes", "usage_die", "flask",
@@ -485,7 +487,8 @@ def output_path(name: str, row: dict) -> str:
     return PATHS[name]
 
 
-def write(files: dict[str, list[dict]], data: Path = DATA, log: Callable[[str], None] = print) -> None:
+def write(files: dict[str, list[dict]], data: Path = DATA, log: Callable[[str], None] = print,
+          skills: list[str] = ()) -> None:
     outputs: dict[str, list[dict]] = {}
     for name, rows in files.items():
         for row in rows:
@@ -498,7 +501,7 @@ def write(files: dict[str, list[dict]], data: Path = DATA, log: Callable[[str], 
         (data / "items" / path).parent.mkdir(parents=True, exist_ok=True)
         (data / "items" / path).write_text(out.getvalue())
         log(f"{path}: {len(rows)} items")
-    write_word_tables(data, log)
+    write_word_tables(data, log, skills)
 
 
 WORD_TABLES = Path("word_tables") / "varlyn"
@@ -506,11 +509,11 @@ ON_THEIR_OWN = {"shield"}  # subtypes left out of their category's table ("Shiel
 NAME_GROUPS = {"varlyn_weapon_bow": ("weapon", r"bow$")}  # tables by name: bows and crossbows (no tag says so)
 
 
-def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print) -> None:
+def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print, skills: list[str] = ()) -> None:
     """One word table per kind of Varlyn item, for item names in data files ("[varlyn_weapon] +1"):
     varlyn_<category> and, for categories with several subtypes, varlyn_<category>_<subtype>. Each word is an
-    item's name, with its value and notes."""
-    tables: dict[str, list[list]] = {}
+    item's name, with its value and notes. Plus varlyn_skill, the skills of the Varlyn skills page."""
+    tables: dict[str, list[list]] = {"varlyn_skill": [[s, 1, "", "", ""] for s in skills]} if skills else {}
     subtypes: dict[str, dict[str, list[list]]] = {}
     for path in sorted((data / "items").rglob("dnd_*.csv")):
         for row in csv.DictReader(path.open(encoding="utf-8")):
@@ -541,12 +544,37 @@ def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print) -> 
 
 
 def download_rules(target: Path) -> Path:
-    """The rules pages from the dnd repo on GitHub, for imports without a local checkout."""
+    """The rules pages (and the skills page) from the dnd repo on GitHub, for imports without a local checkout."""
     target.mkdir(parents=True, exist_ok=True)
-    for page in RULES_PAGES:
-        with urllib.request.urlopen(f"{RULES_URL}/{page}", timeout=30) as response:
+    for page, url in [*((p, f"{RULES_URL}/{p}") for p in RULES_PAGES), ("skills.md", SKILLS_URL)]:
+        with urllib.request.urlopen(url, timeout=30) as response:
             (target / page).write_bytes(response.read())
     return target
+
+
+def skill_names(markdown: str) -> list[str]:
+    """Skills of the Varlyn skills page: the untrained, knowledge, practical and craft tabs, without traits and
+    groups (a group is a choice of the skills under it) and without notes in parentheses."""
+    parts = re.split(r'<div id="(\w+)" class="container tab-pane[^"]*">', markdown)
+    names = []
+    for tab, body in zip(parts[1::2], parts[2::2]):
+        if tab not in SKILL_TABS:
+            continue
+        for summary in re.findall(r"<summary>(.*?)</summary>", body):
+            if re.search(r"\((trait|group)\)", summary, re.IGNORECASE):
+                continue
+            name = strip_html(re.sub(r"\s*\([^)]*\)", "", summary)).strip(" *")
+            if name and name not in names:
+                names.append(name)
+    return names
+
+
+def read_skills(rules_dir: Path) -> list[str]:
+    """The skills page next to the rules pages (downloaded) or in the dnd checkout's _RulesCharacter."""
+    for path in (rules_dir / "skills.md", rules_dir.parent / "_RulesCharacter" / "skills.md"):
+        if path.exists():
+            return skill_names(path.read_text(encoding="utf-8"))
+    return []
 
 
 def run(data: Path = DATA, rules_dir: Path | None = RULES_DIR, log: Callable[[str], None] = print) -> None:
@@ -558,13 +586,15 @@ def run(data: Path = DATA, rules_dir: Path | None = RULES_DIR, log: Callable[[st
     with tempfile.TemporaryDirectory() as scratch:
         if rules_dir is None:
             rules_dir = download_rules(Path(scratch))
+        skills = []
         if rules_dir.is_dir():
             rule_files, rule_skipped = convert_rules(rules_dir)
             files.update(rule_files)
             skipped += rule_skipped
+            skills = read_skills(rules_dir)
         else:
             log(f"{rules_dir} not found: alchemical, herbal and poison files left unchanged")
-        write(files, data, log)
+        write(files, data, log, skills)
     log(f"skipped {len(skipped)}:")
     for line in skipped:
         log(f"  {line}")
