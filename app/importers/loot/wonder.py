@@ -19,7 +19,7 @@ def wonder_folder(name: str) -> str:
 
 # A name ending in a generic word gets a random Varlyn base item ("Chaos Weapon" -> "Chaos Greataxe"); the tables
 # are written by the Varlyn equipment import.
-BASES = {"Weapon": "varlyn_weapon", "Armor": "varlyn_armor", "Shield": "varlyn_armor_shield"}
+BASES = {"Weapon": "varlyn_weapon", "Bow": "varlyn_weapon_bow", "Armor": "varlyn_armor", "Shield": "varlyn_armor_shield"}
 
 
 def with_base(name: str) -> str:

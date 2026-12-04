@@ -193,6 +193,7 @@ def test_varlyn_word_tables_per_category_and_subtype(tmp_path):
         "id,name,category,subtype,value_gp,notes\n"
         "mace,Mace,weapon,simple,5,1d6 bludgeoning\n"
         "whip,Whip,weapon,martial_special,2,Reach [see rules]\n"
+        "crossbow,Hand crossbow,weapon,martial_special,75,1d6 piercing\n"
         "shield,Shield,armor,shield,10,+2 AC\n"
         "plate,Plate,armor,heavy,1500,AC 18\n"
         "rope,Rope,gear,gear,1,\n")
@@ -201,6 +202,7 @@ def test_varlyn_word_tables_per_category_and_subtype(tmp_path):
 
     tables = {p.stem: p.read_text().splitlines()[1:] for p in (tmp_path / "word_tables/varlyn").glob("*.csv")}
     assert sorted(tables) == ["varlyn_armor", "varlyn_armor_heavy", "varlyn_armor_shield", "varlyn_gear", "varlyn_weapon",
-                              "varlyn_weapon_martial_special", "varlyn_weapon_simple"]
+                              "varlyn_weapon_bow", "varlyn_weapon_martial_special", "varlyn_weapon_simple"]
     assert tables["varlyn_armor"] == ["Plate,1,1500,,AC 18"]  # shields have their own table
-    assert tables["varlyn_weapon_martial_special"] == ["Whip,1,2,,Reach (see rules)"]
+    assert tables["varlyn_weapon_martial_special"] == ["Whip,1,2,,Reach (see rules)", "Hand crossbow,1,75,,1d6 piercing"]
+    assert tables["varlyn_weapon_bow"] == ["Hand crossbow,1,75,,1d6 piercing"]

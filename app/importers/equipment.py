@@ -518,6 +518,7 @@ def write(files: dict[str, list[dict]], data: Path = DATA, log: Callable[[str], 
 
 WORD_TABLES = Path("word_tables") / "varlyn"
 ON_THEIR_OWN = {"shield"}  # subtypes left out of their category's table ("Shield +1" is its own item)
+NAME_GROUPS = {"varlyn_weapon_bow": ("weapon", r"bow$")}  # tables by name: bows and crossbows (no tag says so)
 
 
 def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print) -> None:
@@ -535,6 +536,9 @@ def write_word_tables(data: Path = DATA, log: Callable[[str], None] = print) -> 
             if subtype not in ON_THEIR_OWN:
                 tables.setdefault(f"varlyn_{category}", []).append(word)
             subtypes.setdefault(category, {}).setdefault(subtype, []).append(word)
+            for table_id, (group_category, pattern) in NAME_GROUPS.items():
+                if category == group_category and re.search(pattern, row["name"].lower()):
+                    tables.setdefault(table_id, []).append(word)
     for category, by_subtype in subtypes.items():
         for subtype, words in by_subtype.items():
             if len(by_subtype) > 1 and subtype != category:

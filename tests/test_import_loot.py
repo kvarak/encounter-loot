@@ -281,8 +281,8 @@ def test_wonder_descriptions_are_word_notes_so_their_keywords_are_rolled():
 
 
 def test_wonder_items_named_after_a_generic_weapon_or_armor_get_a_varlyn_base():
-    assert [with_base(n) for n in ("Chaos Weapon", "Chaos Shield", "Cursed set of Glamor Armor", "Armor of Wonder")] == [
-        "Chaos [varlyn_weapon]", "Chaos [varlyn_armor_shield]", "Cursed set of Glamor [varlyn_armor]", "Armor of Wonder"]
+    assert [with_base(n) for n in ("Chaos Weapon", "Transforming Bow", "Cursed set of Glamor Armor", "Armor of Wonder")] == [
+        "Chaos [varlyn_weapon]", "Transforming [varlyn_weapon_bow]", "Cursed set of Glamor [varlyn_armor]", "Armor of Wonder"]
 
 
 def test_xxxx_in_a_sheet_text_is_a_blank_for_a_name():
